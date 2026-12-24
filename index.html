@@ -586,7 +586,7 @@
             </div>
             <div class="field">
               <label data-i18n="lbl_supervisor">المشرف</label>
-              <input type="text" id="recSupervisor" value="الرئيس بلال" required />
+              <input type="text" id="recSupervisor" value=" بلال" required />
             </div>
             <div class="field">
               <label data-i18n="lbl_employees">أسماء الموظفين في الوردية</label>
@@ -2792,7 +2792,7 @@
 
       document.getElementById("recDate").value = rec.date || "";
       document.getElementById("recShift").value = rec.shift || "Day";
-      document.getElementById("recSupervisor").value = rec.supervisor || "الرئيس بلال";
+      document.getElementById("recSupervisor").value = rec.supervisor || " بلال";
       document.getElementById("recEmployees").value = rec.employees || "";
 
       document.getElementById("craneRowsContainer").innerHTML = "";
@@ -2840,7 +2840,7 @@
       const warnBox = document.getElementById("sheetStockWarnings");
       if (warnBox) { warnBox.style.display = "none"; warnBox.innerHTML = ""; }
       document.getElementById("sheetFileInput").value = "";
-      document.getElementById("recSupervisor").value = "الرئيس بلال";
+      document.getElementById("recSupervisor").value = " بلال";
       document.getElementById("recEmployees").value = "";
       document.getElementById("craneRowsContainer").innerHTML = "";
       document.getElementById("breakdownRowsContainer").innerHTML = "";
@@ -2895,7 +2895,7 @@
 
       const date = document.getElementById("recDate").value;
       const shift = normalizeShiftSlot(document.getElementById("recShift").value);
-      const supervisor = document.getElementById("recSupervisor").value.trim() || "الرئيس بلال";
+      const supervisor = document.getElementById("recSupervisor").value.trim() || " بلال";
       const employees = document.getElementById("recEmployees").value.trim();
 
       if (!date || !employees) {
@@ -3797,7 +3797,7 @@
     function buildOfficialShiftSheetHtml(r) {
       const isDay = r.shift === "Day";
       const shiftLabel = isDay ? "نهار (06:00 - 18:00)" : "ليل (18:00 - 06:00)";
-      const supervisorName = r.supervisor || "الرئيس بلال";
+      const supervisorName = r.supervisor || " بلال";
 
       const crewList = String(r.employees || "").split(/[-–—،,\n]+/).map(s => s.trim()).filter(Boolean);
       const crewHtml = crewList.length ? crewList.map((name, idx) => `<div>${idx + 1}- ${escHtml(name)}</div>`).join("") : `<div>-</div>`;
