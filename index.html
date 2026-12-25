@@ -132,6 +132,34 @@
       background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 100%);
       color: #fff; box-shadow: 0 6px 16px rgba(14, 165, 233, 0.3);
     }
+    .nav-badge {
+      margin-inline-start: auto; background: #ef4444; color: #fff; font-size: 10px;
+      font-weight: 900; min-width: 19px; height: 19px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 5px;
+    }
+    .inv-sheet-wrap { overflow-x: auto; background: #fff; border: 2px solid #0f172a; border-radius: 10px; margin-top: 12px; }
+    table.inv-sheet { width: 100%; border-collapse: collapse; direction: ltr; font-size: 11.5px; }
+    table.inv-sheet th, table.inv-sheet td { border: 1px solid #334155; padding: 5px 7px; text-align: center; white-space: nowrap; }
+    table.inv-sheet .inv-title { background: #0f2942; color: #fff; font-size: 16px; font-weight: 900; text-align: center; }
+    table.inv-sheet .inv-meta { background: #e0f2fe; color: #0f2942; font-size: 12px; font-weight: 800; text-align: left; }
+    table.inv-sheet .inv-hdr { background: #0070c0; color: #fff; font-weight: 800; }
+    table.inv-sheet .inv-line-col { background: #f0f9ff; color: #0f172a; font-weight: 800; text-align: left !important; min-width: 155px; }
+    table.inv-sheet .inv-ag-col { background: #f8fafc; color: #334155; font-weight: 700; }
+    table.inv-sheet .inv-tot-row td { background: #92d050 !important; color: #000 !important; font-weight: 900; border-top: 2px solid #0f172a; }
+    table.inv-sheet .inv-ag-hdr { background: #1e3a5f; color: #fff; font-weight: 800; }
+    .new-line-alert-box {
+      background: #fff1f2; border: 1.5px solid #fb7185; color: #9f1239; border-radius: 10px;
+      padding: 10px 14px; margin-top: 8px; font-size: 12px; font-weight: 700;
+    }
+    .new-line-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #fda4af;
+      border-radius: 8px; padding: 4px 8px; margin: 4px 4px 0 0; font-size: 12px; font-weight: 800;
+    }
+    .user-edit-banner {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 9px 13px;
+      border-radius: 10px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px;
+      display: none; justify-content: space-between; align-items: center;
+    }
 
     /* Main */
     .main {
@@ -522,7 +550,7 @@
         <i class="fa-solid fa-gas-pump"></i> <span data-i18n="nav_cranefuel">الوناش والتفويل</span>
       </button>
       <button type="button" class="nav-btn" data-page="breakdowns" onclick="openPage('breakdowns', this)">
-        <i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="nav_breakdowns">الأعطال</span>
+        <i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="nav_breakdowns">الأعطال</span> <span id="openBdNavBadge" class="nav-badge" style="display:none;"></span>
       </button>
       <button type="button" class="nav-btn" data-page="setup" onclick="openPage('setup', this)">
         <i class="fa-solid fa-sliders"></i> <span data-i18n="nav_setup">المخزون والإعدادات</span>
@@ -610,6 +638,7 @@
 
             <div id="sheetPreviewBox" style="display:none; margin-top:12px;">
               <div id="sheetSummaryText" class="upload-stats-bar"></div>
+              <div id="sheetUnregisteredLinesBox" style="display:none;"></div>
               <div id="sheetStockWarnings" style="display:none;"></div>
               <div style="overflow-x:auto;">
                 <table class="std" id="editableSheetTable">
@@ -721,6 +750,32 @@
         </form>
       </div>
 
+    </section>
+
+    <!-- 2. تقرير الوردية اليومي -->
+    <section id="shift_rep" class="page">
+      <div class="card">
+        <div class="grid-3 no-print">
+          <div class="field">
+            <label data-i18n="lbl_date">التاريخ</label>
+            <input type="date" id="shiftRepDate" onchange="renderShiftReport()" />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_shift">الوردية</label>
+            <select id="shiftRepType" onchange="renderShiftReport()">
+              <option value="ALL" data-i18n="opt_all_shifts">الكل (نهار + ليل)</option>
+              <option value="Day" data-i18n="opt_day_short">نهار</option>
+              <option value="Night" data-i18n="opt_night_short">ليل</option>
+            </select>
+          </div>
+          <div class="field" style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('shiftRepDate').value=''; renderShiftReport();" data-i18n="btn_all_dates">كل التواريخ</button>
+            <button type="button" class="btn btn-primary" onclick="downloadShiftReportPdf()"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="btn_dl_shift_pdf">تنزيل تقرير الوردية PDF</span></button>
+          </div>
+        </div>
+        <div id="shiftReportContent"></div>
+      </div>
+
       <div class="card">
         <div class="sec-header-bar">
           <span><i class="fa-solid fa-list-check"></i> <span data-i18n="sec_recent_shifts">الورديات المسجلة</span></span>
@@ -759,37 +814,13 @@
                 <th data-i18n="th_photos">الصور</th>
                 <th data-i18n="th_bd">الأعطال</th>
                 <th data-i18n="th_hrs_fuel">ساعات / تفويل</th>
+                <th data-i18n="th_saved_by">المسؤول</th>
                 <th data-i18n="th_action">إجراء</th>
               </tr>
             </thead>
             <tbody id="recentRecordsBody"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- 2. تقرير الوردية اليومي -->
-    <section id="shift_rep" class="page">
-      <div class="card">
-        <div class="grid-3 no-print">
-          <div class="field">
-            <label data-i18n="lbl_date">التاريخ</label>
-            <input type="date" id="shiftRepDate" onchange="renderShiftReport()" />
-          </div>
-          <div class="field">
-            <label data-i18n="lbl_shift">الوردية</label>
-            <select id="shiftRepType" onchange="renderShiftReport()">
-              <option value="ALL" data-i18n="opt_all_shifts">الكل (نهار + ليل)</option>
-              <option value="Day" data-i18n="opt_day_short">نهار</option>
-              <option value="Night" data-i18n="opt_night_short">ليل</option>
-            </select>
-          </div>
-          <div class="field" style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-ghost" onclick="document.getElementById('shiftRepDate').value=''; renderShiftReport();" data-i18n="btn_all_dates">كل التواريخ</button>
-            <button type="button" class="btn btn-primary" onclick="downloadShiftReportPdf()"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="btn_dl_shift_pdf">تنزيل تقرير الوردية PDF</span></button>
-          </div>
-        </div>
-        <div id="shiftReportContent"></div>
       </div>
     </section>
 
@@ -838,16 +869,21 @@
           <div class="mode-switch-bar" id="overallViewModeBar">
             <button type="button" class="mode-switch-btn active" data-mode="agency" onclick="setOverallViewMode('agency')" data-i18n="mode_agency">الوكالات</button>
             <button type="button" class="mode-switch-btn" data-mode="line" onclick="setOverallViewMode('line')" data-i18n="mode_line">الخطوط الملاحية</button>
+            <button type="button" class="mode-switch-btn" data-mode="inventory" onclick="setOverallViewMode('inventory')" data-i18n="mode_inventory">جرد المخزون (إكسل)</button>
           </div>
         </div>
         <div id="yardUtilizationBanner" style="margin-bottom:12px;"></div>
         <div class="row-flex no-print" style="justify-content:space-between;">
           <div class="row-flex" style="margin:0;">
+            <div id="overallInvMonthWrap" style="display:none; align-items:center; gap:6px;">
+              <label style="margin:0;" data-i18n="lbl_month">الشهر:</label>
+              <input type="month" id="overallInvMonth" onchange="renderOverallReport()" style="width:auto;" />
+            </div>
             <select id="overallFilterAgency" onchange="onOverallAgencyChange()" style="width:auto;"></select>
             <select id="overallFilterLine" onchange="renderOverallReport()" style="width:auto;"></select>
           </div>
           <div>
-            <button type="button" class="btn" onclick="exportExcelFromHtml('overallRepContent', 'Total_SUMMARY')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+            <button type="button" class="btn" id="overallExportExcelBtn" onclick="exportOverallOrInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span id="overallExportExcelLbl">Excel</span></button>
             <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> <span data-i18n="btn_print">طباعة</span></button>
           </div>
         </div>
@@ -965,6 +1001,9 @@
                 <i class="fa-solid fa-upload"></i> <span data-i18n="btn_restore">استيراد</span>
                 <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(this)" />
               </label>
+              <button type="button" onclick="normalizeAllStoredNamesNow()" class="btn btn-sm btn-warn" title="توحيد أسماء الوكالات والخطوط القديمة بدون فقدان بيانات">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_unify_names">توحيد الأسماء القديمة</span>
+              </button>
               <button type="button" onclick="resetEntireSystem()" class="btn btn-sm btn-danger">
                 <i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset_sys">تصفير السيستم</span>
               </button>
@@ -1033,7 +1072,16 @@
             </button>
           </div>
         </div>
-        <div style="overflow-x:auto; margin-top:8px;">
+        <div class="row-flex" style="margin-top:8px;">
+          <div style="flex:1; min-width:240px;">
+            <input type="text" id="monthlyManagerSearch" data-i18n-ph="ph_mm_search" placeholder="ابحث باسم الخط الملاحي أو الوكالة لإظهار الجدول..." oninput="loadMonthlyManagerForm()" />
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('monthlyManagerSearch').value=''; loadMonthlyManagerForm();" data-i18n="btn_clear_filters">مسح الفلاتر</button>
+        </div>
+        <div id="monthlyManagerSearchHint" style="padding:18px; text-align:center; color:var(--muted); font-weight:700; background:#f8fafc; border:1px dashed var(--border-strong); border-radius:10px; margin-top:8px;">
+          <i class="fa-solid fa-magnifying-glass"></i> اكتب اسم الخط الملاحي أو الوكالة في خانة البحث بالأعلى لإظهار وتعديل أرصدته فقط
+        </div>
+        <div id="monthlyManagerTableWrap" style="overflow-x:auto; margin-top:8px; display:none;">
           <table class="monthly-sheet" id="monthlyManagerTable">
             <thead>
               <tr>
@@ -1079,17 +1127,25 @@
         <div class="sec-header-bar">
           <span><i class="fa-solid fa-users-gear"></i> <span data-i18n="nav_users">المستخدمين والصلاحيات</span></span>
         </div>
-        <div class="grid-3">
+        <div id="userEditBanner" class="user-edit-banner">
+          <span id="userEditBannerText"></span>
+          <button type="button" class="btn btn-sm btn-danger" onclick="cancelEditUser()" data-i18n="cancel_edit">إلغاء التعديل</button>
+        </div>
+        <div class="grid-4">
           <div class="field">
             <label data-i18n="login_user_ph">اسم المستخدم</label>
             <input type="text" id="newUserName" />
           </div>
           <div class="field">
+            <label data-i18n="lbl_job_title">المسمى الوظيفي</label>
+            <input type="text" id="newUserTitle" placeholder="مثال: مشرف ساحة / منسق حركة" />
+          </div>
+          <div class="field">
             <label data-i18n="login_pass_ph">كلمة المرور</label>
-            <input type="password" id="newUserPass" />
+            <input type="password" id="newUserPass" placeholder="كلمة المرور" />
           </div>
           <div class="field" style="align-self:end;">
-            <button type="button" class="btn" onclick="addUser()"><i class="fa-solid fa-user-plus"></i> <span data-i18n="btn_add">إضافة</span></button>
+            <button type="button" id="saveUserBtn" class="btn" onclick="addUser()"><i class="fa-solid fa-user-plus"></i> <span id="saveUserBtnLbl" data-i18n="btn_add">إضافة</span></button>
           </div>
         </div>
         <div class="field">
@@ -1109,6 +1165,7 @@
             <tr>
               <th>#</th>
               <th data-i18n="login_user_ph">اسم المستخدم</th>
+              <th data-i18n="lbl_job_title">المسمى الوظيفي</th>
               <th data-i18n="lbl_pages">الصفحات</th>
               <th data-i18n="lbl_edit">التعديل</th>
               <th data-i18n="th_del">الحذف</th>
@@ -1119,6 +1176,24 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <!-- Follow-up Breakdowns Modal -->
+  <div class="modal-bg" id="pendingBdModal" style="z-index:10500;">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="row-flex" style="justify-content:space-between; margin-bottom:10px; border-bottom:2px solid #fecaca; padding-bottom:8px;">
+        <strong style="color:#b91c1c; font-size:15px;"><i class="fa-solid fa-triangle-exclamation"></i> <span id="pendingBdModalTitle">متابعة الأعطال المفتوحة (قيد المتابعة)</span></strong>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closePendingBdModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p style="font-size:12.5px; color:#475569; font-weight:700; margin-bottom:12px;" id="pendingBdModalSub">
+        يوجد أعطال من ورديات سابقة لا تزال قيد المتابعة — يرجى تأكيد حالتها الحالية:
+      </p>
+      <div id="pendingBdModalBody"></div>
+      <div class="row-flex" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-ghost" onclick="closePendingBdModal()">لاحقاً</button>
+        <button type="button" class="btn btn-primary" onclick="savePendingBdUpdates()"><i class="fa-solid fa-check"></i> حفظ التحديثات</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal -->
@@ -1138,7 +1213,7 @@
   <script>
     const PAGES = ["entry", "shift_rep", "monthly_rep", "overall_rep", "cranefuel", "breakdowns", "setup", "users"];
     const SIZES = ["20DC", "20HC", "20TK", "20RF", "20OT", "20FR", "40DC", "40HC", "40RH", "40OT", "40HO", "40FR", "45HC"];
-    const MONTHLY_LINES_ORDER = ["AL Fath", "MLS", "B&G", "Lotus", "BMC", "worms", "ORCA", "CPI", "EBHAAR"];
+    const MONTHLY_LINES_ORDER = ["AL Fath", "MLS", "B&G", "Lotus", "BMC", "Worms", "ORCA", "CPI", "EBHAAR"];
     const MONTH_NAMES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
     const I18N = {
@@ -1215,6 +1290,11 @@
         btn_dl_pdf: "تنزيل PDF",
         mode_agency: "الوكالات",
         mode_line: "الخطوط الملاحية",
+        mode_inventory: "جرد المخزون (إكسل)",
+        btn_unify_names: "توحيد الأسماء القديمة",
+        lbl_job_title: "المسمى الوظيفي",
+        ph_mm_search: "ابحث باسم الخط الملاحي أو الوكالة لإظهار الجدول...",
+        th_saved_by: "المسؤول",
         lbl_month: "الشهر:",
         lbl_month_plain: "الشهر",
         lbl_month_title: "عنوان الشهر",
@@ -1320,6 +1400,11 @@
         btn_dl_pdf: "Download PDF",
         mode_agency: "Agencies",
         mode_line: "Shipping Lines",
+        mode_inventory: "Inventory (Excel)",
+        btn_unify_names: "Unify Legacy Names",
+        lbl_job_title: "Job Title",
+        ph_mm_search: "Search shipping line or agency to show table...",
+        th_saved_by: "Saved By",
         lbl_month: "Month:",
         lbl_month_plain: "Month",
         lbl_month_title: "Month Label",
@@ -1456,7 +1541,7 @@
           "AL Fath": { off: { "20DC": 161, "40HC": 195 }, on: { "20DC": 45, "40HC": 52 }, stk: { "20DC": 116, "40HC": 143 } },
           "MLS":     { off: { "20DC": 10, "40HC": 4 }, on: { "20DC": 2, "40HC": 1 }, stk: { "20DC": 8, "40HC": 3 } },
           "B&G":     { off: { "20DC": 40, "40HC": 52 }, on: { "20DC": 10, "40HC": 15 }, stk: { "20DC": 30, "40HC": 37 } },
-          "worms":   { off: { "20DC": 15, "40HC": 15 }, on: { "20DC": 5, "40HC": 5 }, stk: { "20DC": 10, "40HC": 10 } },
+          "Worms":   { off: { "20DC": 15, "40HC": 15 }, on: { "20DC": 5, "40HC": 5 }, stk: { "20DC": 10, "40HC": 10 } },
           "ORCA":    { off: { "20DC": 4, "40HC": 6 }, on: { "20DC": 2, "40HC": 4 }, stk: { "20DC": 2, "40HC": 2 } }
         },
         overrideTotals: { offBox: 502, onBox: 141, movTeu: 944, stkBox: 361, stkTeu: 592 }
@@ -1477,7 +1562,7 @@
           "B&G":     { off: { "20DC": 11, "40HC": 1 }, on: { "20DC": 14, "40HC": 10 }, stk: { "20DC": 10, "40HC": 56, "40RH": 2 } },
           "Lotus":   { off: {}, on: {}, stk: { "20DC": 2, "40HC": 5 } },
           "BMC":     { off: {}, on: { "40HC": 3 }, stk: { "20DC": 5, "40HC": 96 } },
-          "worms":   { off: { "20DC": 3, "40HC": 8 }, on: { "20DC": 51 }, stk: { "20DC": 1, "40HC": 43 } },
+          "Worms":   { off: { "20DC": 3, "40HC": 8 }, on: { "20DC": 51 }, stk: { "20DC": 1, "40HC": 43 } },
           "ORCA":    { off: { "40HC": 4 }, on: {}, stk: { "20DC": 24, "40HC": 150 } },
           "CPI":     { off: {}, on: { "20DC": 26, "40HC": 129 }, stk: { "20OT": 3, "40HC": 8, "40OT": 1 } },
           "EBHAAR":  { off: {}, on: { "40HC": 1 }, stk: { "40HC": 1 } }
@@ -1491,7 +1576,7 @@
           "B&G":     { off: { "20DC": 52, "40HC": 45 }, on: { "20DC": 26, "40HC": 24, "40RH": 1 }, stk: { "20DC": 36, "40HC": 77, "40RH": 1 }, shLine: 0, shCust: 2, photo: 0 },
           "Lotus":   { off: {}, on: { "20DC": 2, "40HC": 5 }, stk: {}, shLine: 0, shCust: 0, photo: 0 },
           "BMC":     { off: {}, on: {}, stk: { "20DC": 5, "40HC": 96 }, shLine: 0, shCust: 0, photo: 0 },
-          "worms":   { off: { "20DC": 12, "40HC": 11 }, on: {}, stk: { "20DC": 13, "40HC": 54 }, shLine: 0, shCust: 0, photo: 0 },
+          "Worms":   { off: { "20DC": 12, "40HC": 11 }, on: {}, stk: { "20DC": 13, "40HC": 54 }, shLine: 0, shCust: 0, photo: 0 },
           "ORCA":    { off: { "20DC": 9, "40HC": 101 }, on: { "20DC": 5, "40HC": 19 }, stk: { "20DC": 28, "40HC": 232 }, shLine: 69, shCust: 0, photo: 0 },
           "CPI":     { off: { "20DC": 4, "40HC": 202 }, on: { "20DC": 4, "40HC": 6 }, stk: { "20OT": 3, "40HC": 204, "40RH": 1 }, shLine: 0, shCust: 1, photo: 0 },
           "EBHAAR":  { off: {}, on: {}, stk: { "40HC": 1 }, shLine: 0, shCust: 0, photo: 0 }
@@ -1505,7 +1590,7 @@
           "B&G":     { off: { "20DC": 170, "40HC": 128, "40RH": 38 }, on: { "20DC": 43, "40HC": 37, "40RH": 7 }, stk: { "20DC": 163, "40HC": 168, "40RH": 32 }, shLine: 0, shCust: 1, photo: 0 },
           "Lotus":   { off: {}, on: {}, stk: {}, shLine: 0, shCust: 0, photo: 0 },
           "BMC":     { off: {}, on: { "40HC": 1 }, stk: { "20DC": 5, "40HC": 95 }, shLine: 0, shCust: 0, photo: 0 },
-          "worms":   { off: { "20DC": 3, "40HC": 13 }, on: { "20DC": 15, "40HC": 1 }, stk: { "20DC": 1, "40HC": 66 }, shLine: 0, shCust: 13, photo: 0 },
+          "Worms":   { off: { "20DC": 3, "40HC": 13 }, on: { "20DC": 15, "40HC": 1 }, stk: { "20DC": 1, "40HC": 66 }, shLine: 0, shCust: 13, photo: 0 },
           "ORCA":    { off: { "20DC": 3, "40HC": 34 }, on: {}, stk: { "20DC": 31, "40HC": 266 }, shLine: 0, shCust: 0, photo: 0 },
           "CPI":     { off: { "40HC": 16 }, on: {}, stk: { "20OT": 3, "40HC": 220, "40RH": 1 }, shLine: 0, shCust: 0, photo: 0 },
           "EBHAAR":  { off: {}, on: { "40HC": 1 }, stk: { "40HC": 1 }, shLine: 0, shCust: 0, photo: 0 }
@@ -1517,6 +1602,9 @@
     let currentUser = null;
     let records = [];
     let editingRecordId = null;
+    let editingUserKey = null;
+    let pendingBdModalShownOnce = false;
+    let unregisteredSheetLines = [];
     let pendingMoves = [];
     let activeImportedMoves = [];
     let pendingStockRows = [];
@@ -1528,13 +1616,13 @@
 
     let meta = {
       agencies: {
-        "AL Fath": ["al fath - ACE", "al fath - EMK", "al fath - EVC", "al fath - DUBOX", "al fath - Oct", "ALFATH - ILS", "ALFATH - XER", "ALFATH - SLR", "ALFATH - SSL", "ALFATH - FDX", "ALFATH - ESL", "ALFATH-BURQ", "ALFATH-NXL", "ALFATH-ASL", "ALFATH - BOX", "ALFATH - COL", "ALFATH - HESL", "ALFATH - MAX", "ALFATH - NHK", "ALFATH - OCE", "ALFATH - OPSL", "ALFATH - OWSS", "ALFATH - SAV", "ALFATH - SLF", "ALFATH - SSS", "ALFATH - STP", "ALFATH - SWS", "ALFATH - TGS", "ALFATH - WFF", "ALFATH - WPS", "ALFATH - XSL", "ALFATH - ZAM", "ALFATH - ZOS"],
+        "AL Fath": ["AL Fath - ACE", "AL Fath - EMK", "AL Fath - EVC", "AL Fath - DUBOX", "AL Fath - OCT", "AL Fath - ILS", "AL Fath - XER", "AL Fath - SLR", "AL Fath - SSL", "AL Fath - FDX", "AL Fath - ESL", "AL Fath - BURQ", "AL Fath - NXL", "AL Fath - ASL", "AL Fath - BOX", "AL Fath - COL", "AL Fath - HESL", "AL Fath - MAX", "AL Fath - NHK", "AL Fath - OCE", "AL Fath - OPSL", "AL Fath - OWSS", "AL Fath - SAV", "AL Fath - SLF", "AL Fath - SSS", "AL Fath - STP", "AL Fath - SWS", "AL Fath - TGS", "AL Fath - WFF", "AL Fath - WPS", "AL Fath - XSL", "AL Fath - ZAM", "AL Fath - ZOS", "AL Fath - GOOD"],
         "MLS": ["MLS - AYA", "MLS - SKY", "MLS - JSS", "MLS - OCT"],
-        "B&G": ["B&G - BWL", "B&G-ACL", "B&G FRL", "B&G - WFF"],
-        "Lotus": ["louts - Glo", "louts - sea fox"],
-        "BMC": ["BMC LINE"],
-        "worms": ["worms - Wzs", "worms - WXL", "WORMS - WRM", "WORMS - WVR"],
-        "ORCA": ["orca-sls", "orca-JPL"],
+        "B&G": ["B&G - BWL", "B&G - ACL", "B&G - FRL", "B&G - WFF"],
+        "Lotus": ["Lotus - GLO", "Lotus - SEA FOX"],
+        "BMC": ["BMC - LINE"],
+        "Worms": ["Worms - WZS", "Worms - WXL", "Worms - WRM", "Worms - WVR"],
+        "ORCA": ["ORCA - SLS", "ORCA - JPL"],
         "CPI": ["CPI - SID", "CPI - WPS", "CPI - LOT"],
         "EBHAAR": ["EBHAAR - MSSE"]
       },
@@ -1549,7 +1637,7 @@
       closedMonthStocks: {},
       deletedMonths: [],
       users: {
-        "Batef": { pass: "1937825", perms: [...PAGES], canEdit: true, canDelete: true }
+        "Batef": { pass: "1937825", title: "مدير النظام", perms: [...PAGES], canEdit: true, canDelete: true }
       }
     };
 
@@ -1889,6 +1977,60 @@
       return list;
     }
 
+    function canonicalizeAgencyName(raw) {
+      const s = safeStr(raw).toLowerCase();
+      if (!s) return "";
+      if (s.includes("cpi")) return "CPI";
+      if (s.includes("ebhaar") || s.includes("msse")) return "EBHAAR";
+      if (s.includes("orca")) return "ORCA";
+      if (s.includes("bmc")) return "BMC";
+      if (s.includes("lotus") || s.includes("louts")) return "Lotus";
+      if (s.includes("worm") || s.includes("woram")) return "Worms";
+      if (s.includes("m square") || s.includes("mls")) return "MLS";
+      if (s.includes("b&g") || s.includes("b and g") || s.includes("b & g") || s.includes("b and g")) return "B&G";
+      if (s.includes("fath") || s.includes("alfath") || s.includes("فتح")) return "AL Fath";
+      for (const ag of Object.keys(meta.agencies || {})) {
+        if (ag.toLowerCase() === s) return ag;
+      }
+      return safeStr(raw);
+    }
+
+    function extractLineCodeFromFullName(lineName, knownAgency = "") {
+      const raw = safeStr(lineName);
+      if (!raw) return "";
+      let work = raw;
+      const ag = canonicalizeAgencyName(knownAgency);
+      const prefixes = [
+        ag, "al fath", "alfath", "b&g", "b and g", "mls", "lotus", "louts", "worms", "worm", "orca", "cpi", "ebhaar", "bmc"
+      ].filter(Boolean);
+      for (const p of prefixes) {
+        const re = new RegExp("^" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s\\-–/]*", "i");
+        if (re.test(work)) {
+          const stripped = work.replace(re, "").trim();
+          if (stripped) { work = stripped; break; }
+        }
+      }
+      if (work.includes("-")) {
+        const parts = work.split(/[-–]+/).map(x => x.trim()).filter(Boolean);
+        if (parts.length > 1) return parts[parts.length - 1].toUpperCase();
+      }
+      if (raw.toLowerCase() === "bmc line") return "LINE";
+      return work.trim().toUpperCase();
+    }
+
+    function formatCanonicalLineName(agency, lineCode) {
+      const ag = canonicalizeAgencyName(agency) || "AL Fath";
+      const code = safeStr(lineCode).toUpperCase();
+      if (!code) return ag;
+      return `${ag} - ${code}`;
+    }
+
+    function makeLineStorageKey(agency, lineName) {
+      const ag = canonicalizeAgencyName(agency) || "AL Fath";
+      const code = extractLineCodeFromFullName(lineName, ag);
+      return code ? `${ag}::${code}` : `${ag}::GENERAL`;
+    }
+
     function matchAgencyByExplicitField(rawAgentCust) {
       const agTxt = safeStr(rawAgentCust).toLowerCase();
       if (!agTxt) return "";
@@ -1897,10 +2039,10 @@
       if (agTxt.includes("orca")) return "ORCA";
       if (agTxt.includes("bmc")) return "BMC";
       if (agTxt.includes("lotus") || agTxt.includes("louts")) return "Lotus";
-      if (agTxt.includes("worm") || agTxt.includes("woram")) return "worms";
+      if (agTxt.includes("worm") || agTxt.includes("woram")) return "Worms";
       if (agTxt.includes("m square") || agTxt.includes("mls")) return "MLS";
       if (agTxt.includes("b&g") || agTxt.includes("b and g") || agTxt.includes("b & g")) return "B&G";
-      if (agTxt.includes("fath") || agTxt.includes("فتح")) return "AL Fath";
+      if (agTxt.includes("fath") || agTxt.includes("alfath") || agTxt.includes("فتح")) return "AL Fath";
       for (const ag of Object.keys(meta.agencies || {})) {
         if (agTxt.includes(ag.toLowerCase())) return ag;
       }
@@ -1911,50 +2053,48 @@
       const explicit = matchAgencyByExplicitField(fallbackAgency);
       if (explicit) return explicit;
 
-      const code = safeStr(lineCode).toLowerCase();
-      const tokens = code.split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean);
-      const hasToken = (tVal) => tokens.includes(tVal) || code === tVal;
+      // Exact prefix detection first (e.g. "MLS - OCT" -> MLS, "AL Fath - OCT" -> AL Fath)
+      const raw = safeStr(lineCode).toLowerCase();
+      if (/^(mls)/.test(raw)) return "MLS";
+      if (/^(b&g|b and g)/.test(raw)) return "B&G";
+      if (/^(al\s*fath|alfath)/.test(raw)) return "AL Fath";
+      if (/^(lotus|louts)/.test(raw)) return "Lotus";
+      if (/^(worms?)/.test(raw)) return "Worms";
+      if (/^(orca)/.test(raw)) return "ORCA";
+      if (/^(cpi)/.test(raw)) return "CPI";
+      if (/^(ebhaar)/.test(raw)) return "EBHAAR";
+      if (/^(bmc)/.test(raw)) return "BMC";
 
-      if (["wps", "lot", "sid", "cpi"].some(hasToken)) return "CPI";
-      if (["msse", "ebhaar"].some(hasToken)) return "EBHAAR";
-      if (["sls", "jpl", "orca"].some(hasToken)) return "ORCA";
-      if (["bmc"].some(hasToken)) return "BMC";
-      if (["glo", "lotus", "louts"].some(hasToken)) return "Lotus";
-      if (["wrm", "wvr", "wzs", "wxl", "worms", "worm"].some(hasToken)) return "worms";
-      if (["acl", "frl", "bwl", "b&g"].some(hasToken)) return "B&G";
-      if (["mls", "aya", "jss"].some(hasToken)) return "MLS";
+      const code = extractLineCodeFromFullName(lineCode).toUpperCase();
+      if (!code) return Object.keys(meta.agencies || {})[0] || "AL Fath";
 
+      // Check registered agencies using EXACT line code match (never substring .includes!)
       for (const [ag, lines] of Object.entries(meta.agencies || {})) {
-        if ((lines || []).some(ln => {
-          const lLow = safeStr(ln).toLowerCase();
-          return lLow === code || lLow.endsWith(" " + code) || lLow.endsWith("-" + code);
-        })) {
-          return ag;
+        const canonAg = canonicalizeAgencyName(ag);
+        if ((lines || []).some(ln => extractLineCodeFromFullName(ln, canonAg) === code)) {
+          return canonAg;
         }
       }
 
-      if (["ace", "emk", "evc", "dub", "dubox", "oct", "ils", "xer", "slr", "ssl", "fdx", "esl", "burq", "nxl", "asl", "box", "col", "hesl", "max", "nhk", "oce", "opsl", "owss", "sav", "slf", "sss", "stp", "sws", "tgs", "wff", "xsl", "zam", "zos", "sky", "fath", "good"].some(hasToken)) {
-        return "AL Fath";
-      }
-
-      return Object.keys(meta.agencies || {})[0] || "AL Fath";
+      if (["WPS", "LOT", "SID", "CPI"].includes(code)) return "CPI";
+      if (["MSSE", "EBHAAR"].includes(code)) return "EBHAAR";
+      if (["SLS", "JPL", "ORCA"].includes(code)) return "ORCA";
+      if (["BMC", "LINE"].includes(code)) return "BMC";
+      if (["GLO", "SEA FOX", "LOTUS"].includes(code)) return "Lotus";
+      if (["WRM", "WVR", "WZS", "WXL", "WBX"].includes(code)) return "Worms";
+      if (["ACL", "FRL", "BWL"].includes(code)) return "B&G";
+      if (["AYA", "JSS"].includes(code)) return "MLS";
+      return "AL Fath";
     }
 
     function findAgencyForLine(lineName, fallbackAgency = "") {
       const explicit = matchAgencyByExplicitField(fallbackAgency);
-      const ln = safeStr(lineName);
-      const target = ln.toLowerCase();
       if (explicit) return explicit;
-      if (target) {
-        for (const [ag, lines] of Object.entries(meta.agencies || {})) {
-          if (ag.toLowerCase() === target) return ag;
-          if ((lines || []).some(l => {
-            const lLow = safeStr(l).toLowerCase();
-            return lLow === target || lLow.endsWith(" " + target) || lLow.endsWith("-" + target);
-          })) {
-            return ag;
-          }
-        }
+      const ln = safeStr(lineName);
+      if (!ln) return Object.keys(meta.agencies || {})[0] || "AL Fath";
+      const lnLow = ln.toLowerCase();
+      for (const ag of Object.keys(meta.agencies || {})) {
+        if (ag.toLowerCase() === lnLow) return canonicalizeAgencyName(ag);
       }
       return matchAgencyFromLineCode(ln, fallbackAgency);
     }
@@ -1963,40 +2103,133 @@
       return safeStr(str).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, "");
     }
 
-    function resolveStockLineKey(rawLine, rawAgency = "") {
-      const ln = safeStr(rawLine);
-      const ag = findAgencyForLine(ln, rawAgency);
-      const matrixKeys = Object.keys(meta.lineStockMatrix || {});
-      const allLines = getAllLinesWithAgency().map(x => x.line);
-      const candidates = Array.from(new Set([...matrixKeys, ...allLines]));
+    // Strict EXACT code matching inside the target agency only! NEVER auto-adds silently & NEVER uses .includes()
+    function findRegisteredLineInAgency(rawLine, agency) {
+      const ag = canonicalizeAgencyName(agency);
+      const agLines = (meta.agencies && meta.agencies[ag]) || [];
+      const targetCode = extractLineCodeFromFullName(rawLine, ag);
+      if (!targetCode) return "";
 
+      // 1. Exact full string match inside this agency
+      const exactFull = agLines.find(k => safeStr(k).toLowerCase() === safeStr(rawLine).toLowerCase());
+      if (exactFull) return exactFull;
+
+      // 2. Exact code token match inside this agency (prevents ESL matching HESL!)
+      const exactCode = agLines.find(k => extractLineCodeFromFullName(k, ag) === targetCode);
+      if (exactCode) return exactCode;
+
+      return "";
+    }
+
+    function resolveStockLineKey(rawLine, rawAgency = "", allowAutoFormat = true) {
+      const ag = findAgencyForLine(rawLine, rawAgency);
+      const ln = safeStr(rawLine);
       if (!ln) {
         const agFirst = (meta.agencies && meta.agencies[ag] && meta.agencies[ag][0]) || "";
-        return agFirst || "General";
+        return agFirst || formatCanonicalLineName(ag, "GENERAL");
       }
+      const matched = findRegisteredLineInAgency(ln, ag);
+      if (matched) return matched;
 
-      const exact = candidates.find(k => k.toLowerCase() === ln.toLowerCase());
-      if (exact) return exact;
+      // Do NOT push to meta.agencies automatically!
+      const code = extractLineCodeFromFullName(ln, ag);
+      return allowAutoFormat ? formatCanonicalLineName(ag, code) : "";
+    }
 
-      const normTarget = normalizeKeyToken(ln);
-      const normMatch = candidates.find(k => normalizeKeyToken(k) === normTarget);
-      if (normMatch) return normMatch;
+    function normalizeAllStoredNamesNow(silent = false) {
+      const newAgencies = {};
+      MONTHLY_LINES_ORDER.forEach(ag => { newAgencies[ag] = []; });
 
-      const lnLow = ln.toLowerCase();
-      const sameAgencyMatch = candidates.find(k => {
-        const kLow = k.toLowerCase();
-        const agencyOfK = findAgencyForLine(k, "");
-        return agencyOfK === ag && (kLow.endsWith(" " + lnLow) || kLow.endsWith("-" + lnLow) || kLow.includes(lnLow));
+      // Normalize agencies & lines
+      Object.entries(meta.agencies || {}).forEach(([rawAg, lines]) => {
+        const ag = canonicalizeAgencyName(rawAg) || "AL Fath";
+        if (!newAgencies[ag]) newAgencies[ag] = [];
+        (lines || []).forEach(ln => {
+          const code = extractLineCodeFromFullName(ln, ag);
+          if (!code) return;
+          const canonLine = formatCanonicalLineName(ag, code);
+          if (!newAgencies[ag].includes(canonLine)) newAgencies[ag].push(canonLine);
+        });
       });
-      if (sameAgencyMatch) return sameAgencyMatch;
 
-      // Preserve distinct new line codes (e.g. GOOD -> ALFATH - GOOD) instead of collapsing into ACE
-      const prefix = ag === "AL Fath" ? "ALFATH" : ag;
-      const formatted = `${prefix} - ${ln}`;
-      if (meta.agencies && meta.agencies[ag] && !meta.agencies[ag].includes(formatted)) {
-        meta.agencies[ag].push(formatted);
+      // Normalize lineStockMatrix strictly preserving (agency, code) separation
+      const newMatrix = {};
+      Object.entries(meta.lineStockMatrix || {}).forEach(([rawLn, sizesObj]) => {
+        const ag = findAgencyForLine(rawLn, "");
+        const code = extractLineCodeFromFullName(rawLn, ag);
+        const canonLine = formatCanonicalLineName(ag, code);
+        if (!newAgencies[ag]) newAgencies[ag] = [];
+        if (!newAgencies[ag].includes(canonLine)) newAgencies[ag].push(canonLine);
+        if (!newMatrix[canonLine]) newMatrix[canonLine] = {};
+        Object.entries(sizesObj || {}).forEach(([sz, qty]) => {
+          const nSz = normalizeSizeCode(sz);
+          const q = Number(qty) || 0;
+          if (q !== 0) newMatrix[canonLine][nSz] = (newMatrix[canonLine][nSz] || 0) + q;
+        });
+      });
+
+      // Normalize records moves & services
+      records.forEach(r => {
+        (r.moves || []).forEach(m => {
+          const ag = findAgencyForLine(m.line, m.agency);
+          const code = extractLineCodeFromFullName(m.line, ag);
+          m.agency = ag;
+          m.line = formatCanonicalLineName(ag, code);
+          if (m.shift) r.shift = normalizeShiftSlot(r.shift);
+        });
+      });
+
+      // Normalize photoRules
+      (meta.photoRules || []).forEach(pr => {
+        if (pr.targetType === "agency" && pr.targetName && pr.targetName !== "ALL") {
+          pr.targetName = canonicalizeAgencyName(pr.targetName);
+        } else if (pr.targetType === "line" && pr.targetName) {
+          const ag = findAgencyForLine(pr.targetName, "");
+          const code = extractLineCodeFromFullName(pr.targetName, ag);
+          pr.targetName = formatCanonicalLineName(ag, code);
+        }
+      });
+
+      // Normalize closedMonthStocks agency/line names
+      Object.values(meta.closedMonthStocks || {}).forEach(cm => {
+        if (cm.agencySizes) {
+          const newAgSz = {};
+          Object.entries(cm.agencySizes).forEach(([rawAg, szMap]) => {
+            const ag = canonicalizeAgencyName(rawAg) || rawAg;
+            if (!newAgSz[ag]) newAgSz[ag] = {};
+            Object.entries(szMap || {}).forEach(([sz, val]) => {
+              newAgSz[ag][sz] = (newAgSz[ag][sz] || 0) + (Number(val) || 0);
+            });
+          });
+          cm.agencySizes = newAgSz;
+        }
+        if (cm.lineSizes) {
+          const newLnSz = {};
+          Object.entries(cm.lineSizes).forEach(([rawLn, szMap]) => {
+            const ag = findAgencyForLine(rawLn, "");
+            const code = extractLineCodeFromFullName(rawLn, ag);
+            const canonLine = formatCanonicalLineName(ag, code);
+            if (!newLnSz[canonLine]) newLnSz[canonLine] = {};
+            Object.entries(szMap || {}).forEach(([sz, val]) => {
+              newLnSz[canonLine][sz] = (newLnSz[canonLine][sz] || 0) + (Number(val) || 0);
+            });
+          });
+          cm.lineSizes = newLnSz;
+        }
+      });
+
+      meta.agencies = newAgencies;
+      meta.lineStockMatrix = newMatrix;
+      persistMeta();
+      if (db) {
+        const recMap = {};
+        records.forEach(r => { if (r && r.id) recMap[r.id] = r; });
+        db.ref("movements_records").set(recMap).catch(() => {});
       }
-      return formatted;
+      renderAllViews();
+      if (!silent) {
+        showToast(lang === "en" ? "Legacy agency & line names unified safely" : "تم توحيد أسماء الوكالات والخطوط القديمة بنجاح بدون فقدان أي حاوية", "success", 4000);
+      }
     }
 
     function setSaveStatus(msg, isError = false) {
@@ -2017,7 +2250,9 @@
       const tags = [];
       if (hasEditAccess()) tags.push(lang === "en" ? "Edit" : "تعديل");
       if (hasDeleteAccess()) tags.push(lang === "en" ? "Delete" : "حذف");
-      document.getElementById("userBadge").textContent = `${currentUser.username}${tags.length ? " (" + tags.join(" + ") + ")" : ""}`;
+      const jobTitle = safeStr((uFresh && uFresh.title) || currentUser.title || "");
+      const titlePart = jobTitle ? ` — ${jobTitle}` : "";
+      document.getElementById("userBadge").textContent = `${currentUser.username}${titlePart}${tags.length ? " (" + tags.join(" + ") + ")" : ""}`;
       document.querySelectorAll(".nav-btn").forEach(btn => {
         const pg = btn.getAttribute("data-page");
         btn.style.display = (currentUser.perms || PAGES).includes(pg) ? "flex" : "none";
@@ -2074,6 +2309,7 @@
       if (acc && String(acc.pass) === p) {
         currentUser = {
           username: u,
+          title: safeStr(acc.title || ""),
           perms: acc.perms || [...PAGES],
           canEdit: Boolean(acc.canEdit || u === "Batef"),
           canDelete: Boolean(acc.canDelete || u === "Batef")
@@ -2084,6 +2320,8 @@
         applyPageVisibilityOnly();
         renderAllViews();
         showToast(lang === "en" ? `Welcome, ${u}` : `مرحباً ${u}`, "success");
+        pendingBdModalShownOnce = false;
+        setTimeout(() => checkAndShowPendingBreakdownsModal(), 350);
       } else {
         document.getElementById("loginErr").style.display = "block";
       }
@@ -2492,9 +2730,11 @@
                 else if (mvRaw.includes("on") || mvRaw.includes("out") || mvRaw.includes("تحميل")) mvType = "Lift On";
               }
               const agency = findAgencyForLine(rawLine, rawAg);
-              const resolvedLine = resolveStockLineKey(rawLine, agency);
+              const registered = findRegisteredLineInAgency(rawLine, agency);
+              const code = extractLineCodeFromFullName(rawLine, agency);
+              const resolvedLine = registered || formatCanonicalLineName(agency, code);
               const key = `${mvType}__${agency}__${resolvedLine}__${sizeCode}`;
-              if (!aggMap[key]) aggMap[key] = { moveType: mvType, agency, line: resolvedLine, type: sizeCode, qty: 0, teu: 0 };
+              if (!aggMap[key]) aggMap[key] = { moveType: mvType, agency, line: resolvedLine, rawCode: code, isUnregistered: !registered, type: sizeCode, qty: 0, teu: 0 };
               aggMap[key].qty += 1;
               aggMap[key].teu += sizeTeu(sizeCode);
             }
@@ -2521,9 +2761,11 @@
             const sizeCode = extractIsoAndSize(rawType);
             const custVal = safeStr(row[5] || row[6] || currentAgencyHint);
             const agency = findAgencyForLine(currentLine, custVal);
-            const resolvedLine = resolveStockLineKey(currentLine, agency);
+            const registered = findRegisteredLineInAgency(currentLine, agency);
+            const code = extractLineCodeFromFullName(currentLine, agency);
+            const resolvedLine = registered || formatCanonicalLineName(agency, code);
             const key = `${defaultMoveType}__${agency}__${resolvedLine}__${sizeCode}`;
-            if (!aggMap[key]) aggMap[key] = { moveType: defaultMoveType, agency, line: resolvedLine, type: sizeCode, qty: 0, teu: 0 };
+            if (!aggMap[key]) aggMap[key] = { moveType: defaultMoveType, agency, line: resolvedLine, rawCode: code, isUnregistered: !registered, type: sizeCode, qty: 0, teu: 0 };
             aggMap[key].qty += 1;
             aggMap[key].teu += sizeTeu(sizeCode);
           }
@@ -2620,15 +2862,55 @@
     function renderEditableSheetPreview() {
       const box = document.getElementById("sheetPreviewBox");
       const txt = document.getElementById("sheetSummaryText");
+      const unregBox = document.getElementById("sheetUnregisteredLinesBox");
       const warnBox = document.getElementById("sheetStockWarnings");
       const tbody = document.getElementById("editableSheetBody");
 
       if (!pendingMoves.length) {
         box.style.display = "none";
+        if (unregBox) { unregBox.style.display = "none"; unregBox.innerHTML = ""; }
         if (warnBox) { warnBox.style.display = "none"; warnBox.innerHTML = ""; }
         tbody.innerHTML = "";
         recalcAutoPhotosRemaining();
         return;
+      }
+
+      // Check unregistered lines live (never auto-add!)
+      const unregMap = new Map();
+      pendingMoves.forEach(m => {
+        const reg = findRegisteredLineInAgency(m.line, m.agency);
+        m.isUnregistered = !reg;
+        if (!reg) {
+          const code = extractLineCodeFromFullName(m.line, m.agency);
+          const canonLine = formatCanonicalLineName(m.agency, code);
+          unregMap.set(`${m.agency}::${canonLine}`, { agency: m.agency, line: canonLine });
+        }
+      });
+      unregisteredSheetLines = Array.from(unregMap.values());
+      if (unregBox) {
+        if (unregisteredSheetLines.length) {
+          unregBox.style.display = "block";
+          unregBox.innerHTML = `
+            <div class="new-line-alert-box">
+              <div><i class="fa-solid fa-circle-exclamation"></i> ${lang === "en"
+                ? "New unregistered shipping line(s) detected in sheet — NOT added automatically. Please add them first:"
+                : "تم قراءة خط ملاحي جديد غير مضاف بالسيستم — لم يتم إضافته تلقائياً. برجاء الإضافة أو التعديل:"}</div>
+              <div style="margin-top:6px;">
+                ${unregisteredSheetLines.map((item, i) => `
+                  <span class="new-line-chip">
+                    <span>${escHtml(item.line)} (${escHtml(item.agency)})</span>
+                    <button type="button" class="btn btn-sm" style="padding:2px 8px; font-size:11px;" onclick="quickAddDetectedLine('${escHtml(item.agency)}', '${escHtml(item.line)}')">
+                      <i class="fa-solid fa-plus"></i> ${lang === "en" ? "Add Line" : "إضافة الخط للوكالة"}
+                    </button>
+                  </span>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          unregBox.style.display = "none";
+          unregBox.innerHTML = "";
+        }
       }
 
       const baselineRecords = editingRecordId ? records.filter(r => r.id !== editingRecordId) : records;
@@ -2732,6 +3014,21 @@
         </table>
       `;
       recalcAutoPhotosRemaining();
+    }
+
+    function quickAddDetectedLine(agency, lineName) {
+      const ag = canonicalizeAgencyName(agency) || "AL Fath";
+      const code = extractLineCodeFromFullName(lineName, ag);
+      const canonLine = formatCanonicalLineName(ag, code);
+      meta.agencies = meta.agencies || {};
+      meta.agencies[ag] = meta.agencies[ag] || [];
+      if (!meta.agencies[ag].includes(canonLine)) {
+        meta.agencies[ag].push(canonLine);
+        persistMeta();
+        showToast(lang === "en" ? `Added ${canonLine}` : `تمت إضافة الخط ${canonLine} للوكالة ${ag}`, "success");
+      }
+      renderEditableSheetPreview();
+      renderSetupPage();
     }
 
     function confirmSheetImport() {
@@ -2980,7 +3277,8 @@
         photosRem: photoStats.remaining,
         handoverNotes,
         moves: [...activeImportedMoves],
-        createdBy: currentUser ? currentUser.username : "Batef",
+        createdBy: (existingRec && existingRec.createdBy) ? existingRec.createdBy : (currentUser ? currentUser.username : "Batef"),
+        updatedBy: currentUser ? currentUser.username : "Batef",
         ts: existingRec && existingRec.ts ? existingRec.ts : Date.now()
       };
 
@@ -3148,34 +3446,12 @@
       const opCode = safeStr(rawLineOp);
       const topCode = safeStr(topCustomerId);
       const sName = safeStr(sheetName);
-
-      const allEntries = [];
-      Object.keys(meta.agencies || {}).forEach(ag => {
-        (meta.agencies[ag] || []).forEach(ln => allEntries.push({ agency: ag, line: ln }));
-      });
-
-      const primaryCode = opCode || topCode || (!/^sheet\d+$/i.test(sName) ? sName : "") || "General";
+      const primaryCode = opCode || topCode || (!/^sheet\d+$/i.test(sName) ? sName : "") || "GENERAL";
       const agency = explicitAg || matchAgencyFromLineCode(primaryCode, agHint);
-
-      const codeLow = primaryCode.toLowerCase();
-      const normCode = normalizeKeyToken(primaryCode);
-
-      const sameAgencyExact = allEntries.find(e => e.agency === agency && normalizeKeyToken(e.line) === normCode);
-      if (sameAgencyExact) return sameAgencyExact;
-
-      const sameAgencySuffix = allEntries.find(e => {
-        if (e.agency !== agency) return false;
-        const lLow = e.line.toLowerCase();
-        const parts = lLow.split(/[-–\s/]+/).map(p => p.trim()).filter(Boolean);
-        return parts.includes(codeLow) || lLow.endsWith(" " + codeLow) || lLow.endsWith("-" + codeLow);
-      });
-      if (sameAgencySuffix) return sameAgencySuffix;
-
-      const agLines = (meta.agencies && meta.agencies[agency]) || [];
-      const prefix = agency === "AL Fath" ? "ALFATH" : agency;
-      const formatted = `${prefix} - ${primaryCode}`;
-      if (!agLines.includes(formatted)) agLines.push(formatted);
-      return { agency, line: formatted };
+      const exactMatch = findRegisteredLineInAgency(primaryCode, agency);
+      if (exactMatch) return { agency, line: exactMatch, isUnregistered: false };
+      const code = extractLineCodeFromFullName(primaryCode, agency);
+      return { agency, line: formatCanonicalLineName(agency, code), isUnregistered: true };
     }
 
     function extractSizeFromRowCells(row, nextRow, colType) {
@@ -3498,22 +3774,58 @@
       `).join("");
     }
 
-    function addUser() {
-      const u = document.getElementById("newUserName").value.trim();
-      const pass = document.getElementById("newUserPass").value.trim();
-      if (!u || !pass) return;
-      const perms = [];
-      document.querySelectorAll(".u-perm:checked").forEach(cb => perms.push(cb.value));
-      const canEdit = Boolean(document.getElementById("newUserCanEdit").checked);
-      const canDelete = Boolean(document.getElementById("newUserCanDelete").checked);
-      meta.users[u] = { pass, perms, canEdit, canDelete };
+    function loadUserForEdit(u) {
+      const uObj = meta.users && meta.users[u];
+      if (!uObj) return;
+      editingUserKey = u;
+      document.getElementById("newUserName").value = u;
+      document.getElementById("newUserName").disabled = true;
+      document.getElementById("newUserTitle").value = safeStr(uObj.title || "");
+      document.getElementById("newUserPass").value = safeStr(uObj.pass || "");
+      document.getElementById("newUserCanEdit").checked = Boolean(u === "Batef" || uObj.canEdit);
+      document.getElementById("newUserCanDelete").checked = Boolean(u === "Batef" || uObj.canDelete);
+      const userPerms = u === "Batef" ? [...PAGES] : (uObj.perms || []);
+      document.querySelectorAll(".u-perm").forEach(cb => {
+        cb.checked = userPerms.includes(cb.value);
+      });
+      document.getElementById("userEditBanner").style.display = "flex";
+      document.getElementById("userEditBannerText").textContent = `${lang === "en" ? "Editing user:" : "تعديل بيانات وصلاحيات المستخدم:"} ${u}`;
+      document.getElementById("saveUserBtnLbl").textContent = t("btn_save_edits");
+    }
+
+    function cancelEditUser() {
+      editingUserKey = null;
+      document.getElementById("newUserName").disabled = false;
       document.getElementById("newUserName").value = "";
+      document.getElementById("newUserTitle").value = "";
       document.getElementById("newUserPass").value = "";
       document.getElementById("newUserCanEdit").checked = false;
       document.getElementById("newUserCanDelete").checked = false;
+      document.querySelectorAll(".u-perm").forEach(cb => cb.checked = true);
+      document.getElementById("userEditBanner").style.display = "none";
+      document.getElementById("saveUserBtnLbl").textContent = t("btn_add");
+    }
+
+    function addUser() {
+      const u = editingUserKey || document.getElementById("newUserName").value.trim();
+      const title = document.getElementById("newUserTitle").value.trim();
+      const pass = document.getElementById("newUserPass").value.trim();
+      if (!u) { showToast(lang === "en" ? "Enter username" : "أدخل اسم المستخدم", "warn"); return; }
+      if (!pass && !editingUserKey) { showToast(lang === "en" ? "Enter password" : "أدخل كلمة المرور", "warn"); return; }
+      const perms = [];
+      document.querySelectorAll(".u-perm:checked").forEach(cb => perms.push(cb.value));
+      const isAdmin = u === "Batef";
+      const finalPerms = isAdmin ? [...PAGES] : perms;
+      const canEdit = isAdmin ? true : Boolean(document.getElementById("newUserCanEdit").checked);
+      const canDelete = isAdmin ? true : Boolean(document.getElementById("newUserCanDelete").checked);
+      const oldPass = (meta.users && meta.users[u] && meta.users[u].pass) || "";
+      meta.users[u] = { pass: pass || oldPass, title, perms: finalPerms, canEdit, canDelete };
+      const wasEdit = Boolean(editingUserKey);
+      cancelEditUser();
       persistMeta();
       renderUsersTable();
-      showToast(lang === "en" ? "User added" : "تمت إضافة المستخدم", "success");
+      applyPageVisibilityOnly();
+      showToast(wasEdit ? (lang === "en" ? "User updated" : "تم تحديث بيانات وصلاحيات المستخدم") : (lang === "en" ? "User added" : "تمت إضافة المستخدم"), "success");
     }
 
     function toggleUserEditPerm(u) {
@@ -3534,6 +3846,7 @@
       if (u === "Batef") return;
       const ok = await askConfirm(`${lang === "en" ? "Delete user" : "حذف المستخدم"} (${u})؟`);
       if (!ok) return;
+      if (editingUserKey === u) cancelEditUser();
       delete meta.users[u];
       persistMeta();
       renderUsersTable();
@@ -3551,7 +3864,8 @@
           <tr>
             <td>${idx + 1}</td>
             <td><strong>${escHtml(u)}</strong></td>
-            <td>${escHtml((uObj.perms || []).join(" | "))}</td>
+            <td><span class="badge-lock">${escHtml(safeStr(uObj.title || (isAdmin ? "مدير النظام" : "-")))}</span></td>
+            <td style="font-size:11px;">${escHtml((uObj.perms || []).join(" | "))}</td>
             <td>
               ${isAdmin
                 ? `<span style="color:var(--accent); font-weight:800;">${lang === "en" ? "Allowed" : "مسموح"}</span>`
@@ -3562,7 +3876,10 @@
                 ? `<span style="color:var(--accent); font-weight:800;">${lang === "en" ? "Allowed" : "مسموح"}</span>`
                 : `<button type="button" class="btn btn-sm ${canDel ? "btn-danger" : "btn-dark"}" data-u="${escHtml(u)}" onclick="toggleUserDeletePerm(this.getAttribute('data-u'))">${canDel ? (lang === "en" ? "Revoke Delete" : "إلغاء الحذف") : (lang === "en" ? "Grant Delete" : "منح الحذف")}</button>`}
             </td>
-            <td>${!isAdmin ? `<button type="button" class="btn btn-sm btn-danger" data-u="${escHtml(u)}" onclick="deleteUser(this.getAttribute('data-u'))"><i class="fa-solid fa-trash"></i></button>` : "-"}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-u="${escHtml(u)}" onclick="loadUserForEdit(this.getAttribute('data-u'))" title="تعديل الصلاحيات وكلمة المرور"><i class="fa-solid fa-pen"></i></button>
+              ${!isAdmin ? `<button type="button" class="btn btn-sm btn-danger" data-u="${escHtml(u)}" onclick="deleteUser(this.getAttribute('data-u'))"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </td>
           </tr>
         `;
       }).join("");
@@ -3765,7 +4082,7 @@
       });
 
       if (!filtered.length) {
-        tb.innerHTML = `<tr><td colspan="10" style="color:var(--muted); padding:16px;">${lang === "en" ? "No recorded shifts yet" : "لا توجد ورديات مسجلة مطابقة"}</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="11" style="color:var(--muted); padding:16px;">${lang === "en" ? "No recorded shifts yet" : "لا توجد ورديات مسجلة مطابقة"}</td></tr>`;
         return;
       }
       const canEd = hasEditAccess();
@@ -3784,6 +4101,7 @@
             <td>${pStats.sent}/${pStats.required} ${pStats.remaining > 0 ? `<span class="badge-warn">-${pStats.remaining}</span>` : `<span class="badge-ok">OK</span>`}</td>
             <td>${m.bdCount}</td>
             <td>${m.hours}h / ${m.fuel}L</td>
+            <td style="font-size:11px; color:var(--muted); font-weight:700;">${escHtml(r.updatedBy || r.createdBy || "-")}</td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-sm btn-primary" onclick="openRecordDetails('${escHtml(r.id)}')"><i class="fa-solid fa-eye"></i></button>
               ${canEd ? `<button type="button" class="btn btn-sm btn-warn" onclick="loadRecordForEdit('${escHtml(r.id)}')"><i class="fa-solid fa-pen"></i></button>` : ""}
@@ -3834,6 +4152,8 @@
         sumOffBySize[sz] = lineRows.reduce((s, x) => s + (x.offSizes[sz] || 0), 0);
         sumOnBySize[sz] = lineRows.reduce((s, x) => s + (x.onSizes[sz] || 0), 0);
       });
+      const activeShiftSizes = SIZES.filter(sz => (sumOffBySize[sz] || 0) > 0 || (sumOnBySize[sz] || 0) > 0);
+      const showShiftSizes = activeShiftSizes;
       const sumOffTot = lineRows.reduce((s, x) => s + x.offTot, 0);
       const sumOnTot = lineRows.reduce((s, x) => s + x.onTot, 0);
       const sumGrand = lineRows.reduce((s, x) => s + x.grandTot, 0);
@@ -3890,14 +4210,14 @@
                 <thead>
                   <tr>
                     <th rowspan="2" class="line-col-cell">Shipping Line / الخط</th>
-                    <th colspan="14" class="yt-sep-grp">التعتيق (Lift Off)</th>
-                    <th colspan="14" class="yt-sep-grp">التحميل (Lift On)</th>
+                    <th colspan="${showShiftSizes.length + 1}" class="yt-sep-grp">التعتيق (Lift Off)</th>
+                    <th colspan="${showShiftSizes.length + 1}" class="yt-sep-grp">التحميل (Lift On)</th>
                     <th rowspan="2">الإجمالي</th>
                   </tr>
                   <tr>
-                    ${SIZES.map(sz => `<th class="yt-sub-off">${sz}</th>`).join("")}
+                    ${showShiftSizes.map(sz => `<th class="yt-sub-off">${sz}</th>`).join("")}
                     <th class="yt-sub-tot yt-sep-grp">مجموع</th>
-                    ${SIZES.map(sz => `<th class="yt-sub-on">${sz}</th>`).join("")}
+                    ${showShiftSizes.map(sz => `<th class="yt-sub-on">${sz}</th>`).join("")}
                     <th class="yt-sub-tot yt-sep-grp">مجموع</th>
                   </tr>
                 </thead>
@@ -3905,18 +4225,18 @@
                   ${lineRows.length ? lineRows.map(row => `
                     <tr>
                       <td class="line-col-cell">${escHtml(row.line)}<span class="line-ag-sub">${escHtml(row.agency)}</span></td>
-                      ${SIZES.map(sz => `<td>${row.offSizes[sz] || ""}</td>`).join("")}
+                      ${showShiftSizes.map(sz => `<td>${row.offSizes[sz] || ""}</td>`).join("")}
                       <td class="yt-sep-grp" style="font-weight:800; background:#f0f9ff;">${row.offTot}</td>
-                      ${SIZES.map(sz => `<td>${row.onSizes[sz] || ""}</td>`).join("")}
+                      ${showShiftSizes.map(sz => `<td>${row.onSizes[sz] || ""}</td>`).join("")}
                       <td class="yt-sep-grp" style="font-weight:800; background:#fffbeb;">${row.onTot}</td>
                       <td style="font-weight:800;">${row.grandTot}</td>
                     </tr>
-                  `).join("") : `<tr><td colspan="30">-</td></tr>`}
+                  `).join("") : `<tr><td colspan="${showShiftSizes.length * 2 + 4}">-</td></tr>`}
                   <tr class="yt-total-row">
                     <td class="line-col-cell">الإجمالي العام</td>
-                    ${SIZES.map(sz => `<td>${sumOffBySize[sz] || 0}</td>`).join("")}
+                    ${showShiftSizes.map(sz => `<td>${sumOffBySize[sz] || 0}</td>`).join("")}
                     <td class="yt-sep-grp">${sumOffTot}</td>
-                    ${SIZES.map(sz => `<td>${sumOnBySize[sz] || 0}</td>`).join("")}
+                    ${showShiftSizes.map(sz => `<td>${sumOnBySize[sz] || 0}</td>`).join("")}
                     <td class="yt-sep-grp">${sumOnTot}</td>
                     <td>${sumGrand}</td>
                   </tr>
@@ -3952,7 +4272,7 @@
                   }).join("") : ""}
                   <tr style="background:#f0fdf4;">
                     <td style="font-weight:800;">تصوير الحاويات (مطلوب / مرفوع / متبقي)</td>
-                    <td>حسب قواعد التصوير</td>
+                    <td>-</td>
                     <td style="font-weight:800;">مطلوب: ${r.photosRequired ?? 0} | مرفوع: ${r.photosSent ?? 0} | باقي: ${r.photosRem ?? 0}</td>
                   </tr>
                 </tbody>
@@ -4239,6 +4559,17 @@
         <th rowspan="2" class="ms-cyan-extra">Container<br>Photography</th>
       ` : "";
 
+      // Hide lines/agencies with zero movement, zero stock, and zero extra services
+      entityList = entityList.filter(keyName => {
+        const d = rowDataMap[keyName];
+        if (!d) return false;
+        const hasMove = SIZES.some(sz => (d.off[sz] || 0) !== 0 || (d.on[sz] || 0) !== 0 || (d.stk[sz] || 0) !== 0);
+        const hasExtra = (d.shLine || 0) !== 0 || (d.shCust || 0) !== 0 || (d.photo || 0) !== 0;
+        return hasMove || hasExtra;
+      });
+      const activeMonthlySizes = SIZES.filter(sz => (totOff[sz] || 0) !== 0 || (totOn[sz] || 0) !== 0 || (totStk[sz] || 0) !== 0);
+      const mSz = activeMonthlySizes.length ? activeMonthlySizes : [];
+      const mSzLen = mSz.length;
       const colTitle = monthlyViewMode === "line" ? "Shipping Line ↓" : "Agency ↓";
 
       document.getElementById("monthlyRepContent").innerHTML = `
@@ -4251,22 +4582,22 @@
             <thead>
               <tr>
                 <th class="ms-black">Date →</th>
-                <th colspan="41" class="ms-cyan-title">${escHtml(cfg.label)}</th>
+                <th colspan="${Math.max(2, mSzLen * 3 + 2)}" class="ms-cyan-title">${escHtml(cfg.label)}</th>
                 ${extraHdrHtml}
               </tr>
               <tr>
                 <th class="ms-cyan-hdr">${colTitle}</th>
-                <th colspan="13" class="ms-cyan-hdr ms-sep">Lift Off</th>
-                <th colspan="13" class="ms-cyan-hdr ms-sep">Lift On</th>
-                <th colspan="13" class="ms-cyan-hdr">Stock</th>
+                ${mSzLen ? `<th colspan="${mSzLen}" class="ms-cyan-hdr ms-sep">Lift Off</th>` : ""}
+                ${mSzLen ? `<th colspan="${mSzLen}" class="ms-cyan-hdr ms-sep">Lift On</th>` : ""}
+                ${mSzLen ? `<th colspan="${mSzLen}" class="ms-cyan-hdr">Stock</th>` : ""}
                 <th class="ms-cyan-extra">Total<br>Stock</th>
                 <th class="ms-cyan-extra">TEU</th>
               </tr>
               <tr>
                 <th class="ms-black"></th>
-                ${SIZES.map((sz, i) => `<th class="ms-cyan-sub ${i === 12 ? "ms-sep" : ""}">${sz}</th>`).join("")}
-                ${SIZES.map((sz, i) => `<th class="ms-cyan-sub ${i === 12 ? "ms-sep" : ""}">${sz}</th>`).join("")}
-                ${SIZES.map(sz => `<th class="ms-cyan-sub">${sz}</th>`).join("")}
+                ${mSz.map((sz, i) => `<th class="ms-cyan-sub ${i === mSzLen - 1 ? "ms-sep" : ""}">${sz}</th>`).join("")}
+                ${mSz.map((sz, i) => `<th class="ms-cyan-sub ${i === mSzLen - 1 ? "ms-sep" : ""}">${sz}</th>`).join("")}
+                ${mSz.map(sz => `<th class="ms-cyan-sub">${sz}</th>`).join("")}
                 <th class="ms-cyan-sub">BOX</th>
                 <th class="ms-cyan-sub">TEU</th>
                 ${showExtra ? `<th class="ms-cyan-sub">Line</th><th class="ms-cyan-sub">Cust</th><th class="ms-cyan-sub">Photos</th>` : ""}
@@ -4280,9 +4611,9 @@
                 return `
                   <tr>
                     <td class="ms-line-col">${escHtml(keyName)}</td>
-                    ${SIZES.map((sz, i) => `<td class="${i === 12 ? "ms-sep" : ""}">${d.off[sz] || ""}</td>`).join("")}
-                    ${SIZES.map((sz, i) => `<td class="${i === 12 ? "ms-sep" : ""}">${d.on[sz] || ""}</td>`).join("")}
-                    ${SIZES.map(sz => `<td>${d.stk[sz] || ""}</td>`).join("")}
+                    ${mSz.map((sz, i) => `<td class="${i === mSzLen - 1 ? "ms-sep" : ""}">${d.off[sz] || ""}</td>`).join("")}
+                    ${mSz.map((sz, i) => `<td class="${i === mSzLen - 1 ? "ms-sep" : ""}">${d.on[sz] || ""}</td>`).join("")}
+                    ${mSz.map(sz => `<td>${d.stk[sz] || ""}</td>`).join("")}
                     <td style="font-weight:800;">${rowStkBox || ""}</td>
                     <td style="font-weight:800;">${rowStkTeu || ""}</td>
                     ${showExtra ? `<td>${d.shLine || ""}</td><td>${d.shCust || ""}</td><td>${d.photo || ""}</td>` : ""}
@@ -4291,23 +4622,23 @@
               }).join("")}
               <tr>
                 <td class="ms-cyan-hdr">Total →</td>
-                ${SIZES.map((sz, i) => `<td class="ms-green-tot ${i === 12 ? "ms-sep" : ""}">${totOff[sz]}</td>`).join("")}
-                ${SIZES.map((sz, i) => `<td class="ms-green-tot ${i === 12 ? "ms-sep" : ""}">${totOn[sz]}</td>`).join("")}
-                ${SIZES.map(sz => `<td class="ms-green-tot">${totStk[sz]}</td>`).join("")}
+                ${mSz.map((sz, i) => `<td class="ms-green-tot ${i === mSzLen - 1 ? "ms-sep" : ""}">${totOff[sz]}</td>`).join("")}
+                ${mSz.map((sz, i) => `<td class="ms-green-tot ${i === mSzLen - 1 ? "ms-sep" : ""}">${totOn[sz]}</td>`).join("")}
+                ${mSz.map(sz => `<td class="ms-green-tot">${totStk[sz]}</td>`).join("")}
                 <td class="ms-green-tot">${sumStkBox}</td>
                 <td class="ms-green-tot">${sumStkTeu}</td>
                 ${showExtra ? `<td class="ms-green-tot">${sumShLine}</td><td class="ms-green-tot">${sumShCust}</td><td class="ms-green-tot">${sumPhotos}</td>` : ""}
               </tr>
               <tr>
                 <td class="ms-cyan-extra">Total movements<br>BOX</td>
-                <td colspan="26" class="ms-big-tot ms-sep">${sumOffBox + sumOnBox}</td>
-                <td colspan="${showExtra ? 18 : 15}" rowspan="2" style="background:#f8fafc; font-weight:700; color:#334155;">
+                <td colspan="${Math.max(1, mSzLen * 2)}" class="ms-big-tot ms-sep">${sumOffBox + sumOnBox}</td>
+                <td colspan="${Math.max(1, mSzLen + 2 + (showExtra ? 3 : 0))}" rowspan="2" style="background:#f8fafc; font-weight:700; color:#334155;">
                   Lift Off: ${sumOffBox} BOX | Lift On: ${sumOnBox} BOX | Stock: ${sumStkBox} BOX (${sumStkTeu} TEU)
                 </td>
               </tr>
               <tr>
                 <td class="ms-cyan-extra">Total movements<br>TEU</td>
-                <td colspan="26" class="ms-big-tot ms-sep">${sumMovTeu}</td>
+                <td colspan="${Math.max(1, mSzLen * 2)}" class="ms-big-tot ms-sep">${sumMovTeu}</td>
               </tr>
             </tbody>
           </table>
@@ -4444,6 +4775,9 @@
       const sel = document.getElementById("manageMonthSelect");
       const tbody = document.getElementById("monthlyManagerBody");
       const lockInfo = document.getElementById("monthlyManagerLockInfo");
+      const searchEl = document.getElementById("monthlyManagerSearch");
+      const hintEl = document.getElementById("monthlyManagerSearchHint");
+      const wrapEl = document.getElementById("monthlyManagerTableWrap");
       if (!sel || !tbody) return;
       if (!sel.value) sel.value = getCurrentYm();
       const ym = sel.value;
@@ -4458,10 +4792,34 @@
           : (lang === "en" ? "Active (auto-locks on last night shift of month)" : "نشط (يقفل تلقائياً مع آخر وردية ليل في نهاية الشهر)");
       }
 
+      const q = safeStr(searchEl ? searchEl.value : "").toLowerCase();
+      if (!q) {
+        if (hintEl) hintEl.style.display = "block";
+        if (wrapEl) wrapEl.style.display = "none";
+        tbody.innerHTML = "";
+        return;
+      }
+
       const stInfo = computeMonthStockByAgency(ym, "ALL");
       const lineStkMap = computeMonthStockByLine(ym);
       const allLines = getAllLinesWithAgency();
-      const linesToShow = allLines.length ? allLines.map(x => x.line) : MONTHLY_LINES_ORDER;
+      const linesToShow = (allLines.length ? allLines.map(x => x.line) : MONTHLY_LINES_ORDER)
+        .filter(ln => {
+          const ag = findAgencyForLine(ln, "");
+          return ln.toLowerCase().includes(q) || ag.toLowerCase().includes(q);
+        });
+
+      if (!linesToShow.length) {
+        if (hintEl) {
+          hintEl.style.display = "block";
+          hintEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${lang === "en" ? "No matching line or agency found" : "لا يوجد خط ملاحي أو وكالة مطابقة للبحث"}`;
+        }
+        if (wrapEl) wrapEl.style.display = "none";
+        tbody.innerHTML = "";
+        return;
+      }
+      if (hintEl) hintEl.style.display = "none";
+      if (wrapEl) wrapEl.style.display = "block";
 
       const liveLineOff = {}, liveLineOn = {};
       records.filter(r => (r.month || (r.date ? r.date.slice(0, 7) : "")) === ym).forEach(r => {
@@ -4546,7 +4904,20 @@
         };
       });
 
-      const lineDetails = {};
+      const prevOv = (meta.monthlyOverrides && meta.monthlyOverrides[ym]) || {};
+      const lineDetails = { ...(prevOv.lineDetails || {}) };
+      if (!document.querySelectorAll("#monthlyManagerBody tr").length) {
+        showToast(lang === "en" ? "Search for a line or agency first" : "ابحث عن خط ملاحي أو وكالة أولاً للتعديل", "warn");
+        return;
+      }
+      const touchedLines = new Set();
+      document.querySelectorAll("#monthlyManagerBody tr").forEach(tr => {
+        const tLn = tr.getAttribute("data-line");
+        if (tLn && !touchedLines.has(tLn)) {
+          touchedLines.add(tLn);
+          lineDetails[tLn] = { agency: tr.getAttribute("data-agency"), off: {}, on: {}, stk: {} };
+        }
+      });
       document.querySelectorAll("#monthlyManagerBody tr").forEach(tr => {
         const ln = tr.getAttribute("data-line");
         const ag = tr.getAttribute("data-agency");
@@ -4626,11 +4997,184 @@
       });
     }
 
+    function exportOverallOrInventoryExcel() {
+      if (overallViewMode === "inventory") {
+        exportMonthlyInventoryExcel();
+      } else {
+        exportExcelFromHtml("overallRepContent", "Total_SUMMARY");
+      }
+    }
+
+    function buildMonthlyInventoryData(selectedYm, fAg = "ALL", fLn = "ALL") {
+      const lineStkMap = computeMonthStockByLine(selectedYm);
+      const allLines = getAllLinesWithAgency().filter(x => (fAg === "ALL" || x.agency === fAg) && (fLn === "ALL" || x.line === fLn));
+
+      // Active sizes only (hide sizes where total stock across displayed lines is 0)
+      const activeSizes = SIZES.filter(sz => allLines.some(item => Number((lineStkMap[item.line] && lineStkMap[item.line][sz]) || 0) !== 0));
+
+      const lineRows = allLines.map(item => {
+        const szMap = {};
+        let box = 0, teu = 0;
+        activeSizes.forEach(sz => {
+          const q = Number((lineStkMap[item.line] && lineStkMap[item.line][sz]) || 0);
+          szMap[sz] = q;
+          box += q;
+          teu += q * sizeTeu(sz);
+        });
+        return { line: item.line, agency: item.agency, szMap, box, teu };
+      }).filter(r => r.box !== 0);
+
+      const totSz = {};
+      activeSizes.forEach(sz => { totSz[sz] = lineRows.reduce((s, r) => s + (r.szMap[sz] || 0), 0); });
+      const totBox = lineRows.reduce((s, r) => s + r.box, 0);
+      const totTeu = lineRows.reduce((s, r) => s + r.teu, 0);
+
+      // Agency summary table
+      const agOrder = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]))
+        .filter(ag => fAg === "ALL" || ag === fAg);
+      const agRows = agOrder.map(ag => {
+        const szMap = {};
+        let box = 0, teu = 0;
+        activeSizes.forEach(sz => {
+          const q = lineRows.filter(r => r.agency === ag).reduce((s, r) => s + (r.szMap[sz] || 0), 0);
+          szMap[sz] = q;
+          box += q;
+          teu += q * sizeTeu(sz);
+        });
+        return { agency: ag, szMap, box, teu };
+      }).filter(r => r.box !== 0);
+
+      return { selectedYm, activeSizes, lineRows, totSz, totBox, totTeu, agRows };
+    }
+
+    function exportMonthlyInventoryExcel() {
+      if (typeof XLSX === "undefined") { showToast("مكتبة الإكسل غير متاحة", "error"); return; }
+      const ymEl = document.getElementById("overallInvMonth");
+      const selectedYm = (ymEl && ymEl.value) || getCurrentYm();
+      const fAg = document.getElementById("overallFilterAgency").value || "ALL";
+      const fLn = document.getElementById("overallFilterLine").value || "ALL";
+      const data = buildMonthlyInventoryData(selectedYm, fAg, fLn);
+
+      const aoa = [];
+      aoa.push(["Inventory"]);
+      aoa.push([selectedYm]);
+      aoa.push(["Monthly Stock Report"]);
+      aoa.push(["size / line", ...data.activeSizes, "total box", "total TEU", "Agency"]);
+      data.lineRows.forEach(r => {
+        aoa.push([r.line, ...data.activeSizes.map(sz => r.szMap[sz] || ""), r.box, r.teu, r.agency]);
+      });
+      aoa.push(["total.", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu, ""]);
+      aoa.push([]);
+      aoa.push(["Shipping Agency", ...data.activeSizes, "total box", "total TEU"]);
+      data.agRows.forEach(r => {
+        aoa.push([r.agency, ...data.activeSizes.map(sz => r.szMap[sz] || 0), r.box, r.teu]);
+      });
+      aoa.push(["total", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu]);
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [{ wch: 22 }, ...data.activeSizes.map(() => ({ wch: 9 })), { wch: 11 }, { wch: 11 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, `Inventory_${selectedYm}.xlsx`);
+      showToast(lang === "en" ? "Inventory Excel downloaded" : `تم تصدير تقرير جرد شهر ${selectedYm} بنجاح`, "success");
+    }
+
     function renderOverallReport() {
       const fAg = document.getElementById("overallFilterAgency").value || "ALL";
       const fLn = document.getElementById("overallFilterLine").value || "ALL";
-      const stk = calcLineAndAgencyStock();
+      const ymWrap = document.getElementById("overallInvMonthWrap");
+      const ymEl = document.getElementById("overallInvMonth");
+      if (ymEl && !ymEl.value) ymEl.value = getCurrentYm();
+      if (ymWrap) ymWrap.style.display = overallViewMode === "inventory" ? "flex" : "none";
+
+      const expLbl = document.getElementById("overallExportExcelLbl");
+      if (expLbl) expLbl.textContent = overallViewMode === "inventory" ? (lang === "en" ? "Export Inventory Excel" : "تصدير الجرد Excel") : "Excel";
+
       const cap = Number(meta.yardCapacityTeu) || 4016;
+
+      if (overallViewMode === "inventory") {
+        const selectedYm = (ymEl && ymEl.value) || getCurrentYm();
+        const inv = buildMonthlyInventoryData(selectedYm, fAg, fLn);
+        const utilPct = ((inv.totTeu / cap) * 100).toFixed(2);
+        const cfg = getMonthConfig(selectedYm);
+        const label = (cfg && cfg.label) || selectedYm;
+
+        document.getElementById("yardUtilizationBanner").innerHTML = `
+          <div class="${utilPct > 85 ? "alert-danger" : "alert-warn"}" style="margin:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div><i class="fa-solid fa-warehouse"></i> ${lang === "en" ? "Monthly Inventory" : "تقرير جرد المخزون الشهري"}: <strong>${escHtml(label)}</strong> | ${lang === "en" ? "Utilization" : "نسبة الإشغال"}: <strong>${utilPct}%</strong> (${inv.totTeu} / ${cap} TEU)</div>
+            <div>${lang === "en" ? "Total Stock" : "إجمالي المخزون"}: <strong>${inv.totBox.toLocaleString()} BOX</strong></div>
+          </div>
+        `;
+
+        document.getElementById("overallRepContent").innerHTML = `
+          <div class="inv-sheet-wrap">
+            <table class="inv-sheet">
+              <thead>
+                <tr><th colspan="${inv.activeSizes.length + 4}" class="inv-title">Inventory</th></tr>
+                <tr><th colspan="${inv.activeSizes.length + 4}" class="inv-meta">Month: ${escHtml(label)} (${selectedYm})</th></tr>
+                <tr>
+                  <th class="inv-hdr">size / line</th>
+                  ${inv.activeSizes.map(sz => `<th class="inv-hdr">${sz}</th>`).join("")}
+                  <th class="inv-hdr">total box</th>
+                  <th class="inv-hdr">total TEU</th>
+                  <th class="inv-hdr">Agency</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${inv.lineRows.map(r => `
+                  <tr>
+                    <td class="inv-line-col">${escHtml(r.line)}</td>
+                    ${inv.activeSizes.map(sz => `<td>${r.szMap[sz] || ""}</td>`).join("")}
+                    <td style="font-weight:800;">${r.box}</td>
+                    <td style="font-weight:800;">${r.teu}</td>
+                    <td class="inv-ag-col">${escHtml(r.agency)}</td>
+                  </tr>
+                `).join("")}
+                <tr class="inv-tot-row">
+                  <td style="text-align:left; padding-left:8px;">total.</td>
+                  ${inv.activeSizes.map(sz => `<td>${inv.totSz[sz] || 0}</td>`).join("")}
+                  <td>${inv.totBox}</td>
+                  <td>${inv.totTeu}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="inv-sheet-wrap" style="margin-top:14px;">
+            <table class="inv-sheet">
+              <thead>
+                <tr>
+                  <th class="inv-ag-hdr">Shipping Agency</th>
+                  ${inv.activeSizes.map(sz => `<th class="inv-ag-hdr">${sz}</th>`).join("")}
+                  <th class="inv-ag-hdr">total box</th>
+                  <th class="inv-ag-hdr">total TEU</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${inv.agRows.map(r => `
+                  <tr>
+                    <td class="inv-line-col">${escHtml(r.agency)}</td>
+                    ${inv.activeSizes.map(sz => `<td>${r.szMap[sz] || 0}</td>`).join("")}
+                    <td style="font-weight:800;">${r.box}</td>
+                    <td style="font-weight:800;">${r.teu}</td>
+                  </tr>
+                `).join("")}
+                <tr class="inv-tot-row">
+                  <td style="text-align:left; padding-left:8px;">total</td>
+                  ${inv.activeSizes.map(sz => `<td>${inv.totSz[sz] || 0}</td>`).join("")}
+                  <td>${inv.totBox}</td>
+                  <td>${inv.totTeu}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        renderSlMovesChart(inv.agRows.map(x => x.agency), inv.agRows.map(x => x.box));
+        return;
+      }
+
+      const stk = calcLineAndAgencyStock();
       const utilPct = ((stk.grandTeu / cap) * 100).toFixed(2);
       const utilColor = utilPct > 85 ? "#dc2626" : (utilPct > 75 ? "#ed7d31" : "#00b050");
 
@@ -4688,6 +5232,14 @@
         totStkSize[sz] = entities.reduce((s, ent) => s + stkMat[ent.key][sz], 0);
       });
 
+      // Hide lines/agencies with zero GI, zero GO, and zero Stock
+      entities = entities.filter(ent => {
+        const k = ent.key;
+        return SIZES.some(sz => (offMat[k][sz] || 0) !== 0 || (onMat[k][sz] || 0) !== 0 || (stkMat[k][sz] || 0) !== 0);
+      });
+      // Only show active sizes that have movement or stock (#8)
+      const activeOvSizes = SIZES.filter(sz => (totOffSize[sz] || 0) !== 0 || (totOnSize[sz] || 0) !== 0 || (totStkSize[sz] || 0) !== 0);
+
       const totalStkBox = entities.reduce((s, ent) => s + SIZES.reduce((a, sz) => a + stkMat[ent.key][sz], 0), 0);
       const totalStkTeu = entities.reduce((s, ent) => s + SIZES.reduce((a, sz) => a + stkMat[ent.key][sz] * sizeTeu(sz), 0), 0);
 
@@ -4716,13 +5268,13 @@
         return `
           <tr>
             <td class="col-line">${escHtml(k)}${ent.sub ? `<span class="line-ag-sub">${escHtml(ent.sub)}</span>` : ""}</td>
-            ${SIZES.map(sz => `<td>${offMat[k][sz] || ""}</td>`).join("")}
+            ${activeOvSizes.map(sz => `<td>${offMat[k][sz] || ""}</td>`).join("")}
             <td class="cell-bold">${giMoves}</td>
             <td class="cell-bold sep-right">${giTeus}</td>
-            ${SIZES.map(sz => `<td>${onMat[k][sz] || ""}</td>`).join("")}
+            ${activeOvSizes.map(sz => `<td>${onMat[k][sz] || ""}</td>`).join("")}
             <td class="cell-bold">${goMoves}</td>
             <td class="cell-bold sep-right">${goTeus}</td>
-            ${SIZES.map(sz => `<td>${stkMat[k][sz] || ""}</td>`).join("")}
+            ${activeOvSizes.map(sz => `<td>${stkMat[k][sz] || ""}</td>`).join("")}
             <td class="cell-bold">${rStkBox}</td>
             <td class="cell-bold">${rStkTeu}</td>
             <td class="cell-bold">${giMoves + goMoves}</td>
@@ -4738,9 +5290,9 @@
             <thead>
               <tr>
                 <th class="hdr-dp">DP WORLD</th>
-                <th colspan="15" class="hdr-green sep-right">Lift Off (+Stock)</th>
-                <th colspan="15" class="hdr-orange sep-right">Lift On (-Stock)</th>
-                <th colspan="13" class="hdr-blue">${isLineMode ? "Line Stock" : "Agency Stock"}</th>
+                <th colspan="${activeOvSizes.length + 2}" class="hdr-green sep-right">Lift Off (+Stock)</th>
+                <th colspan="${activeOvSizes.length + 2}" class="hdr-orange sep-right">Lift On (-Stock)</th>
+                ${activeOvSizes.length ? `<th colspan="${activeOvSizes.length}" class="hdr-blue">${isLineMode ? "Line Stock" : "Agency Stock"}</th>` : ""}
                 <th colspan="2" class="hdr-green">Total Stock</th>
                 <th colspan="2" class="hdr-green">Total Moves</th>
                 <th class="hdr-blue">Capacity</th>
@@ -4748,11 +5300,11 @@
               </tr>
               <tr>
                 <th class="hdr-sub">${isLineMode ? "Shipping Line" : "Agency"}</th>
-                ${SIZES.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
+                ${activeOvSizes.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
                 <th class="hdr-sub">GI BOX</th><th class="hdr-sub sep-right">GI TEU</th>
-                ${SIZES.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
+                ${activeOvSizes.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
                 <th class="hdr-sub">GO BOX</th><th class="hdr-sub sep-right">GO TEU</th>
-                ${SIZES.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
+                ${activeOvSizes.map(sz => `<th class="hdr-sub">${sz}</th>`).join("")}
                 <th class="hdr-sub">BOX</th><th class="hdr-sub">TEU</th>
                 <th class="hdr-sub">BOX</th><th class="hdr-sub">TEU</th>
                 <th class="hdr-sub">TEUS</th><th class="hdr-sub">%</th>
@@ -4762,11 +5314,11 @@
               ${rowsHtml}
               <tr class="row-total">
                 <td>Total</td>
-                ${SIZES.map(sz => `<td>${totOffSize[sz]}</td>`).join("")}
+                ${activeOvSizes.map(sz => `<td>${totOffSize[sz]}</td>`).join("")}
                 <td>${grandGiMoves}</td><td class="sep-right">${grandGiTeus}</td>
-                ${SIZES.map(sz => `<td>${totOnSize[sz]}</td>`).join("")}
+                ${activeOvSizes.map(sz => `<td>${totOnSize[sz]}</td>`).join("")}
                 <td>${grandGoMoves}</td><td class="sep-right">${grandGoTeus}</td>
-                ${SIZES.map(sz => `<td>${totStkSize[sz]}</td>`).join("")}
+                ${activeOvSizes.map(sz => `<td>${totStkSize[sz]}</td>`).join("")}
                 <td>${totalStkBox}</td><td>${totalStkTeu}</td>
                 <td>${grandGiMoves + grandGoMoves}</td><td>${grandGiTeus + grandGoTeus}</td>
               </tr>
@@ -4911,6 +5463,146 @@
       return parts.join(" و ");
     }
 
+    function getOpenFollowUpBreakdowns() {
+      const list = [];
+      records.forEach(r => {
+        (r.breakdowns || []).forEach((b, bdIdx) => {
+          const st = safeStr(b.status || "");
+          if (st.includes("قيد المتابعة") || st.toLowerCase().includes("pending") || st.toLowerCase().includes("follow")) {
+            list.push({ recId: r.id, bdIdx, recDate: r.date, recShift: r.shift, ...b });
+          }
+        });
+      });
+      return list;
+    }
+
+    function updateOpenBdNavBadge() {
+      const badge = document.getElementById("openBdNavBadge");
+      if (!badge) return;
+      const openList = getOpenFollowUpBreakdowns();
+      if (openList.length > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = openList.length;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function checkAndShowPendingBreakdownsModal(force = false) {
+      if (!currentUser) return;
+      if (pendingBdModalShownOnce && !force) return;
+      const openList = getOpenFollowUpBreakdowns();
+      if (!openList.length) return;
+      pendingBdModalShownOnce = true;
+
+      const body = document.getElementById("pendingBdModalBody");
+      const modal = document.getElementById("pendingBdModal");
+      if (!body || !modal) return;
+
+      body.innerHTML = openList.map((item, i) => `
+        <div class="sub-box pending-bd-row" data-rec-id="${escHtml(item.recId)}" data-bd-idx="${item.bdIdx}" style="border-inline-start:4px solid #ef4444; margin-bottom:10px;">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
+            <strong style="color:#991b1b;">${i + 1}) ${escHtml(item.crane || "-")} — ${escHtml(formatDisplayDate(item.recDate))} (${item.recShift === "Day" ? "نهار" : "ليل"})</strong>
+            <span class="badge-warn">قيد المتابعة</span>
+          </div>
+          <div style="font-size:12px; color:#334155; margin-bottom:8px;">
+            <strong>السبب:</strong> ${escHtml(item.reason || "-")} | <strong>بداية العطل:</strong> <span style="direction:ltr;">${escHtml(item.start ? item.start.replace("T", " ") : "-")}</span>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;">
+              <label>حالة العطل الآن</label>
+              <select class="pbd-status" onchange="this.closest('.pending-bd-row').querySelector('.pbd-end-wrap').style.display = (this.value !== 'قيد المتابعة' ? 'block' : 'none');">
+                <option value="قيد المتابعة" selected>لسه قيد المتابعة</option>
+                <option value="تم الإصلاح">تم الإصلاح</option>
+                <option value="تم الحل">تم الحل</option>
+              </select>
+            </div>
+            <div class="field pbd-end-wrap" style="margin:0; display:none;">
+              <label>تاريخ ووقت الحل</label>
+              <input type="datetime-local" class="pbd-end" value="${formatLocalDate(new Date())}T${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      modal.style.display = "flex";
+    }
+
+    function closePendingBdModal() {
+      const modal = document.getElementById("pendingBdModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function savePendingBdUpdates() {
+      let updatedCount = 0;
+      const touchedRecIds = new Set();
+      document.querySelectorAll("#pendingBdModalBody .pending-bd-row").forEach(row => {
+        const recId = row.getAttribute("data-rec-id");
+        const bdIdx = parseInt(row.getAttribute("data-bd-idx"), 10);
+        const newStatus = row.querySelector(".pbd-status").value;
+        const endVal = row.querySelector(".pbd-end").value;
+        if (newStatus === "قيد المتابعة") return;
+
+        const rec = records.find(r => r.id === recId);
+        if (!rec || !rec.breakdowns || !rec.breakdowns[bdIdx]) return;
+        rec.breakdowns[bdIdx].status = newStatus;
+        if (endVal) rec.breakdowns[bdIdx].end = endVal;
+        touchedRecIds.add(recId);
+        updatedCount += 1;
+      });
+
+      if (updatedCount > 0) {
+        cacheStateLocally();
+        if (db) {
+          touchedRecIds.forEach(rid => {
+            const rec = records.find(r => r.id === rid);
+            if (rec) db.ref("movements_records/" + rid).set(rec).catch(() => {});
+          });
+        }
+        renderAllViews();
+        showToast(lang === "en" ? `Updated ${updatedCount} breakdown(s)` : `تم تحديث حالة ${updatedCount} عطل وإغلاقه بنجاح`, "success");
+      }
+      closePendingBdModal();
+    }
+
+    function openSingleBreakdownResolve(recId, bdIdx) {
+      const rec = records.find(r => r.id === recId);
+      if (!rec || !rec.breakdowns || !rec.breakdowns[bdIdx]) return;
+      const item = rec.breakdowns[bdIdx];
+      const body = document.getElementById("pendingBdModalBody");
+      const modal = document.getElementById("pendingBdModal");
+      if (!body || !modal) return;
+      const now = new Date();
+      const defaultEnd = `${formatLocalDate(now)}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      body.innerHTML = `
+        <div class="sub-box pending-bd-row" data-rec-id="${escHtml(recId)}" data-bd-idx="${bdIdx}" style="border-inline-start:4px solid #ef4444; margin-bottom:10px;">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
+            <strong style="color:#991b1b;">${escHtml(item.crane || "-")} — ${escHtml(formatDisplayDate(rec.date))} (${rec.shift === "Day" ? "نهار" : "ليل"})</strong>
+            <span class="badge-warn">${escHtml(item.status || "قيد المتابعة")}</span>
+          </div>
+          <div style="font-size:12px; color:#334155; margin-bottom:8px;">
+            <strong>السبب:</strong> ${escHtml(item.reason || "-")} | <strong>بداية العطل:</strong> <span style="direction:ltr;">${escHtml(item.start ? item.start.replace("T", " ") : "-")}</span>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;">
+              <label>تغيير الحالة إلى</label>
+              <select class="pbd-status" onchange="this.closest('.pending-bd-row').querySelector('.pbd-end-wrap').style.display = (this.value !== 'قيد المتابعة' ? 'block' : 'none');">
+                <option value="تم الإصلاح" selected>تم الإصلاح</option>
+                <option value="تم الحل">تم الحل</option>
+                <option value="قيد المتابعة">لسه قيد المتابعة</option>
+              </select>
+            </div>
+            <div class="field pbd-end-wrap" style="margin:0; display:block;">
+              <label>اتصلحت / اتحلت إمتى والساعة كام؟</label>
+              <input type="datetime-local" class="pbd-end" value="${escHtml(item.end || defaultEnd)}" />
+            </div>
+          </div>
+        </div>
+      `;
+      modal.style.display = "flex";
+    }
+
     function renderBreakdownsPage() {
       const fMonth = document.getElementById("bdFilterMonth").value;
       const fDate = document.getElementById("bdFilterDate").value;
@@ -4922,10 +5614,10 @@
         if (fMonth && r.month !== fMonth) return;
         if (fDate && r.date !== fDate) return;
         if (fShift !== "ALL" && r.shift !== fShift) return;
-        (r.breakdowns || []).forEach(b => {
+        (r.breakdowns || []).forEach((b, bdIdx) => {
           const mins = calcDurationMinutes(b.start, b.end);
           totalMinutes += mins;
-          rows.push({ recDate: r.date, recShift: r.shift, mins, ...b });
+          rows.push({ recId: r.id, bdIdx, recDate: r.date, recShift: r.shift, mins, ...b });
         });
       });
 
@@ -4941,11 +5633,14 @@
         <table class="std">
           <thead>
             <tr>
-              <th>${t("lbl_date")}</th><th>${t("lbl_shift")}</th><th>${t("lbl_crane")}</th><th>${lang === "en" ? "From" : "من"}</th><th>${lang === "en" ? "To" : "إلى"}</th><th>${lang === "en" ? "Duration" : "المدة"}</th><th>${lang === "en" ? "Description" : "الوصف"}</th><th>${lang === "en" ? "Status" : "الحالة"}</th>
+              <th>${t("lbl_date")}</th><th>${t("lbl_shift")}</th><th>${t("lbl_crane")}</th><th>${lang === "en" ? "From" : "من"}</th><th>${lang === "en" ? "To" : "إلى"}</th><th>${lang === "en" ? "Duration" : "المدة"}</th><th>${lang === "en" ? "Description" : "الوصف"}</th><th>${lang === "en" ? "Status" : "الحالة"}</th><th class="no-print">${t("th_action")}</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.length ? rows.map(b => `
+            ${rows.length ? rows.map(b => {
+              const st = safeStr(b.status || "تم الإصلاح");
+              const isOpen = st.includes("قيد المتابعة") || st.toLowerCase().includes("pending") || st.toLowerCase().includes("follow");
+              return `
               <tr>
                 <td>${escHtml(b.recDate)}</td>
                 <td>${b.recShift === "Day" ? t("opt_day_short") : t("opt_night_short")}</td>
@@ -4954,9 +5649,10 @@
                 <td style="direction:ltr;">${escHtml(b.end ? b.end.replace("T", " ") : "-")}</td>
                 <td><strong>${formatMinutesToDaysHours(b.mins)}</strong></td>
                 <td>${escHtml(b.reason || "-")}</td>
-                <td style="color:#15803d; font-weight:800;">${escHtml(b.status || "تم الإصلاح")}</td>
-              </tr>
-            `).join("") : `<tr><td colspan="8" style="color:var(--muted);">-</td></tr>`}
+                <td><span class="${isOpen ? "badge-warn" : "badge-ok"}">${escHtml(st)}</span></td>
+                <td class="no-print">${isOpen ? `<button type="button" class="btn btn-sm btn-primary" onclick="openSingleBreakdownResolve('${escHtml(b.recId)}', ${b.bdIdx})"><i class="fa-solid fa-check"></i> ${lang === "en" ? "Close / Fix" : "إغلاق / تم الإصلاح"}</button>` : "-"}</td>
+              </tr>`;
+            }).join("") : `<tr><td colspan="9" style="color:var(--muted);">-</td></tr>`}
           </tbody>
         </table>
       `;
@@ -4993,6 +5689,7 @@
         renderOverallReport();
         renderCraneFuelPage();
         renderBreakdownsPage();
+        updateOpenBdNavBadge();
         renderSetupPage();
         renderUsersTable();
       } finally {
@@ -5062,7 +5759,8 @@
           }
           meta.maxConsecutiveShifts = meta.maxConsecutiveShifts || 4;
           meta.users = meta.users || {};
-          meta.users["Batef"] = { pass: "1937825", perms: [...PAGES], canEdit: true, canDelete: true };
+          const prevBatef = meta.users["Batef"] || {};
+          meta.users["Batef"] = { pass: prevBatef.pass || "1937825", title: prevBatef.title || "مدير النظام", perms: [...PAGES], canEdit: true, canDelete: true };
           cacheStateLocally();
           renderAllViews();
         }, () => {
@@ -5076,6 +5774,9 @@
           const latestYm = records[0] ? (records[0].month || (records[0].date || "").slice(0, 7)) : "";
           if (latestYm) autoLockMonthOnLastShift(latestYm, records);
           renderAllViews();
+          if (currentUser && !pendingBdModalShownOnce) {
+            setTimeout(() => checkAndShowPendingBreakdownsModal(), 400);
+          }
         }, () => {
           setSyncPill("local");
         });
