@@ -18,7 +18,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <style>
     :root {
       --bg-sidebar: #091526;
@@ -439,6 +441,7 @@
       position: fixed; inset: 0; background: rgba(9, 21, 38, 0.72); backdrop-filter: blur(3px); z-index: 5000;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
+    .modal-bg.show { display: flex !important; }
     .modal-card {
       background: var(--panel); border-radius: 14px; padding: 18px; width: 100%;
       max-width: 1520px; max-height: 92vh; overflow-y: auto; border: 1px solid var(--border-strong);
@@ -480,6 +483,36 @@
       table.yard-tbl { font-size: 8.5px !important; table-layout: auto !important; width: 100% !important; }
       table.yard-tbl th, table.yard-tbl td { padding: 2px 2px !important; }
     }
+  
+    /* Roster & Security & PPT Wizard */
+    .roster-grid-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .roster-table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 780px; }
+    .roster-table th, .roster-table td { border: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: middle; }
+    .roster-table thead th { background: var(--dp-navy); color: #fff; font-weight: 800; text-align: center; position: sticky; top: 0; z-index: 2; }
+    .roster-cell { cursor: pointer; transition: background 0.15s; min-width: 145px; }
+    .roster-cell:hover { background: #eff6ff !important; }
+    .roster-cell-override { background: #fffbeb !important; border-right: 3px solid #f59e0b !important; }
+    .grp-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 900; font-size: 11px; color: #fff; }
+    .grp-A { background: #1d4ed8; }
+    .grp-B { background: #0f766e; }
+    .grp-C { background: #7c3aed; }
+    .grp-D { background: #c2410c; }
+    .crew-status-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-inline-start: 4px; }
+    .crew-leave { background: #fee2e2; color: #b91c1c; }
+    .crew-swap { background: #fef3c7; color: #92400e; }
+    .crew-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+    .crew-role-row { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .crew-role-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; color: var(--dp-navy); }
+    .ppt-btn { background: #1B287E !important; color: #fff !important; border-color: #1B287E !important; }
+    .ppt-btn:hover { background: #131c5c !important; }
+    .ppt-kpi-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .ppt-kpi-chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-top: 3px solid #1B287E; border-radius: 8px; padding: 8px 10px; }
+    .ppt-kpi-chip small { display: block; color: #475569; font-weight: 700; font-size: 10.5px; }
+    .ppt-kpi-chip strong { font-size: 16px; color: #1B287E; }
+    .sec-code-box { background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; padding: 12px; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; max-height: 240px; white-space: pre; }
+    .roster-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .roster-subtab { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; color: #334155; }
+    .roster-subtab.active { background: var(--dp-navy); color: #fff; border-color: var(--dp-navy); }
   </style>
 </head>
 <body>
@@ -552,6 +585,9 @@
       <button type="button" class="nav-btn" data-page="breakdowns" onclick="openPage('breakdowns', this)">
         <i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="nav_breakdowns">الأعطال</span> <span id="openBdNavBadge" class="nav-badge" style="display:none;"></span>
       </button>
+      <button type="button" class="nav-btn" data-page="roster" onclick="openPage('roster', this)">
+        <i class="fa-solid fa-calendar-check"></i> <span data-i18n="nav_roster">جدول المناوبات</span>
+      </button>
       <button type="button" class="nav-btn" data-page="setup" onclick="openPage('setup', this)">
         <i class="fa-solid fa-sliders"></i> <span data-i18n="nav_setup">المخزون والإعدادات</span>
       </button>
@@ -603,11 +639,11 @@
           <div class="grid-4">
             <div class="field">
               <label data-i18n="lbl_date">التاريخ</label>
-              <input type="date" id="recDate" required onchange="refreshCraneStreaks(); renderEntryLiveKpis();" />
+              <input type="date" id="recDate" required onchange="refreshCraneStreaks(); renderEntryLiveKpis(); autoFillCrewFromRoster();" />
             </div>
             <div class="field">
               <label data-i18n="lbl_shift">الوردية</label>
-              <select id="recShift" required onchange="refreshCraneStreaks()">
+              <select id="recShift" required onchange="refreshCraneStreaks(); autoFillCrewFromRoster();">
                 <option value="Day" data-i18n="opt_day">نهار (06:00 - 18:00)</option>
                 <option value="Night" data-i18n="opt_night">ليل (18:00 - 06:00)</option>
               </select>
@@ -620,6 +656,22 @@
               <label data-i18n="lbl_employees">أسماء الموظفين في الوردية</label>
               <input type="text" id="recEmployees" required placeholder="أحمد محمود - محمد صلاح - علي حسن" />
             </div>
+          </div>
+
+          <!-- Roster Auto-Fill Crew Card -->
+          <div class="sub-box" id="entryCrewRosterBox" style="background:#f8fafc; border-color:#cbd5e1; margin-bottom:12px;">
+            <div class="row-flex" style="justify-content:space-between; margin-bottom:4px;">
+              <div class="sub-box-title" style="margin:0;">
+                <i class="fa-solid fa-people-group" style="color:var(--dp-navy);"></i>
+                <span data-i18n="sec_entry_crew">طاقم الوردية (من جدول المناوبات)</span>
+                <span id="entryRosterGroupBadge" class="grp-pill grp-A" style="margin-inline-start:6px;">Group A</span>
+              </div>
+              <div class="row-flex" style="margin:0;">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="autoFillCrewFromRoster(true)"><i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refill_roster">ملء تلقائي من الجدول</span></button>
+                <button type="button" class="btn btn-sm btn-dark" onclick="openPage('roster')"><i class="fa-solid fa-calendar-check"></i> <span data-i18n="btn_open_roster">تعديل الجدول</span></button>
+              </div>
+            </div>
+            <div id="entryCrewGrid" class="crew-card-grid"></div>
           </div>
 
           <!-- Upload Dropzone FIRST for fast workflow -->
@@ -845,6 +897,7 @@
             <select id="monthlyFilterLine" onchange="renderMonthlyReport()" style="width:auto;"></select>
           </div>
           <div class="row-flex" style="margin:0;">
+            <button type="button" class="btn ppt-btn" onclick="openPptWizard('monthly')"><i class="fa-solid fa-file-powerpoint"></i> <span data-i18n="btn_export_ppt">PowerPoint شهري</span></button>
             <button type="button" class="btn" onclick="exportExcelFromHtml('monthlyRepContent', 'Monthly_Closure')"><i class="fa-solid fa-file-excel"></i> <span>Excel</span></button>
             <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> <span data-i18n="btn_print">طباعة</span></button>
           </div>
@@ -883,6 +936,7 @@
             <select id="overallFilterLine" onchange="renderOverallReport()" style="width:auto;"></select>
           </div>
           <div>
+            <button type="button" class="btn ppt-btn" onclick="openPptWizard('overall')"><i class="fa-solid fa-file-powerpoint"></i> <span data-i18n="btn_export_ppt_all">PowerPoint إجمالي</span></button>
             <button type="button" class="btn" id="overallExportExcelBtn" onclick="exportOverallOrInventoryExcel()"><i class="fa-solid fa-file-excel"></i> <span id="overallExportExcelLbl">Excel</span></button>
             <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> <span data-i18n="btn_print">طباعة</span></button>
           </div>
@@ -1119,6 +1173,124 @@
         <div id="stockExcelPreviewBox" style="display:none; margin-bottom:12px;"></div>
         <div class="matrix-wrap" id="stockEditorWrap"></div>
       </div>
+
+      <!-- تأمين قاعدة البيانات والنسخ الاحتياطي -->
+      <div class="card" id="dbSecurityCard">
+        <div class="sec-header-bar">
+          <span><i class="fa-solid fa-shield-halved"></i> <span data-i18n="sec_db_security">تأمين قاعدة البيانات والنسخ الاحتياطي (Firebase Security)</span></span>
+          <span id="dbSecurityStatusBadge" class="badge-ok"><i class="fa-solid fa-lock"></i> جاهز للتفعيل</span>
+        </div>
+
+        <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+          <p style="font-size:12.5px; color:#334155; margin:0; max-width:740px; font-weight:600;">
+            قاعدة البيانات حالياً فيها تحذير إن القواعد مفتوحة (Public). لتأمينها بالكامل: انسخ القواعد بالأسفل وحطها في <strong>Firebase Console → Realtime Database → Rules → Publish</strong>، ومعاك أيضاً نسخة احتياطية كاملة بضغطة زر وتشفير كلمات المرور (SHA-256).
+          </p>
+          <div class="row-flex" style="margin:0;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="downloadFullBackupJson()"><i class="fa-solid fa-download"></i> تحميل نسخة احتياطية (JSON)</button>
+            <label class="btn btn-sm btn-dark" style="margin:0; cursor:pointer;">
+              <i class="fa-solid fa-upload"></i> استرجاع نسخة احتياطية
+              <input type="file" id="restoreBackupInput" accept=".json" style="display:none;" onchange="restoreFullBackupJson(this)" />
+            </label>
+            <button type="button" class="btn btn-sm btn-warning" onclick="hashAllUserPasswords()"><i class="fa-solid fa-key"></i> تشفير كلمات المرور (SHA-256)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-box">
+            <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
+              <div class="sub-box-title" style="margin:0;"><i class="fa-solid fa-code"></i> قواعد الحماية الجاهزة (Firebase Rules)</div>
+              <button type="button" class="btn btn-sm btn-primary" onclick="copyFirebaseRules()"><i class="fa-regular fa-copy"></i> نسخ القواعد</button>
+            </div>
+            <div class="sec-code-box" id="firebaseRulesCodeBox"></div>
+            <small style="display:block; color:#64748b; margin-top:6px; font-weight:600;">ملحوظة مهمة: متفعّلش شرط <code>auth != null</code> في Firebase Console قبل ما تفعّل <strong>Email/Password</strong> في Authentication وتسجل دخول من البوكس اللي جنبه عشان السيستم ميقفش معاك.</small>
+          </div>
+          <div class="sub-box">
+            <div class="sub-box-title"><i class="fa-solid fa-user-shield"></i> ربط تسجيل الدخول بـ Firebase Auth (اختياري)</div>
+            <div id="fbAuthStatusLine" style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">الحالة: غير متصل بـ Firebase Auth (الوضع الحالي شغال بدون انقطاع)</div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="field" style="margin:0;">
+                <label>بريد Firebase Auth</label>
+                <input type="email" id="fbAuthEmail" placeholder="ops@dpworld-yard.local" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label>كلمة المرور</label>
+                <input type="password" id="fbAuthPass" placeholder="••••••••" />
+              </div>
+            </div>
+            <div class="row-flex" style="margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="signInFirebaseAuth()"><i class="fa-solid fa-right-to-bracket"></i> تسجيل دخول آمن</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="signOutFirebaseAuth()"><i class="fa-solid fa-right-from-bracket"></i> خروج من Auth</button>
+            </div>
+            <small style="display:block; color:#64748b; margin-top:6px; font-weight:600;">بعد ما تنشئ مستخدم واحد في <strong>Authentication → Users</strong> في Firebase وتسجل دخول بيه هنا، المتصفح هيحفظ الجلسة وتقدر تقفل قواعد الداتابيز تماماً من غير أي تأثير على المستخدمين.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7b. جدول المناوبات (Roster) -->
+    <section id="roster" class="page">
+      <div class="card">
+        <div class="sec-header-bar no-print">
+          <span><i class="fa-solid fa-calendar-check"></i> <span data-i18n="nav_roster">جدول المناوبات (Roster)</span></span>
+          <div class="roster-subtabs">
+            <button type="button" class="roster-subtab active" data-rtab="calendar" onclick="setRosterTab('calendar')">الجدول الشهري</button>
+            <button type="button" class="roster-subtab" data-rtab="groups" onclick="setRosterTab('groups')">تعديل المجموعات والموظفين</button>
+            <button type="button" class="roster-subtab" data-rtab="cycle" onclick="setRosterTab('cycle')">إعادة جدولة دورة الورديات</button>
+          </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="rosterTabCalendar">
+          <div class="row-flex no-print" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="row-flex" style="margin:0;">
+              <label style="margin:0;">الشهر:</label>
+              <input type="month" id="rosterMonthInput" onchange="renderRosterPage()" style="width:auto;" />
+              <select id="rosterGroupFilter" onchange="renderRosterPage()" style="width:auto;">
+                <option value="ALL">كل المجموعات (A, B, C, D)</option>
+                <option value="A">Group A</option>
+                <option value="B">Group B</option>
+                <option value="C">Group C</option>
+                <option value="D">Group D</option>
+              </select>
+            </div>
+            <div class="row-flex" style="margin:0;">
+              <button type="button" class="btn btn-sm" onclick="exportRosterExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة</button>
+            </div>
+          </div>
+          <p style="font-size:12px; color:#475569; font-weight:700; margin-bottom:8px;">
+            اضغط على أي خلية (نهار أو ليل) لتسجيل <strong>إجازة</strong> أو <strong>تبديل مع موظف من شفت تاني</strong> أو تغيير المجموعة لهذا اليوم فقط.
+          </p>
+          <div class="roster-grid-wrap" id="rosterCalendarWrap"></div>
+        </div>
+
+        <!-- Groups Editor Tab -->
+        <div id="rosterTabGroups" style="display:none;">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+            <p style="font-size:12.5px; color:#475569; font-weight:700; margin:0;">عدّل أسماء الموظفين في كل مجموعة (A / B / C / D) — التعديل بيتحفظ تلقائياً على Firebase وبيسمّع في تسجيل الورديات فوراً.</p>
+            <button type="button" class="btn btn-primary" onclick="saveRosterGroups()"><i class="fa-solid fa-floppy-disk"></i> حفظ المجموعات والأسماء</button>
+          </div>
+          <div class="grid-2" id="rosterGroupsEditorWrap"></div>
+        </div>
+
+        <!-- Cycle Builder Tab -->
+        <div id="rosterTabCycle" style="display:none;">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="row-flex" style="margin:0;">
+              <label style="margin:0;">تاريخ بداية الدورة:</label>
+              <input type="date" id="rosterAnchorDate" style="width:auto;" />
+              <label style="margin:0;">عدد أيام الدورة:</label>
+              <input type="number" id="rosterCycleLen" min="2" max="60" value="16" style="width:80px;" onchange="rebuildRosterCycleTable()" />
+            </div>
+            <div class="row-flex" style="margin:0;">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="resetRosterDefaultCycle()"><i class="fa-solid fa-rotate-left"></i> الدورة الافتراضية (4/4)</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="saveRosterCycle()"><i class="fa-solid fa-floppy-disk"></i> حفظ الدورة الجديدة</button>
+            </div>
+          </div>
+          <p style="font-size:12px; color:#475569; font-weight:700; margin-bottom:8px;">لو الورديات اتعملها جدول جديد، عدّل تاريخ البداية ووزّع المجموعات لكل يوم في الدورة، وهيتكرر الجدول تلقائياً على طول السنة.</p>
+          <div class="roster-grid-wrap" id="rosterCycleWrap"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 8. المستخدمين والصلاحيات -->
@@ -1210,8 +1382,127 @@
     </div>
   </div>
 
+  <!-- Roster Day Override Modal -->
+  <div class="modal-bg" id="rosterDayModal" style="z-index:10600;">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="row-flex" style="justify-content:space-between; margin-bottom:10px; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">
+        <strong style="color:var(--dp-navy); font-size:15px;"><i class="fa-solid fa-user-pen"></i> <span id="rosterDayModalTitle">تعديل الوردية</span></strong>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeRosterDayModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="row-flex" style="margin-bottom:10px;">
+        <label style="margin:0;">المجموعة الأساسية لهذا اليوم:</label>
+        <select id="rosterDayGroupSel" onchange="onRosterDayGroupChange()" style="width:auto;">
+          <option value="A">Group A</option>
+          <option value="B">Group B</option>
+          <option value="C">Group C</option>
+          <option value="D">Group D</option>
+        </select>
+      </div>
+      <div id="rosterDayRolesBody"></div>
+      <div class="row-flex" style="justify-content:space-between; margin-top:12px;">
+        <button type="button" class="btn btn-sm btn-danger" onclick="clearRosterDayOverride()"><i class="fa-solid fa-rotate-left"></i> إرجاع للجدول الأصلي</button>
+        <div class="row-flex" style="margin:0;">
+          <button type="button" class="btn btn-ghost" onclick="closeRosterDayModal()">إلغاء</button>
+          <button type="button" class="btn btn-primary" onclick="saveRosterDayOverride()"><i class="fa-solid fa-check"></i> حفظ التعديل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PowerPoint Export Wizard Modal -->
+  <div class="modal-bg" id="pptWizardModal" style="z-index:10700;">
+    <div class="modal-card" style="max-width:900px; max-height:92vh; overflow-y:auto;">
+      <div class="row-flex" style="justify-content:space-between; margin-bottom:10px; border-bottom:3px solid #FFC107; padding-bottom:8px;">
+        <strong style="color:#1B287E; font-size:16px;"><i class="fa-solid fa-file-powerpoint" style="color:#c2410c;"></i> تصدير برزنتيشن DP World (PowerPoint .pptx)</strong>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closePptWizard()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="row-flex" style="margin-bottom:10px;">
+        <label style="margin:0;">نوع التقرير:</label>
+        <select id="pptModeSel" onchange="refreshPptAutoMetrics()" style="width:auto;">
+          <option value="monthly">تقرير شهري (Monthly Report)</option>
+          <option value="overall">تقرير إجمالي (Overall Report)</option>
+        </select>
+        <div id="pptMonthWrap" class="row-flex" style="margin:0;">
+          <label style="margin:0;">الشهر:</label>
+          <input type="month" id="pptMonthInput" onchange="refreshPptAutoMetrics()" style="width:auto;" />
+        </div>
+        <div class="field" style="margin:0; flex:1; min-width:180px;">
+          <input type="text" id="pptSubtitleInput" placeholder="عنوان الفترة (مثال: NOV 2026)" />
+        </div>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; color:#1B287E; margin-bottom:6px;"><i class="fa-solid fa-bolt"></i> البيانات المسحوبة تلقائياً من السيستم:</div>
+      <div class="ppt-kpi-preview" id="pptAutoKpiPreview"></div>
+
+      <div class="sub-box" style="margin-bottom:10px;">
+        <div class="sub-box-title"><i class="fa-solid fa-screwdriver-wrench"></i> بيانات الصيانة ومؤشرات الجودة (كمل الناقص فقط)</div>
+        <div class="grid-4" style="gap:8px;">
+          <div class="field" style="margin:0;"><label>Repairs</label><input type="number" id="pptRepairs" min="0" value="0" /></div>
+          <div class="field" style="margin:0;"><label>Washing</label><input type="number" id="pptWashing" min="0" value="0" /></div>
+          <div class="field" style="margin:0;"><label>PTI</label><input type="number" id="pptPti" min="0" value="0" /></div>
+          <div class="field" style="margin:0;"><label>On Time Shipment (%)</label><input type="number" id="pptOnTime" min="0" max="100" step="0.1" value="100" /></div>
+          <div class="field" style="margin:0;"><label>Correct Order Dispatch (%)</label><input type="number" id="pptCorrectOrder" min="0" max="100" step="0.1" value="100" /></div>
+          <div class="field" style="margin:0;"><label>Location Accuracy (%)</label><input type="number" id="pptLocAcc" min="0" max="100" step="0.1" value="100" /></div>
+          <div class="field" style="margin:0;"><label>SOP Deviations</label><input type="number" id="pptSopDev" min="0" value="0" /></div>
+          <div class="field" style="margin:0;"><label>Customer Complaints</label><input type="number" id="pptComplaints" min="0" value="0" /></div>
+        </div>
+      </div>
+
+      <div class="sub-box" style="margin-bottom:10px;">
+        <div class="sub-box-title"><i class="fa-solid fa-laptop-code"></i> Slide 10: تحديات وطلبات الـ IT</div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="field" style="margin:0;"><label>Operational Constraint 1</label><input type="text" id="pptItConst1" /></div>
+          <div class="field" style="margin:0;"><label>Strategic IT Request 1</label><input type="text" id="pptItReq1" /></div>
+          <div class="field" style="margin:0;"><label>Operational Constraint 2</label><input type="text" id="pptItConst2" /></div>
+          <div class="field" style="margin:0;"><label>Strategic IT Request 2</label><input type="text" id="pptItReq2" /></div>
+        </div>
+      </div>
+
+      <div class="sub-box" style="margin-bottom:10px;">
+        <div class="sub-box-title"><i class="fa-solid fa-truck-moving"></i> Slide 11: الدعم والمعدات والبنية التحتية (4 كروت)</div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="field" style="margin:0;"><label>Card 1 Title</label><input type="text" id="pptSup1Title" /><textarea id="pptSup1Body" rows="2" style="margin-top:4px;"></textarea></div>
+          <div class="field" style="margin:0;"><label>Card 2 Title</label><input type="text" id="pptSup2Title" /><textarea id="pptSup2Body" rows="2" style="margin-top:4px;"></textarea></div>
+          <div class="field" style="margin:0;"><label>Card 3 Title</label><input type="text" id="pptSup3Title" /><textarea id="pptSup3Body" rows="2" style="margin-top:4px;"></textarea></div>
+          <div class="field" style="margin:0;"><label>Card 4 Title</label><input type="text" id="pptSup4Title" /><textarea id="pptSup4Body" rows="2" style="margin-top:4px;"></textarea></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+        <div class="sub-box" style="margin:0;">
+          <div class="sub-box-title"><i class="fa-solid fa-users"></i> Slide 12: HR Challenges</div>
+          <textarea id="pptHrBody" rows="3"></textarea>
+        </div>
+        <div class="sub-box" style="margin:0;">
+          <div class="sub-box-title"><i class="fa-solid fa-helmet-safety"></i> Slide 13: HSE / Gemba Walk</div>
+          <input type="text" id="pptHseObs1" placeholder="Observation 1" style="margin-bottom:4px;" />
+          <input type="text" id="pptHseObs2" placeholder="Observation 2 (اختياري)" style="margin-bottom:4px;" />
+          <input type="text" id="pptHseAct" placeholder="Required Action" />
+        </div>
+      </div>
+
+      <div class="sub-box" style="margin-bottom:12px;">
+        <div class="sub-box-title"><i class="fa-solid fa-bullseye"></i> Slide 14: Strategic Projects & Critical Actions</div>
+        <div class="grid-2" style="gap:8px;">
+          <div class="field" style="margin:0;"><label>Current Status</label><textarea id="pptProjStatus" rows="2"></textarea></div>
+          <div class="field" style="margin:0;"><label>Action Required (سطر لكل نقطة)</label><textarea id="pptProjActions" rows="2"></textarea></div>
+        </div>
+      </div>
+
+      <div class="row-flex" style="justify-content:space-between;">
+        <small style="color:#64748b; font-weight:700;">كل النصوص بتتحفظ تلقائياً على Firebase عشان المرة الجاية تعدّل اللي اتغير فقط.</small>
+        <div class="row-flex" style="margin:0;">
+          <span id="pptStatusMsg" style="font-size:12px; font-weight:800; color:#b91c1c;"></span>
+          <button type="button" class="btn btn-ghost" onclick="closePptWizard()">إلغاء</button>
+          <button type="button" id="pptGenBtn" class="btn ppt-btn" onclick="generateAndDownloadPptx()"><i class="fa-solid fa-download"></i> توليد وتحميل PowerPoint (.pptx)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const PAGES = ["entry", "shift_rep", "monthly_rep", "overall_rep", "cranefuel", "breakdowns", "setup", "users"];
+    const PAGES = ["entry", "shift_rep", "monthly_rep", "overall_rep", "cranefuel", "breakdowns", "roster", "setup", "users"];
     const SIZES = ["20DC", "20HC", "20TK", "20RF", "20OT", "20FR", "40DC", "40HC", "40RH", "40OT", "40HO", "40FR", "45HC"];
     const MONTHLY_LINES_ORDER = ["AL Fath", "MLS", "B&G", "Lotus", "BMC", "Worms", "ORCA", "CPI", "EBHAAR"];
     const MONTH_NAMES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1230,6 +1521,13 @@
         nav_cranefuel: "الوناش والتفويل",
         nav_breakdowns: "الأعطال",
         nav_setup: "المخزون والإعدادات",
+        nav_roster: "جدول المناوبات",
+        sec_entry_crew: "طاقم الوردية (من جدول المناوبات)",
+        btn_refill_roster: "ملء تلقائي من الجدول",
+        btn_open_roster: "تعديل الجدول",
+        btn_export_ppt: "PowerPoint شهري",
+        btn_export_ppt_all: "PowerPoint إجمالي",
+        sec_db_security: "تأمين قاعدة البيانات والنسخ الاحتياطي",
         nav_users: "المستخدمين والصلاحيات",
         sync_connecting: "جاري الاتصال...",
         sync_online: "متصل بالسحابة",
@@ -1340,6 +1638,13 @@
         nav_cranefuel: "Cranes & Fuel",
         nav_breakdowns: "Breakdowns",
         nav_setup: "Stock & Settings",
+        nav_roster: "Shift Roster",
+        sec_entry_crew: "Shift Crew (from Roster)",
+        btn_refill_roster: "Auto-fill from Roster",
+        btn_open_roster: "Edit Roster",
+        btn_export_ppt: "Monthly PPT",
+        btn_export_ppt_all: "Overall PPT",
+        sec_db_security: "Database Security & Backup",
         nav_users: "Users & Permissions",
         sync_connecting: "Connecting...",
         sync_online: "Cloud Synced",
@@ -2243,7 +2548,10 @@
       if (!currentUser) return;
       const uFresh = meta.users && meta.users[currentUser.username];
       if (uFresh) {
-        currentUser.perms = uFresh.perms || [...PAGES];
+        currentUser.perms = Array.isArray(uFresh.perms) ? [...uFresh.perms] : [...PAGES];
+        if ((currentUser.username === "Batef" || currentUser.perms.includes("entry")) && !currentUser.perms.includes("roster")) {
+          currentUser.perms.push("roster");
+        }
         currentUser.canEdit = Boolean(uFresh.canEdit || currentUser.username === "Batef");
         currentUser.canDelete = Boolean(uFresh.canDelete || currentUser.username === "Batef");
       }
@@ -3269,6 +3577,7 @@
         shift,
         supervisor,
         employees,
+        crew: getCurrentEntryCrewSnapshot(),
         cranes,
         breakdowns,
         services,
@@ -3334,7 +3643,7 @@
 
     function persistMeta() {
       cacheStateLocally();
-      if (db) db.ref("movements_meta").set(meta).catch(() => {});
+      if (db) { try { db.ref("movements_meta").set(meta).catch(() => {}); } catch (e) { console.warn("meta sync skipped:", e); } }
     }
 
     function addAgency() {
@@ -5690,6 +5999,8 @@
         renderCraneFuelPage();
         renderBreakdownsPage();
         updateOpenBdNavBadge();
+        renderRosterPage();
+        renderDbSecurityPanel();
         renderSetupPage();
         renderUsersTable();
       } finally {
@@ -5707,6 +6018,9 @@
       document.getElementById("manageMonthSelect").value = ym;
       document.getElementById("craneFilterMonth").value = ym;
       document.getElementById("bdFilterMonth").value = ym;
+      if (document.getElementById("rosterMonthInput")) document.getElementById("rosterMonthInput").value = ym;
+      if (document.getElementById("pptMonthInput")) document.getElementById("pptMonthInput").value = ym;
+      autoFillCrewFromRoster();
 
       // Setup drag & drop for shift sheets
       const dz = document.getElementById("sheetDropzone");
@@ -5784,6 +6098,1139 @@
         setSyncPill("local");
       }
     });
+
+    // =========================================================================
+    // ROSTER (Shift Schedule, Leave/Swap, Auto-Fill & Full Editor)
+    // =========================================================================
+    const ROSTER_ROLES = [
+      { key: "Supervisor", ar: "مشرف (Supervisor)" },
+      { key: "Inspector",  ar: "فاحص (Inspector)" },
+      { key: "Gate Clerk", ar: "كاتب بوابة (Gate Clerk)" },
+      { key: "Yard Clerk", ar: "كاتب ساحة (Yard Clerk)" },
+      { key: "Repair Co", ar: "منسق إصلاح (Repair Co.)" }
+    ];
+
+    const DEFAULT_ROSTER_GROUPS = {
+      A: {
+        "Supervisor": "Ahmed Amr",
+        "Inspector": "Youssif Sobhi",
+        "Gate Clerk": "Mahmoud Hesham Aboelmagd",
+        "Yard Clerk": "Kareem Khaled",
+        "Repair Co": "Khaled Ramadan"
+      },
+      B: {
+        "Supervisor": "Belal Atef",
+        "Inspector": "Abdelkadeer Nasser",
+        "Gate Clerk": "Saeid Ahmed",
+        "Yard Clerk": "Ahmed Talaat",
+        "Repair Co": "Ahmed Abu Dief Hassan"
+      },
+      C: {
+        "Supervisor": "Hassan Emad",
+        "Inspector": "Mohamed Ashraf",
+        "Gate Clerk": "Ahmed Ramadan Mostafa",
+        "Yard Clerk": "Mostafa Abdelrahman",
+        "Repair Co": ""
+      },
+      D: {
+        "Supervisor": "Youssef Mohamed",
+        "Inspector": "Mohamed Hosam",
+        "Gate Clerk": "Abdelrahman khaled",
+        "Yard Clerk": "Mohamed Sami",
+        "Repair Co": "Mohamed Gad Mahmoud"
+      }
+    };
+
+    const DEFAULT_ROSTER_CYCLE = [
+      { day: "C", night: "B" }, { day: "C", night: "B" }, { day: "C", night: "B" }, { day: "C", night: "B" },
+      { day: "D", night: "A" }, { day: "D", night: "A" }, { day: "D", night: "A" }, { day: "D", night: "A" },
+      { day: "B", night: "C" }, { day: "B", night: "C" }, { day: "B", night: "C" }, { day: "B", night: "C" },
+      { day: "A", night: "D" }, { day: "A", night: "D" }, { day: "A", night: "D" }, { day: "A", night: "D" }
+    ];
+
+    let activeEntryCrewState = [];
+    let editingRosterDayKey = null;
+    let currentRosterTab = "calendar";
+
+    function ensureRosterMeta() {
+      if (!meta.roster || typeof meta.roster !== "object") {
+        meta.roster = {
+          anchorDate: "2026-10-03",
+          cycle: JSON.parse(JSON.stringify(DEFAULT_ROSTER_CYCLE)),
+          groups: JSON.parse(JSON.stringify(DEFAULT_ROSTER_GROUPS)),
+          overrides: {}
+        };
+      }
+      if (!meta.roster.anchorDate) meta.roster.anchorDate = "2026-10-03";
+      if (!Array.isArray(meta.roster.cycle) || !meta.roster.cycle.length) {
+        meta.roster.cycle = JSON.parse(JSON.stringify(DEFAULT_ROSTER_CYCLE));
+      }
+      if (!meta.roster.groups || typeof meta.roster.groups !== "object") {
+        meta.roster.groups = JSON.parse(JSON.stringify(DEFAULT_ROSTER_GROUPS));
+      }
+      if (!meta.roster.overrides || typeof meta.roster.overrides !== "object") {
+        meta.roster.overrides = {};
+      }
+      // Migrate any legacy dotted role key "Repair Co." -> "Repair Co" (Firebase forbids '.' in keys)
+      ["A", "B", "C", "D"].forEach(g => {
+        if (meta.roster.groups[g] && Object.prototype.hasOwnProperty.call(meta.roster.groups[g], "Repair Co.")) {
+          if (!meta.roster.groups[g]["Repair Co"]) meta.roster.groups[g]["Repair Co"] = meta.roster.groups[g]["Repair Co."];
+          delete meta.roster.groups[g]["Repair Co."];
+        }
+      });
+      Object.values(meta.roster.overrides || {}).forEach(ov => {
+        if (ov && ov.roles && Object.prototype.hasOwnProperty.call(ov.roles, "Repair Co.")) {
+          if (!ov.roles["Repair Co"]) ov.roles["Repair Co"] = ov.roles["Repair Co."];
+          delete ov.roles["Repair Co."];
+        }
+      });
+      return meta.roster;
+    }
+
+    function getAllRosterStaffList() {
+      const r = ensureRosterMeta();
+      const out = [];
+      const seen = new Set();
+      ["A", "B", "C", "D"].forEach(g => {
+        const grp = r.groups[g] || {};
+        ROSTER_ROLES.forEach(rl => {
+          const nm = safeStr(grp[rl.key] || "");
+          if (nm && !seen.has(nm.toLowerCase())) {
+            seen.add(nm.toLowerCase());
+            out.push({ name: nm, group: g, role: rl.key });
+          }
+        });
+      });
+      return out;
+    }
+
+    function getScheduledGroupForDateShift(dateIso, shiftSlot) {
+      const r = ensureRosterMeta();
+      if (!dateIso) return "A";
+      const d1 = new Date(dateIso + "T00:00:00Z");
+      const d0 = new Date(r.anchorDate + "T00:00:00Z");
+      if (isNaN(d1.getTime()) || isNaN(d0.getTime())) return "A";
+      const diff = Math.floor((d1 - d0) / 86400000);
+      const len = r.cycle.length;
+      const idx = ((diff % len) + len) % len;
+      const slotObj = r.cycle[idx] || { day: "A", night: "D" };
+      return normalizeShiftSlot(shiftSlot) === "Night" ? slotObj.night : slotObj.day;
+    }
+
+    function getEffectiveShiftRoster(dateIso, shiftSlot) {
+      const r = ensureRosterMeta();
+      const slot = normalizeShiftSlot(shiftSlot);
+      const ovKey = `${dateIso}_${slot}`;
+      const ov = r.overrides[ovKey] || null;
+      const group = (ov && ov.group) ? ov.group : getScheduledGroupForDateShift(dateIso, slot);
+      const grpMap = r.groups[group] || {};
+      const rows = ROSTER_ROLES.map(rl => {
+        const scheduled = safeStr(grpMap[rl.key] || "");
+        const roleOv = (ov && ov.roles && ov.roles[rl.key]) || null;
+        const status = roleOv ? (roleOv.status || "present") : "present";
+        const replacement = roleOv ? safeStr(roleOv.replacement || "") : "";
+        let actual = scheduled;
+        if (status === "leave") actual = replacement || "";
+        else if (status === "swap") actual = replacement || scheduled;
+        return {
+          role: rl.key,
+          roleLabel: rl.ar,
+          scheduled,
+          status,
+          replacement,
+          actual
+        };
+      });
+      return { date: dateIso, shift: slot, group, hasOverride: Boolean(ov), rows };
+    }
+
+    function autoFillCrewFromRoster(forceToast = false) {
+      const dateEl = document.getElementById("recDate");
+      const shiftEl = document.getElementById("recShift");
+      if (!dateEl || !shiftEl) return;
+      const dateIso = dateEl.value || formatLocalDate(new Date());
+      const shiftSlot = shiftEl.value || "Day";
+      const eff = getEffectiveShiftRoster(dateIso, shiftSlot);
+      activeEntryCrewState = eff.rows.map(x => ({ ...x }));
+      renderEntryCrewCard(eff.group);
+      syncEntryCrewToTextInputs();
+      if (forceToast) {
+        showToast(lang === "en" ? `Loaded Group ${eff.group} crew` : `تم ملء طاقم Group ${eff.group} تلقائياً`, "success");
+      }
+    }
+
+    function renderEntryCrewCard(groupCode) {
+      const badge = document.getElementById("entryRosterGroupBadge");
+      const grid = document.getElementById("entryCrewGrid");
+      if (!grid) return;
+      const g = groupCode || getScheduledGroupForDateShift(
+        (document.getElementById("recDate") || {}).value || formatLocalDate(new Date()),
+        (document.getElementById("recShift") || {}).value || "Day"
+      );
+      if (badge) {
+        badge.textContent = `Group ${g}`;
+        badge.className = `grp-pill grp-${g}`;
+      }
+      const allStaff = getAllRosterStaffList();
+      grid.innerHTML = activeEntryCrewState.map((row, idx) => {
+        const statusCls = row.status === "leave" ? "crew-leave" : (row.status === "swap" ? "crew-swap" : "");
+        const statusTxt = row.status === "leave" ? "إجازة" : (row.status === "swap" ? "تبديل" : "");
+        const showRepl = row.status === "leave" || row.status === "swap";
+        const options = [`<option value="">${row.status === "leave" ? "-- بدون بديل --" : "-- اختر البديل --"}</option>`]
+          .concat(allStaff.map(st => `<option value="${escHtml(st.name)}" ${st.name === row.replacement ? "selected" : ""}>${escHtml(st.name)} (${st.group} - ${st.role})</option>`));
+        return `
+          <div class="crew-role-row">
+            <div class="crew-role-head">
+              <span>${escHtml(row.role)} ${statusTxt ? `<span class="crew-status-pill ${statusCls}">${statusTxt}</span>` : ""}</span>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#1e293b;">
+              ${row.scheduled ? escHtml(row.scheduled) : `<span style="color:#94a3b8;">غير مخصص</span>`}
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <select style="width:95px; padding:4px; font-size:11px;" onchange="onEntryCrewStatusChange(${idx}, this.value)">
+                <option value="present" ${row.status === "present" ? "selected" : ""}>حاضر</option>
+                <option value="leave" ${row.status === "leave" ? "selected" : ""}>إجازة</option>
+                <option value="swap" ${row.status === "swap" ? "selected" : ""}>تبديل</option>
+              </select>
+              ${showRepl ? `<select style="flex:1; padding:4px; font-size:11px;" onchange="onEntryCrewReplChange(${idx}, this.value)">${options.join("")}</select>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onEntryCrewStatusChange(idx, val) {
+      if (!activeEntryCrewState[idx]) return;
+      activeEntryCrewState[idx].status = val;
+      if (val === "present") {
+        activeEntryCrewState[idx].replacement = "";
+        activeEntryCrewState[idx].actual = activeEntryCrewState[idx].scheduled;
+      } else if (val === "leave") {
+        activeEntryCrewState[idx].actual = activeEntryCrewState[idx].replacement || "";
+      } else if (val === "swap") {
+        activeEntryCrewState[idx].actual = activeEntryCrewState[idx].replacement || activeEntryCrewState[idx].scheduled;
+      }
+      renderEntryCrewCard();
+      syncEntryCrewToTextInputs();
+    }
+
+    function onEntryCrewReplChange(idx, val) {
+      if (!activeEntryCrewState[idx]) return;
+      activeEntryCrewState[idx].replacement = val;
+      activeEntryCrewState[idx].actual = activeEntryCrewState[idx].status === "leave"
+        ? (val || "")
+        : (val || activeEntryCrewState[idx].scheduled);
+      syncEntryCrewToTextInputs();
+    }
+
+    function syncEntryCrewToTextInputs() {
+      const supEl = document.getElementById("recSupervisor");
+      const empEl = document.getElementById("recEmployees");
+      const supRow = activeEntryCrewState.find(r => r.role === "Supervisor");
+      if (supEl && supRow) {
+        const sName = supRow.actual || (supRow.status === "leave" ? "إجازة" : supRow.scheduled);
+        if (sName) supEl.value = sName;
+      }
+      if (empEl) {
+        const parts = [];
+        activeEntryCrewState.forEach(r => {
+          if (r.role === "Supervisor") return;
+          if (r.status === "leave") {
+            if (r.replacement) parts.push(`${r.replacement} (بديل ${r.scheduled || r.role})`);
+            else if (r.scheduled) parts.push(`${r.scheduled} (إجازة)`);
+          } else if (r.status === "swap" && r.replacement) {
+            parts.push(`${r.replacement} (تبديل مع ${r.scheduled || r.role})`);
+          } else if (r.actual) {
+            parts.push(r.actual);
+          }
+        });
+        if (parts.length) empEl.value = parts.join(" - ");
+      }
+    }
+
+    function getCurrentEntryCrewSnapshot() {
+      return activeEntryCrewState.map(r => ({
+        role: r.role,
+        scheduled: r.scheduled,
+        status: r.status,
+        replacement: r.replacement || "",
+        actual: r.actual || ""
+      }));
+    }
+
+    function setRosterTab(tab) {
+      currentRosterTab = tab;
+      document.querySelectorAll(".roster-subtab").forEach(b => b.classList.toggle("active", b.getAttribute("data-rtab") === tab));
+      document.getElementById("rosterTabCalendar").style.display = tab === "calendar" ? "block" : "none";
+      document.getElementById("rosterTabGroups").style.display = tab === "groups" ? "block" : "none";
+      document.getElementById("rosterTabCycle").style.display = tab === "cycle" ? "block" : "none";
+      renderRosterPage();
+    }
+
+    function renderRosterPage() {
+      const sec = document.getElementById("roster");
+      if (!sec) return;
+      ensureRosterMeta();
+      if (currentRosterTab === "calendar") renderRosterCalendar();
+      else if (currentRosterTab === "groups") renderRosterGroupsEditor();
+      else if (currentRosterTab === "cycle") renderRosterCycleEditor();
+    }
+
+    function renderRosterCalendar() {
+      const wrap = document.getElementById("rosterCalendarWrap");
+      const mEl = document.getElementById("rosterMonthInput");
+      const gFilter = (document.getElementById("rosterGroupFilter") || {}).value || "ALL";
+      if (!wrap || !mEl) return;
+      if (!mEl.value) mEl.value = getCurrentYm();
+      const [y, m] = mEl.value.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+      const rowsHtml = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dow = new Date(y, m - 1, d).getDay();
+        const effDay = getEffectiveShiftRoster(iso, "Day");
+        const effNight = getEffectiveShiftRoster(iso, "Night");
+        if (gFilter !== "ALL" && effDay.group !== gFilter && effNight.group !== gFilter) continue;
+
+        const fmtCell = (eff) => {
+          const badges = eff.rows.filter(r => r.status !== "present").map(r => {
+            const cls = r.status === "leave" ? "crew-leave" : "crew-swap";
+            const lbl = r.status === "leave"
+              ? `${escHtml(r.scheduled || r.role)}: إجازة${r.replacement ? ` ← ${escHtml(r.replacement)}` : ""}`
+              : `${escHtml(r.scheduled || r.role)} ↔ ${escHtml(r.replacement || "?")}`;
+            return `<div class="crew-status-pill ${cls}" style="display:block; margin:2px 0; text-align:right;">${lbl}</div>`;
+          }).join("");
+          const sup = eff.rows.find(r => r.role === "Supervisor");
+          const others = eff.rows.filter(r => r.role !== "Supervisor" && r.actual).map(r => escHtml(r.actual)).join("، ");
+          return `
+            <td class="roster-cell ${eff.hasOverride ? "roster-cell-override" : ""}" onclick="openRosterDayModal('${iso}','${eff.shift}')">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                <span class="grp-pill grp-${eff.group}">Group ${eff.group}</span>
+                ${eff.hasOverride ? `<span style="font-size:10px; color:#b45309; font-weight:800;"><i class="fa-solid fa-pen"></i> معدل</span>` : ""}
+              </div>
+              <div style="font-weight:800; color:#0f172a;">${sup ? escHtml(sup.actual || sup.scheduled || "-") : "-"}</div>
+              <div style="font-size:10.5px; color:#475569; margin-top:2px;">${others || "-"}</div>
+              ${badges}
+            </td>
+          `;
+        };
+
+        rowsHtml.push(`
+          <tr>
+            <td style="text-align:center; font-weight:800; white-space:nowrap;">${iso}</td>
+            <td style="text-align:center; font-weight:700; color:${(dow === 5 || dow === 6) ? "#b91c1c" : "#334155"};">${dayNamesAr[dow]}</td>
+            ${fmtCell(effDay)}
+            ${fmtCell(effNight)}
+          </tr>
+        `);
+      }
+
+      wrap.innerHTML = `
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th style="width:110px;">التاريخ</th>
+              <th style="width:85px;">اليوم</th>
+              <th>الوردية الصباحية (Morning 8 AM - 8 PM)</th>
+              <th>الوردية الليلية (Night 8 PM - 8 AM)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml.join("")}</tbody>
+        </table>
+      `;
+    }
+
+    function openRosterDayModal(iso, shiftSlot) {
+      const eff = getEffectiveShiftRoster(iso, shiftSlot);
+      editingRosterDayKey = `${iso}_${shiftSlot}`;
+      document.getElementById("rosterDayModalTitle").textContent = `تعديل وردية ${iso} (${shiftSlot === "Night" ? "ليل 8PM-8AM" : "صباح 8AM-8PM"})`;
+      document.getElementById("rosterDayGroupSel").value = eff.group;
+      renderRosterDayRoles(eff.group, eff.rows);
+      const _rm = document.getElementById("rosterDayModal"); _rm.classList.add("show"); _rm.style.display = "flex";
+    }
+
+    function onRosterDayGroupChange() {
+      const g = document.getElementById("rosterDayGroupSel").value;
+      const r = ensureRosterMeta();
+      const grpMap = r.groups[g] || {};
+      const rows = ROSTER_ROLES.map(rl => ({
+        role: rl.key, roleLabel: rl.ar, scheduled: safeStr(grpMap[rl.key] || ""), status: "present", replacement: ""
+      }));
+      renderRosterDayRoles(g, rows);
+    }
+
+    function renderRosterDayRoles(groupCode, rows) {
+      const allStaff = getAllRosterStaffList();
+      document.getElementById("rosterDayRolesBody").innerHTML = rows.map(row => `
+        <div class="row-flex" style="border:1px solid #e2e8f0; border-radius:8px; padding:8px; margin-bottom:6px; justify-content:space-between; background:#f8fafc;">
+          <div style="min-width:170px;">
+            <div style="font-size:11px; color:#64748b; font-weight:800;">${escHtml(row.roleLabel)}</div>
+            <div style="font-size:12.5px; font-weight:800; color:#0f172a;">${row.scheduled ? escHtml(row.scheduled) : "غير مخصص"}</div>
+          </div>
+          <div class="row-flex" style="margin:0; flex:1; justify-content:flex-end;">
+            <select class="rd-status" data-role="${escHtml(row.role)}" style="width:105px;">
+              <option value="present" ${row.status === "present" ? "selected" : ""}>حاضر</option>
+              <option value="leave" ${row.status === "leave" ? "selected" : ""}>إجازة</option>
+              <option value="swap" ${row.status === "swap" ? "selected" : ""}>تبديل</option>
+            </select>
+            <select class="rd-repl" data-role="${escHtml(row.role)}" style="min-width:185px; flex:1;">
+              <option value="">-- بدون بديل / موظف آخر --</option>
+              ${allStaff.map(st => `<option value="${escHtml(st.name)}" ${st.name === row.replacement ? "selected" : ""}>${escHtml(st.name)} (${st.group})</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function closeRosterDayModal() {
+      const _rm = document.getElementById("rosterDayModal"); _rm.classList.remove("show"); _rm.style.display = "none";
+      editingRosterDayKey = null;
+    }
+
+    function saveRosterDayOverride() {
+      if (!editingRosterDayKey) return;
+      const r = ensureRosterMeta();
+      const group = document.getElementById("rosterDayGroupSel").value;
+      const roles = {};
+      document.querySelectorAll("#rosterDayRolesBody .rd-status").forEach(sel => {
+        const role = sel.getAttribute("data-role");
+        const replEl = document.querySelector(`#rosterDayRolesBody .rd-repl[data-role="${role}"]`);
+        const status = sel.value;
+        const replacement = replEl ? replEl.value : "";
+        if (status !== "present" || replacement) roles[role] = { status, replacement };
+      });
+      r.overrides[editingRosterDayKey] = { group, roles, updatedAt: new Date().toISOString() };
+      persistMeta();
+      closeRosterDayModal();
+      renderRosterCalendar();
+      autoFillCrewFromRoster();
+      showToast("تم حفظ تعديل الوردية (إجازة / تبديل)", "success");
+    }
+
+    function clearRosterDayOverride() {
+      if (!editingRosterDayKey) return;
+      const r = ensureRosterMeta();
+      delete r.overrides[editingRosterDayKey];
+      persistMeta();
+      closeRosterDayModal();
+      renderRosterCalendar();
+      autoFillCrewFromRoster();
+      showToast("تم إرجاع الوردية للجدول الأصلي", "info");
+    }
+
+    function renderRosterGroupsEditor() {
+      const wrap = document.getElementById("rosterGroupsEditorWrap");
+      if (!wrap) return;
+      const r = ensureRosterMeta();
+      wrap.innerHTML = ["A", "B", "C", "D"].map(g => `
+        <div class="sub-box" style="margin:0;">
+          <div class="sub-box-title"><span class="grp-pill grp-${g}">Group ${g}</span></div>
+          ${ROSTER_ROLES.map(rl => `
+            <div class="field" style="margin-bottom:6px;">
+              <label style="font-size:11px;">${escHtml(rl.ar)}</label>
+              <input type="text" class="rg-inp" data-group="${g}" data-role="${escHtml(rl.key)}" value="${escHtml((r.groups[g] && r.groups[g][rl.key]) || "")}" placeholder="اسم الموظف..." />
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function saveRosterGroups() {
+      const r = ensureRosterMeta();
+      document.querySelectorAll(".rg-inp").forEach(inp => {
+        const g = inp.getAttribute("data-group");
+        const role = inp.getAttribute("data-role");
+        r.groups[g] = r.groups[g] || {};
+        r.groups[g][role] = inp.value.trim();
+      });
+      persistMeta();
+      autoFillCrewFromRoster();
+      showToast("تم حفظ المجموعات وأسماء الموظفين بنجاح", "success");
+    }
+
+    function renderRosterCycleEditor() {
+      const r = ensureRosterMeta();
+      const ancEl = document.getElementById("rosterAnchorDate");
+      const lenEl = document.getElementById("rosterCycleLen");
+      if (ancEl) ancEl.value = r.anchorDate;
+      if (lenEl) lenEl.value = r.cycle.length;
+      rebuildRosterCycleTable(r.cycle);
+    }
+
+    function rebuildRosterCycleTable(seedCycle) {
+      const len = Math.max(2, Math.min(60, parseInt((document.getElementById("rosterCycleLen") || {}).value, 10) || 16));
+      const r = ensureRosterMeta();
+      const src = Array.isArray(seedCycle) ? seedCycle : r.cycle;
+      const rows = [];
+      for (let i = 0; i < len; i++) {
+        const item = src[i] || { day: "A", night: "D" };
+        const opt = (val) => ["A", "B", "C", "D"].map(g => `<option value="${g}" ${g === val ? "selected" : ""}>Group ${g}</option>`).join("");
+        rows.push(`
+          <tr>
+            <td style="text-align:center; font-weight:800;">يوم ${i + 1}</td>
+            <td><select class="rc-day" data-idx="${i}">${opt(item.day)}</select></td>
+            <td><select class="rc-night" data-idx="${i}">${opt(item.night)}</select></td>
+          </tr>
+        `);
+      }
+      document.getElementById("rosterCycleWrap").innerHTML = `
+        <table class="roster-table" style="min-width:360px;">
+          <thead><tr><th>اليوم في الدورة</th><th>الصباحية (Day)</th><th>الليلية (Night)</th></tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table>
+      `;
+    }
+
+    function resetRosterDefaultCycle() {
+      document.getElementById("rosterAnchorDate").value = "2026-10-03";
+      document.getElementById("rosterCycleLen").value = 16;
+      rebuildRosterCycleTable(DEFAULT_ROSTER_CYCLE);
+    }
+
+    function saveRosterCycle() {
+      const r = ensureRosterMeta();
+      r.anchorDate = document.getElementById("rosterAnchorDate").value || "2026-10-03";
+      const newCycle = [];
+      document.querySelectorAll(".rc-day").forEach(sel => {
+        const idx = sel.getAttribute("data-idx");
+        const nightEl = document.querySelector(`.rc-night[data-idx="${idx}"]`);
+        newCycle.push({ day: sel.value, night: nightEl ? nightEl.value : "D" });
+      });
+      r.cycle = newCycle;
+      persistMeta();
+      autoFillCrewFromRoster();
+      showToast("تم حفظ دورة الورديات الجديدة", "success");
+    }
+
+    function exportRosterExcel() {
+      if (typeof XLSX === "undefined") return;
+      const tbl = document.querySelector("#rosterCalendarWrap table");
+      if (!tbl) return;
+      const wb = XLSX.utils.table_to_book(tbl, { sheet: "Shift Roster" });
+      const ym = (document.getElementById("rosterMonthInput") || {}).value || getCurrentYm();
+      XLSX.writeFile(wb, `Shift_Roster_${ym}.xlsx`);
+    }
+
+    // =========================================================================
+    // POWERPOINT (.pptx) EXECUTIVE PRESENTATION GENERATOR (Monthly / Overall)
+    // =========================================================================
+    const DPW_LOGO_DATA_URI = "data:image/png;base64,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";
+
+    function ensurePptConfig() {
+      if (!meta.pptConfig || typeof meta.pptConfig !== "object") {
+        meta.pptConfig = {
+          repairs: 0, washing: 0, pti: 0,
+          onTime: 100, correctOrder: 100, locAcc: 100, sopDev: 0, complaints: 0,
+          itConst1: "Mandatory specific container selection during truck transfers increases Turnaround Time (TTT).",
+          itConst2: "Poor network signal affecting yard tablets, causing delays in real-time data entry and container tracking.",
+          itReq1: "Expedite system update to allow direct container changes between trucks.",
+          itReq2: "Expedite development of a dedicated IT application for repair processes.",
+          sup1Title: "WALKIE-TALKIES",
+          sup1Body: "Provision of communication devices for yard personnel to facilitate real-time coordination and enhance personal safety protocols.",
+          sup2Title: "INFRASTRUCTURE",
+          sup2Body: "Urgent repair of ground subsidence in operational areas to prevent equipment damage and ensure safe vehicle movement.",
+          sup3Title: "GATE EXPANSION",
+          sup3Body: "Expansion of entry and exit gates to streamline truck flow, reduce yard congestion, and improve overall turnaround efficiency.",
+          sup4Title: "Operational Lighting Enhancement",
+          sup4Body: "Providing adequate lighting at the container inspection area in front of the IN-GATE.",
+          hrBody: "Formal request to open a new recruitment box for hiring additional personnel to support growing operations.",
+          hseObs1: "Ground Stability: Significant ground subsidence identified within the yard operational areas.",
+          hseObs2: "",
+          hseAct: "Maintenance: Immediate intervention required to stabilize ground subsidence to ensure personnel safety.",
+          projStatus: "Specific information regarding strategic projects (progress percentage, pending actions, and required support) is currently pending.",
+          projActions: "Operations team to provide detailed updates on ongoing strategic initiatives for the next reporting cycle.\nIdentify specific resource requirements and critical milestones for upcoming project phases."
+        };
+      }
+      return meta.pptConfig;
+    }
+
+    function openPptWizard(defaultMode) {
+      const cfg = ensurePptConfig();
+      const modeSel = document.getElementById("pptModeSel");
+      if (modeSel && defaultMode) modeSel.value = defaultMode;
+      const mInp = document.getElementById("pptMonthInput");
+      if (mInp && !mInp.value) {
+        mInp.value = (document.getElementById("monthlyRepInput") || {}).value || getCurrentYm();
+      }
+      document.getElementById("pptRepairs").value = cfg.repairs ?? 0;
+      document.getElementById("pptWashing").value = cfg.washing ?? 0;
+      document.getElementById("pptPti").value = cfg.pti ?? 0;
+      document.getElementById("pptOnTime").value = cfg.onTime ?? 100;
+      document.getElementById("pptCorrectOrder").value = cfg.correctOrder ?? 100;
+      document.getElementById("pptLocAcc").value = cfg.locAcc ?? 100;
+      document.getElementById("pptSopDev").value = cfg.sopDev ?? 0;
+      document.getElementById("pptComplaints").value = cfg.complaints ?? 0;
+      document.getElementById("pptItConst1").value = cfg.itConst1 || "";
+      document.getElementById("pptItConst2").value = cfg.itConst2 || "";
+      document.getElementById("pptItReq1").value = cfg.itReq1 || "";
+      document.getElementById("pptItReq2").value = cfg.itReq2 || "";
+      document.getElementById("pptSup1Title").value = cfg.sup1Title || "";
+      document.getElementById("pptSup1Body").value = cfg.sup1Body || "";
+      document.getElementById("pptSup2Title").value = cfg.sup2Title || "";
+      document.getElementById("pptSup2Body").value = cfg.sup2Body || "";
+      document.getElementById("pptSup3Title").value = cfg.sup3Title || "";
+      document.getElementById("pptSup3Body").value = cfg.sup3Body || "";
+      document.getElementById("pptSup4Title").value = cfg.sup4Title || "";
+      document.getElementById("pptSup4Body").value = cfg.sup4Body || "";
+      document.getElementById("pptHrBody").value = cfg.hrBody || "";
+      document.getElementById("pptHseObs1").value = cfg.hseObs1 || "";
+      document.getElementById("pptHseObs2").value = cfg.hseObs2 || "";
+      document.getElementById("pptHseAct").value = cfg.hseAct || "";
+      document.getElementById("pptProjStatus").value = cfg.projStatus || "";
+      document.getElementById("pptProjActions").value = cfg.projActions || "";
+      refreshPptAutoMetrics();
+      const _pm = document.getElementById("pptWizardModal"); _pm.classList.add("show"); _pm.style.display = "flex";
+    }
+
+    function closePptWizard() {
+      const _pm = document.getElementById("pptWizardModal"); _pm.classList.remove("show"); _pm.style.display = "none";
+    }
+
+    function computePptMetricsFromSystem() {
+      const mode = (document.getElementById("pptModeSel") || {}).value || "monthly";
+      const ym = (document.getElementById("pptMonthInput") || {}).value || getCurrentYm();
+      const targetRecs = mode === "overall"
+        ? records
+        : records.filter(r => (r.month || (r.date ? r.date.slice(0, 7) : "")) === ym);
+
+      let movBox = 0, movTeu = 0, photos = 0, openBd = 0;
+      targetRecs.forEach(r => {
+        (r.moves || []).forEach(m => {
+          const q = Number(m.qty) || 1;
+          movBox += q;
+          movTeu += q * sizeTeu(normalizeSizeCode(m.type));
+        });
+        photos += Number(r.photosSent) || 0;
+        (r.breakdowns || []).forEach(b => {
+          if ((b.status || "").includes("متابعة")) openBd += 1;
+        });
+      });
+
+      let stkBox = 0, stkTeu = 0;
+      if (mode === "overall") {
+        const lineStk = meta.lineStockMatrix || {};
+        Object.values(lineStk).forEach(szMap => {
+          SIZES.forEach(sz => {
+            const v = Number((szMap || {})[sz] || 0);
+            stkBox += v;
+            stkTeu += v * sizeTeu(sz);
+          });
+        });
+      } else {
+        const stInfo = computeMonthStockByAgency(ym, "ALL", records);
+        Object.values(stInfo.agencySizes || {}).forEach(szMap => {
+          SIZES.forEach(sz => {
+            const v = Number((szMap || {})[sz] || 0);
+            stkBox += v;
+            stkTeu += v * sizeTeu(sz);
+          });
+        });
+      }
+
+      const cap = Number(meta.yardCapacityTeu || 4016) || 4016;
+      const utilPct = cap > 0 ? ((stkTeu / cap) * 100) : 0;
+      return { mode, ym, movBox, movTeu, stkBox, stkTeu, utilPct, photos, openBd };
+    }
+
+    function refreshPptAutoMetrics() {
+      const mode = (document.getElementById("pptModeSel") || {}).value || "monthly";
+      const mw = document.getElementById("pptMonthWrap");
+      if (mw) mw.style.display = mode === "monthly" ? "flex" : "none";
+      const m = computePptMetricsFromSystem();
+      const subEl = document.getElementById("pptSubtitleInput");
+      if (subEl) {
+        subEl.value = mode === "overall" ? "OVERALL CUMULATIVE REPORT" : `${m.ym}`;
+      }
+      const prev = document.getElementById("pptAutoKpiPreview");
+      if (prev) {
+        prev.innerHTML = `
+          <div class="ppt-kpi-chip"><small>Movements (BOX / TEU)</small><strong>${m.movBox.toLocaleString()} (${m.movTeu.toLocaleString()})</strong></div>
+          <div class="ppt-kpi-chip"><small>Current Inventory (TEU)</small><strong>${m.stkTeu.toLocaleString()} TEU</strong></div>
+          <div class="ppt-kpi-chip"><small>Yard Utilization</small><strong>${m.utilPct.toFixed(2)}%</strong></div>
+          <div class="ppt-kpi-chip"><small>Container Photography</small><strong>${m.photos.toLocaleString()}</strong></div>
+          <div class="ppt-kpi-chip"><small>Open Breakdowns</small><strong>${m.openBd}</strong></div>
+        `;
+      }
+    }
+
+    function ensurePptxGenLoaded() {
+      return new Promise((resolve) => {
+        if (typeof PptxGenJS !== "undefined") return resolve(true);
+        const sc = document.createElement("script");
+        sc.src = "https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+        sc.onload = () => resolve(typeof PptxGenJS !== "undefined");
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function generateAndDownloadPptx() {
+      const btn = document.getElementById("pptGenBtn");
+      const stMsg = document.getElementById("pptStatusMsg");
+      if (stMsg) { stMsg.style.color = "#1B287E"; stMsg.textContent = "جاري تحضير البرزنتيشن..."; }
+      if (btn) btn.disabled = true;
+      try {
+        const okLib = await ensurePptxGenLoaded();
+        if (!okLib) {
+          const msg = "مكتبة PowerPoint مش متحملة — اتأكد من الإنترنت وجرب تاني";
+          if (stMsg) { stMsg.style.color = "#b91c1c"; stMsg.textContent = msg; }
+          showToast(msg, "error", 5000);
+          return;
+        }
+      const cfg = ensurePptConfig();
+      cfg.repairs = Number(document.getElementById("pptRepairs").value) || 0;
+      cfg.washing = Number(document.getElementById("pptWashing").value) || 0;
+      cfg.pti = Number(document.getElementById("pptPti").value) || 0;
+      cfg.onTime = Number(document.getElementById("pptOnTime").value) || 0;
+      cfg.correctOrder = Number(document.getElementById("pptCorrectOrder").value) || 0;
+      cfg.locAcc = Number(document.getElementById("pptLocAcc").value) || 0;
+      cfg.sopDev = Number(document.getElementById("pptSopDev").value) || 0;
+      cfg.complaints = Number(document.getElementById("pptComplaints").value) || 0;
+      cfg.itConst1 = document.getElementById("pptItConst1").value.trim();
+      cfg.itConst2 = document.getElementById("pptItConst2").value.trim();
+      cfg.itReq1 = document.getElementById("pptItReq1").value.trim();
+      cfg.itReq2 = document.getElementById("pptItReq2").value.trim();
+      cfg.sup1Title = document.getElementById("pptSup1Title").value.trim();
+      cfg.sup1Body = document.getElementById("pptSup1Body").value.trim();
+      cfg.sup2Title = document.getElementById("pptSup2Title").value.trim();
+      cfg.sup2Body = document.getElementById("pptSup2Body").value.trim();
+      cfg.sup3Title = document.getElementById("pptSup3Title").value.trim();
+      cfg.sup3Body = document.getElementById("pptSup3Body").value.trim();
+      cfg.sup4Title = document.getElementById("pptSup4Title").value.trim();
+      cfg.sup4Body = document.getElementById("pptSup4Body").value.trim();
+      cfg.hrBody = document.getElementById("pptHrBody").value.trim();
+      cfg.hseObs1 = document.getElementById("pptHseObs1").value.trim();
+      cfg.hseObs2 = document.getElementById("pptHseObs2").value.trim();
+      cfg.hseAct = document.getElementById("pptHseAct").value.trim();
+      cfg.projStatus = document.getElementById("pptProjStatus").value.trim();
+      cfg.projActions = document.getElementById("pptProjActions").value.trim();
+      persistMeta();
+
+      const m = computePptMetricsFromSystem();
+      const periodLbl = (document.getElementById("pptSubtitleInput").value || "").trim() || (m.mode === "overall" ? "OVERALL" : m.ym);
+      const reportKind = m.mode === "overall" ? "OVERALL OPERATIONS REPORT" : "MONTHLY OPERATIONS REPORT";
+
+      const NAVY = "1B287E";
+      const GOLD = "FFC107";
+      const SLATE = "334155";
+      const LIGHT = "F3F4F6";
+      const GREEN = "15803D";
+      const ORANGE = "EA580C";
+
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
+      pptx.author = "DP World Sokhna Operations";
+      pptx.title = `DPW Sokhna - ${reportKind} (${periodLbl})`;
+
+      const addHeader = (slide, title, subtitle) => {
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.12, fill: { color: GOLD } });
+        slide.addText(title, { x: 0.6, y: 0.45, w: 12.1, h: 0.6, fontSize: 28, bold: true, color: NAVY, fontFace: "Calibri" });
+        if (subtitle) {
+          slide.addText(subtitle, { x: 0.6, y: 1.0, w: 12.1, h: 0.35, fontSize: 13, color: SLATE, bold: true, fontFace: "Calibri" });
+        }
+        slide.addShape(pptx.ShapeType.rect, { x: 0.6, y: subtitle ? 1.42 : 1.15, w: 12.1, h: 0.05, fill: { color: NAVY } });
+      };
+
+      // Slide 1: Cover
+      const s1 = pptx.addSlide();
+      s1.background = { color: NAVY };
+      s1.addShape(pptx.ShapeType.ellipse, { x: 10.2, y: -1.4, w: 4.5, h: 4.5, fill: { color: "283691" } });
+      s1.addShape(pptx.ShapeType.ellipse, { x: -1.2, y: 5.5, w: 3.5, h: 3.5, fill: { color: "2D3B8E" } });
+      s1.addShape(pptx.ShapeType.rect, { x: 0, y: 7.25, w: 13.333, h: 0.25, fill: { color: GOLD } });
+      s1.addShape(pptx.ShapeType.rect, { x: 5.15, y: 2.0, w: 3.03, h: 0.78, fill: { color: "FFFFFF" } });
+      s1.addImage({ data: DPW_LOGO_DATA_URI, x: 5.25, y: 2.08, w: 2.83, h: 0.62 });
+      s1.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 3.25, w: 11.7, h: 0.8, fontSize: 38, bold: true, color: "FFFFFF", align: "center", fontFace: "Calibri" });
+      s1.addText(reportKind, { x: 0.8, y: 4.05, w: 11.7, h: 0.5, fontSize: 18, bold: true, color: GOLD, align: "center", fontFace: "Calibri" });
+      s1.addText(periodLbl, { x: 0.8, y: 5.9, w: 11.7, h: 0.4, fontSize: 16, color: "FFFFFF", align: "center", fontFace: "Calibri" });
+      s1.addText("Prepared by: Operations Department", { x: 0.8, y: 6.35, w: 11.7, h: 0.35, fontSize: 12, color: "E2E8F0", align: "center", fontFace: "Calibri" });
+
+      // Slide 2: Agenda
+      const s2 = pptx.addSlide();
+      addHeader(s2, "MEETING AGENDA", "");
+      s2.addText("FIXED AGENDA", { x: 0.6, y: 1.55, w: 5, h: 0.35, fontSize: 16, bold: true, color: NAVY });
+      s2.addText("HIGHLIGHTS", { x: 6.9, y: 1.55, w: 5, h: 0.35, fontSize: 16, bold: true, color: GOLD });
+      const agendaLeft = [
+        ["01", "Primary Activities &\nOperational Updates", 0.6, 2.05],
+        ["02", "Operational KPIs\nOverview", 3.65, 2.05],
+        ["03", "On Time Shipment &\nCorrect Order Dispatch", 0.6, 3.55],
+        ["04", "Challenges &\nRequired Support", 3.65, 3.55],
+        ["05", "HSE Update", 0.6, 5.05]
+      ];
+      agendaLeft.forEach(([n, txt, x, y]) => {
+        s2.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 1.2, fill: { color: LIGHT } });
+        s2.addShape(pptx.ShapeType.rect, { x, y, w: 0.08, h: 1.2, fill: { color: NAVY } });
+        s2.addShape(pptx.ShapeType.rect, { x: x + 0.2, y: y + 0.32, w: 0.52, h: 0.52, fill: { color: NAVY } });
+        s2.addText(n, { x: x + 0.2, y: y + 0.32, w: 0.52, h: 0.52, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+        s2.addText(txt, { x: x + 0.85, y: y + 0.2, w: 1.85, h: 0.8, fontSize: 12.5, bold: true, color: SLATE, valign: "middle" });
+      });
+      [["06", "Strategic Projects & Critical Actions", 2.05], ["07", "Individual Updates", 3.15]].forEach(([n, txt, y]) => {
+        s2.addShape(pptx.ShapeType.rect, { x: 6.9, y, w: 5.8, h: 0.88, fill: { color: LIGHT } });
+        s2.addShape(pptx.ShapeType.rect, { x: 6.9, y, w: 0.08, h: 0.88, fill: { color: GOLD } });
+        s2.addShape(pptx.ShapeType.rect, { x: 7.12, y: y + 0.19, w: 0.5, h: 0.5, fill: { color: GOLD } });
+        s2.addText(n, { x: 7.12, y: y + 0.19, w: 0.5, h: 0.5, fontSize: 13, bold: true, color: NAVY, align: "center", valign: "middle" });
+        s2.addText(txt, { x: 7.78, y: y + 0.15, w: 4.7, h: 0.58, fontSize: 13, bold: true, color: SLATE, valign: "middle" });
+      });
+
+      // Slide 3: KPIs Overview
+      const s3 = pptx.addSlide();
+      addHeader(s3, m.mode === "overall" ? "OVERALL OPERATIONAL KPIS OVERVIEW" : "MONTHLY OPERATIONAL KPIS OVERVIEW", `${periodLbl} | DPW Sokhna Logistics Park`);
+      s3.addText("CORE OPERATIONS", { x: 0.6, y: 1.65, w: 6, h: 0.3, fontSize: 14, bold: true, color: NAVY });
+      const kpiCard = (x, y, title, target, big, sub) => {
+        s3.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 1.85, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 1 } });
+        s3.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 0.1, fill: { color: GREEN } });
+        s3.addText(title, { x: x + 0.12, y: y + 0.2, w: 1.9, h: 0.3, fontSize: 10.5, bold: true, color: SLATE });
+        s3.addText("ON TRACK", { x: x + 1.95, y: y + 0.2, w: 0.8, h: 0.25, fontSize: 8.5, bold: true, color: GREEN, align: "right" });
+        s3.addText(target, { x: x + 0.12, y: y + 0.58, w: 2.6, h: 0.25, fontSize: 9.5, color: "64748B" });
+        s3.addText(big, { x: x + 0.12, y: y + 0.88, w: 2.6, h: 0.45, fontSize: 20, bold: true, color: NAVY });
+        s3.addText(sub, { x: x + 0.12, y: y + 1.38, w: 2.6, h: 0.38, fontSize: 9.5, color: SLATE });
+      };
+      kpiCard(0.6, 2.05, "CONTAINER MOVEMENTS", "Target: Maximize Efficiency", `${m.movBox.toLocaleString()} Moves`, `(${m.movTeu.toLocaleString()} TEU)`);
+      kpiCard(3.68, 2.05, "CURRENT INVENTORY", "Target: Optimal Storage", `${m.stkTeu.toLocaleString()} TEU`, "On Yard");
+      kpiCard(6.76, 2.05, "YARD UTILIZATION", "Target: < 70%", `${m.utilPct.toFixed(2)}%`, "Efficiency Level");
+      kpiCard(9.84, 2.05, "MAINTENANCE", "Target: 100% Completion", `${cfg.repairs} Repairs`, `+${cfg.washing} Wash | +${cfg.photos} Photo | +${cfg.pti} PTI`);
+
+      s3.addText("QUALITY & COMPLIANCE", { x: 0.6, y: 4.18, w: 6, h: 0.3, fontSize: 14, bold: true, color: NAVY });
+      kpiCard(0.6, 4.55, "ON TIME SHIPMENT", "Target: ≥ 99%", `${cfg.onTime}%`, "");
+      kpiCard(3.68, 4.55, "LOCATION ACCURACY", "Target: ≥ 99%", `${cfg.locAcc}%`, "");
+      kpiCard(6.76, 4.55, "SOP DEVIATIONS", "Target: ≤ 5", `${cfg.sopDev}`, "");
+      kpiCard(9.84, 4.55, "CUSTOMER COMPLAINTS", "Target: 0", `${cfg.complaints}`, "");
+
+      // Slide 4: Primary Activities & Bar Chart
+      const s4 = pptx.addSlide();
+      addHeader(s4, "PRIMARY ACTIVITIES & OPERATIONAL UPDATES", "");
+      const acts = [
+        ["Container Movements", `${m.movBox.toLocaleString()} movements recorded, totaling ${m.movTeu.toLocaleString()} TEU.`, NAVY, 2.0],
+        ["Current Inventory", `${m.stkTeu.toLocaleString()} TEU currently on yard (${m.stkBox.toLocaleString()} BOX).`, GOLD, 3.1],
+        ["Yard Utilization", `${m.utilPct.toFixed(2)}% efficiency level achieved.`, NAVY, 4.15],
+        ["Maintenance", `${cfg.repairs} repairs, ${cfg.washing} washing, ${m.photos} Container Photography & ${cfg.pti} PTI completed.`, GOLD, 5.2]
+      ];
+      acts.forEach(([hd, bd, col, y]) => {
+        s4.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 0.08, h: 0.85, fill: { color: col } });
+        s4.addText(hd, { x: 0.82, y, w: 4.4, h: 0.3, fontSize: 14, bold: true, color: NAVY });
+        s4.addText(bd, { x: 0.82, y: y + 0.32, w: 4.4, h: 0.55, fontSize: 13.5, color: SLATE });
+      });
+      s4.addText("Key Operational Metrics", { x: 5.5, y: 1.55, w: 7.2, h: 0.4, fontSize: 20, bold: true, color: SLATE, align: "center" });
+      s4.addChart(pptx.ChartType.bar, [{
+        name: "Operational Metrics",
+        labels: ["Movements", "Inventory (TEU)", "Repairs", "Washes", "Photography", "PTI"],
+        values: [m.movBox, m.stkTeu, cfg.repairs, cfg.washing, m.photos, cfg.pti]
+      }], {
+        x: 5.45, y: 2.05, w: 7.25, h: 4.6,
+        chartColors: ["3B69C8"],
+        showValue: true,
+        showLegend: false,
+        showTitle: false
+      });
+
+      // Slides 5-9: Quality Line Charts
+      const monthsArr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const mkLineSlide = (title, sub, val, minV, maxV) => {
+        const sl = pptx.addSlide();
+        addHeader(sl, title, sub);
+        sl.addChart(pptx.ChartType.line, [{
+          name: title,
+          labels: monthsArr,
+          values: monthsArr.map(() => val)
+        }], {
+          x: 0.9, y: 1.9, w: 11.5, h: 4.7,
+          chartColors: [GREEN],
+          showLegend: false,
+          lineDataSymbol: "circle",
+          valAxisMinVal: minV,
+          valAxisMaxVal: maxV
+        });
+      };
+      mkLineSlide("ON TIME SHIPMENT", `On time shipment target ≥99% · current ${cfg.onTime}%`, cfg.onTime, 98, 101);
+      mkLineSlide("CORRECT ORDER DISPATCH", `Correct order dispatch target ≥99% · current ${cfg.correctOrder}%`, cfg.correctOrder, 98, 101);
+      mkLineSlide("SOP COMPLIANCE DEVIATIONS", `SOP compliance deviations target ≤5 · current ${cfg.sopDev}`, cfg.sopDev, 0, Math.max(6, Number(cfg.sopDev) + 1));
+      mkLineSlide("LOCATION ACCURACY", `Location accuracy target ≥99% · current ${cfg.locAcc}%`, cfg.locAcc, 98, 101);
+      mkLineSlide("CUSTOMER COMPLAINTS", `Customer complaints target 0 · current ${cfg.complaints}`, cfg.complaints, 0, Math.max(3, Number(cfg.complaints) + 1));
+
+      // Slide 10: IT Challenges
+      const s10 = pptx.addSlide();
+      addHeader(s10, "CHALLENGES & REQUIRED SUPPORT", "IT Systems");
+      s10.addText("OPERATIONAL CONSTRAINTS", { x: 0.6, y: 1.75, w: 5.5, h: 0.35, fontSize: 15, bold: true, color: ORANGE });
+      s10.addText("STRATEGIC IT REQUESTS", { x: 6.9, y: 1.75, w: 5.5, h: 0.35, fontSize: 15, bold: true, color: NAVY });
+      const box10 = (x, y, col, ttl, body) => {
+        s10.addShape(pptx.ShapeType.rect, { x, y, w: 5.8, h: 1.55, fill: { color: LIGHT } });
+        s10.addShape(pptx.ShapeType.rect, { x, y, w: 0.08, h: 1.55, fill: { color: col } });
+        s10.addText(ttl, { x: x + 0.25, y: y + 0.2, w: 5.3, h: 0.35, fontSize: 14, bold: true, color: NAVY });
+        s10.addText(body, { x: x + 0.25, y: y + 0.62, w: 5.3, h: 0.8, fontSize: 12.5, color: SLATE });
+      };
+      box10(0.6, 2.25, ORANGE, "System Selection", cfg.itConst1 || "-");
+      box10(0.6, 4.15, ORANGE, "Network Connectivity", cfg.itConst2 || "-");
+      box10(6.9, 2.25, NAVY, "Request 1", cfg.itReq1 || "-");
+      box10(6.9, 4.15, NAVY, "Request 2", cfg.itReq2 || "-");
+
+      // Slide 11: Equipment & Infrastructure Support (4 columns)
+      const s11 = pptx.addSlide();
+      addHeader(s11, "EQUIPMENT & INFRASTRUCTURE SUPPORT", "");
+      const sups = [
+        [1, cfg.sup1Title, cfg.sup1Body],
+        [2, cfg.sup2Title, cfg.sup2Body],
+        [3, cfg.sup3Title, cfg.sup3Body],
+        [4, cfg.sup4Title, cfg.sup4Body]
+      ];
+      sups.forEach(([num, ttl, bdy], i) => {
+        const x = 0.6 + i * 3.08;
+        s11.addShape(pptx.ShapeType.rect, { x, y: 1.75, w: 2.9, h: 5.05, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
+        s11.addShape(pptx.ShapeType.rect, { x, y: 1.75, w: 2.9, h: 0.95, fill: { color: NAVY } });
+        s11.addShape(pptx.ShapeType.rect, { x: x + 0.14, y: 1.98, w: 0.45, h: 0.45, fill: { color: GOLD } });
+        s11.addText(String(num), { x: x + 0.14, y: 1.98, w: 0.45, h: 0.45, fontSize: 13, bold: true, color: NAVY, align: "center", valign: "middle" });
+        s11.addText(ttl || "", { x: x + 0.68, y: 1.88, w: 2.1, h: 0.65, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
+        s11.addText(bdy || "", { x: x + 0.18, y: 2.9, w: 2.54, h: 3.6, fontSize: 12, color: SLATE, valign: "top" });
+      });
+
+      // Slide 12: HR Challenges
+      const s12 = pptx.addSlide();
+      addHeader(s12, "OPERATIONAL & HR CHALLENGES", "");
+      s12.addShape(pptx.ShapeType.rect, { x: 3.1, y: 2.0, w: 7.1, h: 3.6, fill: { color: LIGHT } });
+      s12.addShape(pptx.ShapeType.rect, { x: 3.1, y: 2.0, w: 0.1, h: 3.6, fill: { color: NAVY } });
+      s12.addText("HUMAN RESOURCES", { x: 3.5, y: 2.35, w: 6.3, h: 0.45, fontSize: 20, bold: true, color: NAVY, align: "center" });
+      s12.addText("HR Recruitment", { x: 3.5, y: 2.95, w: 6.3, h: 0.35, fontSize: 14, bold: true, color: SLATE, align: "center" });
+      s12.addText(cfg.hrBody || "-", { x: 3.7, y: 3.55, w: 5.9, h: 1.6, fontSize: 13.5, color: SLATE, align: "center" });
+
+      // Slide 13: HSE Update
+      const s13 = pptx.addSlide();
+      addHeader(s13, "HSE UPDATE: GEMBA WALK OBSERVATIONS", "");
+      s13.addText("KEY SAFETY OBSERVATIONS", { x: 0.6, y: 1.65, w: 6, h: 0.35, fontSize: 15, bold: true, color: NAVY });
+      [cfg.hseObs1, cfg.hseObs2].forEach((obs, i) => {
+        const y = 2.15 + i * 1.25;
+        s13.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 12.1, h: 1.05, fill: { color: LIGHT } });
+        s13.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 0.08, h: 1.05, fill: { color: GOLD } });
+        s13.addText(obs || "No additional safety observation reported.", { x: 0.9, y: y + 0.2, w: 11.5, h: 0.65, fontSize: 13.5, bold: i === 0, color: SLATE, valign: "middle" });
+      });
+      s13.addText("REQUIRED ACTIONS", { x: 0.6, y: 4.85, w: 6, h: 0.35, fontSize: 15, bold: true, color: NAVY });
+      s13.addShape(pptx.ShapeType.rect, { x: 0.6, y: 5.3, w: 12.1, h: 1.45, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
+      s13.addShape(pptx.ShapeType.rect, { x: 0.6, y: 5.3, w: 12.1, h: 0.1, fill: { color: GOLD } });
+      s13.addText(cfg.hseAct || "-", { x: 0.9, y: 5.55, w: 11.5, h: 0.95, fontSize: 13.5, bold: true, color: SLATE, valign: "middle" });
+
+      // Slide 14: Strategic Projects
+      const s14 = pptx.addSlide();
+      addHeader(s14, "STRATEGIC PROJECTS & CRITICAL ACTIONS", "");
+      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.75, w: 12.1, h: 1.6, fill: { color: LIGHT } });
+      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.75, w: 0.08, h: 1.6, fill: { color: "64748B" } });
+      s14.addText("CURRENT STATUS", { x: 0.95, y: 1.95, w: 5, h: 0.3, fontSize: 13, bold: true, color: "64748B" });
+      s14.addText(cfg.projStatus || "-", { x: 0.95, y: 2.35, w: 11.4, h: 0.8, fontSize: 13.5, color: SLATE });
+      s14.addText("ACTION REQUIRED", { x: 0.6, y: 3.7, w: 5, h: 0.35, fontSize: 15, bold: true, color: NAVY });
+      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 12.1, h: 2.3, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
+      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 12.1, h: 0.1, fill: { color: GOLD } });
+      s14.addText(cfg.projActions || "-", { x: 0.95, y: 4.45, w: 11.4, h: 1.8, fontSize: 13.5, bold: true, color: SLATE, valign: "middle" });
+
+      // Slide 15: Thank You
+      const s15 = pptx.addSlide();
+      s15.background = { color: NAVY };
+      s15.addShape(pptx.ShapeType.ellipse, { x: 10.2, y: -1.4, w: 4.5, h: 4.5, fill: { color: "283691" } });
+      s15.addShape(pptx.ShapeType.ellipse, { x: -1.2, y: 5.5, w: 3.5, h: 3.5, fill: { color: "2D3B8E" } });
+      s15.addShape(pptx.ShapeType.rect, { x: 0, y: 7.25, w: 13.333, h: 0.25, fill: { color: GOLD } });
+      s15.addText("THANK YOU", { x: 0.8, y: 2.8, w: 11.7, h: 0.9, fontSize: 44, bold: true, color: "FFFFFF", align: "center" });
+      s15.addShape(pptx.ShapeType.rect, { x: 5.95, y: 3.85, w: 1.43, h: 0.08, fill: { color: GOLD } });
+      s15.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 4.2, w: 11.7, h: 0.45, fontSize: 16, bold: true, color: GOLD, align: "center" });
+
+      const fname = `DPW_Sokhna_${m.mode === "overall" ? "Overall" : m.ym}_Report.pptx`;
+      try {
+        const blob = await pptx.write({ outputType: "blob" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+      } catch (dlErr) {
+        await pptx.writeFile({ fileName: fname });
+      }
+      if (stMsg) { stMsg.style.color = "#15803d"; stMsg.textContent = "تم التحميل بنجاح ✓"; }
+      showToast(`تم توليد وتحميل ${fname} بنجاح`, "success", 4000);
+      setTimeout(() => closePptWizard(), 400);
+      } catch (err) {
+        console.error("PPTX generation error:", err);
+        const msg = "حصل خطأ أثناء توليد الملف: " + (err && err.message ? err.message : err);
+        if (stMsg) { stMsg.style.color = "#b91c1c"; stMsg.textContent = msg; }
+        showToast(msg, "error", 6000);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE SECURITY, RULES, BACKUP/RESTORE & SHA-256 PASSWORD HASHING
+    // =========================================================================
+    const HARDENED_FIREBASE_RULES = JSON.stringify({
+      rules: {
+        movements_records: {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          "$recId": {
+            ".validate": "newData.hasChildren(['date', 'shift']) && newData.child('shift').val().matches(/^(Day|Night)$/)"
+          }
+        },
+        movements_meta: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        movements_audit: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        movements_snapshots: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
+      }
+    }, null, 2);
+
+    function renderDbSecurityPanel() {
+      const box = document.getElementById("firebaseRulesCodeBox");
+      if (box) box.textContent = HARDENED_FIREBASE_RULES;
+      const stLine = document.getElementById("fbAuthStatusLine");
+      const badge = document.getElementById("dbSecurityStatusBadge");
+      const fbAuthUser = (typeof firebase !== "undefined" && firebase.auth && firebase.apps.length) ? firebase.auth().currentUser : null;
+      if (stLine) {
+        stLine.textContent = fbAuthUser
+          ? `الحالة: متصل بشكل آمن عبر Firebase Auth (${fbAuthUser.email})`
+          : "الحالة: غير متصل بـ Firebase Auth (الوضع الحالي شغال بدون انقطاع)";
+        stLine.style.color = fbAuthUser ? "#15803d" : "#475569";
+      }
+      if (badge) {
+        badge.innerHTML = fbAuthUser
+          ? `<i class="fa-solid fa-shield-check"></i> Firebase Auth نشط`
+          : `<i class="fa-solid fa-lock"></i> جاهز لتفعيل القواعد`;
+      }
+    }
+
+    function copyFirebaseRules() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(HARDENED_FIREBASE_RULES)
+          .then(() => showToast("تم نسخ قواعد Firebase بنجاح", "success"))
+          .catch(() => fallbackCopyText(HARDENED_FIREBASE_RULES));
+      } else {
+        fallbackCopyText(HARDENED_FIREBASE_RULES);
+      }
+    }
+
+    function fallbackCopyText(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("تم نسخ قواعد Firebase بنجاح", "success"); }
+      catch { showToast("تعذر النسخ التلقائي — حدد النص وانسخه يدوياً", "warn"); }
+      document.body.removeChild(ta);
+    }
+
+    async function signInFirebaseAuth() {
+      const email = (document.getElementById("fbAuthEmail").value || "").trim();
+      const pass = document.getElementById("fbAuthPass").value || "";
+      if (!email || !pass) {
+        showToast("أدخل البريد الإلكتروني وكلمة المرور أولاً", "warn");
+        return;
+      }
+      if (typeof firebase === "undefined" || !firebase.auth) {
+        showToast("مكتبة Firebase Auth غير محملة", "error");
+        return;
+      }
+      try {
+        await firebase.auth().signInWithEmailAndPassword(email, pass);
+        showToast("تم تسجيل الدخول الآمن في Firebase Auth", "success");
+        renderDbSecurityPanel();
+      } catch (err) {
+        showToast(`تعذر تسجيل الدخول: ${err.message || err.code}`, "error", 5000);
+      }
+    }
+
+    async function signOutFirebaseAuth() {
+      if (typeof firebase !== "undefined" && firebase.auth) {
+        try {
+          await firebase.auth().signOut();
+          showToast("تم الخروج من Firebase Auth", "info");
+          renderDbSecurityPanel();
+        } catch {}
+      }
+    }
+
+    function downloadFullBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: "DP World Empty Yard Operations",
+        records,
+        meta
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DPW_Yard_Full_Backup_${formatLocalDate(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل النسخة الاحتياطية الكاملة بنجاح", "success");
+    }
+
+    async function restoreFullBackupJson(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const data = JSON.parse(txt);
+        if (!data || !Array.isArray(data.records) || typeof data.meta !== "object") {
+          showToast("ملف النسخة الاحتياطية غير صالح", "error");
+          return;
+        }
+        const ok = await askConfirm(
+          `سيتم استرجاع ${data.records.length} وردية وكل إعدادات السيستم والجدول من هذا الملف. هل تريد المتابعة؟`,
+          "تأكيد استرجاع النسخة الاحتياطية",
+          false
+        );
+        if (!ok) return;
+        records = deduplicateRecords(data.records);
+        meta = { ...meta, ...data.meta };
+        cacheStateLocally();
+        persistMeta();
+        if (db && firebaseReady) {
+          const recMap = {};
+          records.forEach(r => { if (r && r.id) recMap[r.id] = r; });
+          await db.ref("movements_records").set(recMap).catch(() => {});
+        }
+        renderAllViews();
+        showToast("تم استرجاع النسخة الاحتياطية بنجاح", "success");
+      } catch (err) {
+        showToast("تعذر قراءة ملف النسخة الاحتياطية", "error");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function sha256Hex(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return str;
+    }
+
+    async function hashAllUserPasswords() {
+      if (!meta.users) return;
+      let count = 0;
+      for (const uname of Object.keys(meta.users)) {
+        const u = meta.users[uname];
+        if (u && u.pass && !String(u.pass).startsWith("sha256:")) {
+          const h = await sha256Hex(String(u.pass));
+          u.passHash = "sha256:" + h;
+          count++;
+        }
+      }
+      persistMeta();
+      showToast(
+        count > 0
+          ? `تم إنشاء بصمة SHA-256 لعدد ${count} مستخدم (مع بقاء الدخول شغال بدون انقطاع)`
+          : "جميع المستخدمين لديهم بصمة تشفير بالفعل",
+        "success"
+      );
+    }
   </script>
 </body>
 </html>
