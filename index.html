@@ -2526,15 +2526,15 @@
 
       // Exact prefix detection first (e.g. "MLS - OCT" -> MLS, "AL Fath - OCT" -> AL Fath)
       const raw = safeStr(lineCode).toLowerCase();
-      if (/^(mls)/.test(raw)) return "MLS";
-      if (/^(b&g|b and g)/.test(raw)) return "B&G";
-      if (/^(al\s*fath|alfath)/.test(raw)) return "AL Fath";
-      if (/^(lotus|louts)/.test(raw)) return "Lotus";
-      if (/^(worms?)/.test(raw)) return "Worms";
-      if (/^(orca)/.test(raw)) return "ORCA";
-      if (/^(cpi)/.test(raw)) return "CPI";
-      if (/^(ebhaar)/.test(raw)) return "EBHAAR";
-      if (/^(bmc)/.test(raw)) return "BMC";
+      if (/^(mls)\b/.test(raw)) return "MLS";
+      if (/^(b&g|b and g)\b/.test(raw)) return "B&G";
+      if (/^(al\s*fath|alfath)\b/.test(raw)) return "AL Fath";
+      if (/^(lotus|louts)\b/.test(raw)) return "Lotus";
+      if (/^(worms?)\b/.test(raw)) return "Worms";
+      if (/^(orca)\b/.test(raw)) return "ORCA";
+      if (/^(cpi)\b/.test(raw)) return "CPI";
+      if (/^(ebhaar)\b/.test(raw)) return "EBHAAR";
+      if (/^(bmc)\b/.test(raw)) return "BMC";
 
       const code = extractLineCodeFromFullName(lineCode).toUpperCase();
       if (!code) return Object.keys(meta.agencies || {})[0] || "AL Fath";
