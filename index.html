@@ -21,6 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg-sidebar: #091526;
@@ -513,6 +514,200 @@
     .roster-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .roster-subtab { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; color: #334155; }
     .roster-subtab.active { background: var(--dp-navy); color: #fff; border-color: var(--dp-navy); }
+
+    /* === Capacity SVG Gauge === */
+    .cap-gauge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cap-gauge-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cap-gauge-wrap {
+      width: 132px;
+      height: 76px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cap-gauge-wrap svg {
+      width: 132px;
+      height: 76px;
+      overflow: visible;
+    }
+    .cap-gauge-kpi {
+      width: 112px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto 0;
+    }
+    .cap-gauge-kpi svg {
+      width: 112px;
+      height: 64px;
+      overflow: visible;
+    }
+    .cap-gauge-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cap-gauge-meta .cg-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .cap-gauge-meta .cg-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cap-gauge-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      width: fit-content;
+    }
+    .cap-gauge-badge.ok { background: #dcfce7; color: #166534; }
+    .cap-gauge-badge.warn { background: #fef3c7; color: #92400e; }
+    .cap-gauge-badge.danger { background: #fee2e2; color: #991b1b; }
+
+    /* === Dark Mode === */
+    body.dark-mode {
+      --surface: #0b1220;
+      --panel: #131e31;
+      --primary: #e2e8f0;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #25344d;
+      --border-strong: #334766;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+      background: var(--surface);
+      color: var(--text);
+    }
+    body.dark-mode .topbar {
+      background: #0f1a2c;
+      border-bottom-color: var(--border);
+    }
+    body.dark-mode .topbar-left strong { color: #f1f5f9; }
+    body.dark-mode .topbar-left .sub-tag { color: #94a3b8; }
+    body.dark-mode .card,
+    body.dark-mode .kpi,
+    body.dark-mode .cap-gauge-banner,
+    body.dark-mode .modal-box {
+      background: var(--panel);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    body.dark-mode .sub-box {
+      background: #0f1a2c;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    body.dark-mode .sub-box-title,
+    body.dark-mode .sec-header-bar {
+      color: #f1f5f9;
+      border-bottom-color: var(--border);
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background: #0b1424 !important;
+      color: #f1f5f9 !important;
+      border-color: var(--border-strong) !important;
+    }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #64748b !important;
+    }
+    body.dark-mode input[readonly] {
+      background: #172338 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode label { color: #cbd5e1; }
+    body.dark-mode table { background: var(--panel); color: var(--text); }
+    body.dark-mode table td { border-color: var(--border); color: var(--text); }
+    body.dark-mode table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    body.dark-mode table tr:hover td { background: rgba(56,189,248,0.08); }
+    body.dark-mode .btn-ghost {
+      background: #172338;
+      color: #e2e8f0;
+      border-color: var(--border-strong);
+    }
+    body.dark-mode .btn-ghost:hover { background: #21324f; }
+    body.dark-mode .photo-calc-box {
+      background: #0f1a2c;
+      border-color: var(--border-strong);
+      color: #e2e8f0;
+    }
+    body.dark-mode .alert-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    body.dark-mode .alert-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    body.dark-mode .badge-ok {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    body.dark-mode .cap-gauge-badge.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    body.dark-mode .cap-gauge-badge.warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    body.dark-mode .cap-gauge-badge.danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    body.dark-mode .mode-switch-bar {
+      background: #0b1424;
+      border-color: var(--border);
+    }
+    body.dark-mode .mode-switch-btn { color: #94a3b8; }
+    body.dark-mode .mode-switch-btn.active { background: #0284c7; color: #fff; }
+    body.dark-mode .ppt-kpi-chip {
+      background: #0f1a2c;
+      border-color: var(--border);
+      color: #f1f5f9;
+    }
+    body.dark-mode .ppt-kpi-chip small { color: #94a3b8; }
+    body.dark-mode .ppt-kpi-chip strong { color: #38bdf8; }
+    body.dark-mode .roster-day-cell {
+      background: #131e31;
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+    body.dark-mode .sec-code-box {
+      background: #070d18;
+      border-color: var(--border);
+      color: #a5f3fc;
+    }
+    body.dark-mode small { color: #94a3b8; }
+    #themeToggleBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
   </style>
 </head>
 <body>
@@ -616,6 +811,7 @@
           <option value="ar">العربية</option>
           <option value="en">English</option>
         </select>
+        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-ghost" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري"><i class="fa-solid fa-moon"></i> <span id="themeToggleLabel">داكن</span></button>
         <span id="userBadge" style="font-size:12px; font-weight:800; color:var(--dp-blue);"></span>
         <button type="button" onclick="doLogout()" class="btn btn-sm btn-danger"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout_btn">خروج</span></button>
       </div>
@@ -1174,16 +1370,16 @@
         <div class="matrix-wrap" id="stockEditorWrap"></div>
       </div>
 
-      <!-- تأمين قاعدة البيانات والنسخ الاحتياطي -->
+      <!-- النسخ الاحتياطي وتشفير كلمات المرور -->
       <div class="card" id="dbSecurityCard">
         <div class="sec-header-bar">
-          <span><i class="fa-solid fa-shield-halved"></i> <span data-i18n="sec_db_security">تأمين قاعدة البيانات والنسخ الاحتياطي (Firebase Security)</span></span>
-          <span id="dbSecurityStatusBadge" class="badge-ok"><i class="fa-solid fa-lock"></i> جاهز للتفعيل</span>
+          <span><i class="fa-solid fa-database"></i> <span data-i18n="sec_db_security">النسخ الاحتياطي وتشفير كلمات المرور</span></span>
+          <span id="dbSecurityStatusBadge" class="badge-ok"><i class="fa-solid fa-database"></i> النسخ الاحتياطي جاهز</span>
         </div>
 
-        <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
-          <p style="font-size:12.5px; color:#334155; margin:0; max-width:740px; font-weight:600;">
-            قاعدة البيانات حالياً فيها تحذير إن القواعد مفتوحة (Public). لتأمينها بالكامل: انسخ القواعد بالأسفل وحطها في <strong>Firebase Console → Realtime Database → Rules → Publish</strong>، ومعاك أيضاً نسخة احتياطية كاملة بضغطة زر وتشفير كلمات المرور (SHA-256).
+        <div class="row-flex" style="justify-content:space-between; margin-bottom:0;">
+          <p style="font-size:12.5px; color:var(--muted); margin:0; max-width:620px; font-weight:600;">
+            تقدر تاخد نسخة احتياطية كاملة (JSON) من كل السجلات والإعدادات أو تسترجعها في أي وقت، وتشفر كلمات مرور المستخدمين بـ SHA-256.
           </p>
           <div class="row-flex" style="margin:0;">
             <button type="button" class="btn btn-sm btn-primary" onclick="downloadFullBackupJson()"><i class="fa-solid fa-download"></i> تحميل نسخة احتياطية (JSON)</button>
@@ -1192,36 +1388,6 @@
               <input type="file" id="restoreBackupInput" accept=".json" style="display:none;" onchange="restoreFullBackupJson(this)" />
             </label>
             <button type="button" class="btn btn-sm btn-warning" onclick="hashAllUserPasswords()"><i class="fa-solid fa-key"></i> تشفير كلمات المرور (SHA-256)</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="sub-box">
-            <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
-              <div class="sub-box-title" style="margin:0;"><i class="fa-solid fa-code"></i> قواعد الحماية الجاهزة (Firebase Rules)</div>
-              <button type="button" class="btn btn-sm btn-primary" onclick="copyFirebaseRules()"><i class="fa-regular fa-copy"></i> نسخ القواعد</button>
-            </div>
-            <div class="sec-code-box" id="firebaseRulesCodeBox"></div>
-            <small style="display:block; color:#64748b; margin-top:6px; font-weight:600;">ملحوظة مهمة: متفعّلش شرط <code>auth != null</code> في Firebase Console قبل ما تفعّل <strong>Email/Password</strong> في Authentication وتسجل دخول من البوكس اللي جنبه عشان السيستم ميقفش معاك.</small>
-          </div>
-          <div class="sub-box">
-            <div class="sub-box-title"><i class="fa-solid fa-user-shield"></i> ربط تسجيل الدخول بـ Firebase Auth (اختياري)</div>
-            <div id="fbAuthStatusLine" style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px;">الحالة: غير متصل بـ Firebase Auth (الوضع الحالي شغال بدون انقطاع)</div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="field" style="margin:0;">
-                <label>بريد Firebase Auth</label>
-                <input type="email" id="fbAuthEmail" placeholder="ops@dpworld-yard.local" />
-              </div>
-              <div class="field" style="margin:0;">
-                <label>كلمة المرور</label>
-                <input type="password" id="fbAuthPass" placeholder="••••••••" />
-              </div>
-            </div>
-            <div class="row-flex" style="margin-top:8px;">
-              <button type="button" class="btn btn-sm btn-primary" onclick="signInFirebaseAuth()"><i class="fa-solid fa-right-to-bracket"></i> تسجيل دخول آمن</button>
-              <button type="button" class="btn btn-sm btn-ghost" onclick="signOutFirebaseAuth()"><i class="fa-solid fa-right-from-bracket"></i> خروج من Auth</button>
-            </div>
-            <small style="display:block; color:#64748b; margin-top:6px; font-weight:600;">بعد ما تنشئ مستخدم واحد في <strong>Authentication → Users</strong> في Firebase وتسجل دخول بيه هنا، المتصفح هيحفظ الجلسة وتقدر تقفل قواعد الداتابيز تماماً من غير أي تأثير على المستخدمين.</small>
           </div>
         </div>
       </div>
@@ -2759,7 +2925,8 @@
 
     function computeShiftPhotoStats(movesList, photosSentVal) {
       const sent = Math.max(0, parseInt(photosSentVal, 10) || 0);
-      const rules = (meta.photoRules || []).filter(r => r && safeStr(r.targetName));
+      const rawRules = (meta.photoRules || []).filter(r => r && safeStr(r.targetName));
+      const rules = rawRules.length ? rawRules : [{ targetType: "agency", targetName: "AL Fath", moveType: "Lift Off" }];
       let required = 0;
       const details = [];
 
@@ -4368,7 +4535,7 @@
 
       wrap.innerHTML = `
         <div class="kpi"><div class="lbl">${lang === "en" ? "Yard Stock (Total)" : "مخزون الساحة الحالي"}</div><div class="val">${stk.grandBox.toLocaleString()} BOX <span style="font-size:12px; color:var(--muted);">(${stk.grandTeu.toLocaleString()} TEU)</span></div></div>
-        <div class="kpi" style="border-inline-start-color:${utilPct > 85 ? 'var(--dp-red)' : (utilPct > 75 ? 'var(--dp-orange)' : 'var(--dp-green)')};"><div class="lbl">${lang === "en" ? "Yard Utilization" : "نسبة الإشغال"}</div><div class="val">${utilPct}% <span style="font-size:12px; color:var(--muted);">/ ${cap}</span></div></div>
+        <div class="kpi" style="border-inline-start-color:${Number(utilPct) > 85 ? 'var(--dp-red)' : (Number(utilPct) > 75 ? 'var(--dp-orange)' : 'var(--dp-green)')}; text-align:center;"><div class="lbl">${lang === "en" ? "Yard Utilization" : "نسبة امتلاء الساحة"}</div><div class="cap-gauge-kpi">${buildCapacityGaugeSvg(Number(utilPct), stk.grandTeu, cap, true)}</div><div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:2px;">${stk.grandTeu.toLocaleString()} / ${cap.toLocaleString()} TEU</div></div>
         <div class="kpi" style="border-inline-start-color:var(--dp-blue);"><div class="lbl">${lang === "en" ? `Moves (${todayIso})` : `حركات (${todayIso})`}</div><div class="val"><span style="color:var(--dp-green);">+${offB}</span> / <span style="color:var(--dp-blue);">${onB}</span></div></div>
         <div class="kpi" style="border-inline-start-color:${remPh > 0 ? 'var(--dp-orange)' : 'var(--dp-green)'};"><div class="lbl">${lang === "en" ? "Pending Photos (Day)" : "صور متبقية (اليوم)"}</div><div class="val">${remPh}</div></div>
       `;
@@ -4580,7 +4747,7 @@
                     return `<tr><td style="font-weight:800;">${mLbl}</td><td>${escHtml(s.target || "-")}</td><td style="font-weight:800;">${s.count || 0}</td></tr>`;
                   }).join("") : ""}
                   <tr style="background:#f0fdf4;">
-                    <td style="font-weight:800;">تصوير الحاويات (مطلوب / مرفوع / متبقي)</td>
+                    <td style="font-weight:800;">تصوير الحاويات</td>
                     <td>-</td>
                     <td style="font-weight:800;">مطلوب: ${r.photosRequired ?? 0} | مرفوع: ${r.photosSent ?? 0} | باقي: ${r.photosRem ?? 0}</td>
                   </tr>
@@ -5408,12 +5575,7 @@
         const cfg = getMonthConfig(selectedYm);
         const label = (cfg && cfg.label) || selectedYm;
 
-        document.getElementById("yardUtilizationBanner").innerHTML = `
-          <div class="${utilPct > 85 ? "alert-danger" : "alert-warn"}" style="margin:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><i class="fa-solid fa-warehouse"></i> ${lang === "en" ? "Monthly Inventory" : "تقرير جرد المخزون الشهري"}: <strong>${escHtml(label)}</strong> | ${lang === "en" ? "Utilization" : "نسبة الإشغال"}: <strong>${utilPct}%</strong> (${inv.totTeu} / ${cap} TEU)</div>
-            <div>${lang === "en" ? "Total Stock" : "إجمالي المخزون"}: <strong>${inv.totBox.toLocaleString()} BOX</strong></div>
-          </div>
-        `;
+        document.getElementById("yardUtilizationBanner").innerHTML = buildCapacityGaugeBanner(Number(utilPct), inv.totTeu, cap, inv.totBox, (lang === "en" ? "Monthly Inventory: " : "جرد المخزون الشهري: ") + label);
 
         document.getElementById("overallRepContent").innerHTML = `
           <div class="inv-sheet-wrap">
@@ -5487,12 +5649,7 @@
       const utilPct = ((stk.grandTeu / cap) * 100).toFixed(2);
       const utilColor = utilPct > 85 ? "#dc2626" : (utilPct > 75 ? "#ed7d31" : "#00b050");
 
-      document.getElementById("yardUtilizationBanner").innerHTML = `
-        <div class="${utilPct > 85 ? "alert-danger" : "alert-warn"}" style="margin:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div><i class="fa-solid fa-gauge-high"></i> ${lang === "en" ? "Utilization" : "نسبة الإشغال"}: <strong>${utilPct}%</strong> (${stk.grandTeu} / ${cap} TEU)</div>
-          <div>${lang === "en" ? "Total Stock" : "إجمالي المخزون"}: <strong>${stk.grandBox} BOX</strong></div>
-        </div>
-      `;
+      document.getElementById("yardUtilizationBanner").innerHTML = buildCapacityGaugeBanner(Number(utilPct), stk.grandTeu, cap, stk.grandBox, lang === "en" ? "Yard Capacity Utilization" : "نسبة امتلاء الساحة");
 
       const isLineMode = overallViewMode === "line";
       let entities = [];
@@ -6695,14 +6852,19 @@
         ? records
         : records.filter(r => (r.month || (r.date ? r.date.slice(0, 7) : "")) === ym);
 
-      let movBox = 0, movTeu = 0, photos = 0, openBd = 0;
+      let movBox = 0, movTeu = 0, photos = 0, photosSentManual = 0, openBd = 0;
       targetRecs.forEach(r => {
         (r.moves || []).forEach(m => {
           const q = Number(m.qty) || 1;
           movBox += q;
           movTeu += q * sizeTeu(normalizeSizeCode(m.type));
+          const ag = findAgencyForLine(m.line, m.agency);
+          const mvType = safeStr(m.moveType, "Lift Off").toLowerCase();
+          if (isTargetMatch("AL Fath", ag, safeStr(m.line)) && mvType === "lift off") {
+            photos += q;
+          }
         });
-        photos += Number(r.photosSent) || 0;
+        photosSentManual += Number(r.photosSent) || 0;
         (r.breakdowns || []).forEach(b => {
           if ((b.status || "").includes("متابعة")) openBd += 1;
         });
@@ -6731,7 +6893,7 @@
 
       const cap = Number(meta.yardCapacityTeu || 4016) || 4016;
       const utilPct = cap > 0 ? ((stkTeu / cap) * 100) : 0;
-      return { mode, ym, movBox, movTeu, stkBox, stkTeu, utilPct, photos, openBd };
+      return { mode, ym, movBox, movTeu, stkBox, stkTeu, utilPct, photos, photosSentManual, openBd };
     }
 
     function refreshPptAutoMetrics() {
@@ -6749,7 +6911,7 @@
           <div class="ppt-kpi-chip"><small>Movements (BOX / TEU)</small><strong>${m.movBox.toLocaleString()} (${m.movTeu.toLocaleString()})</strong></div>
           <div class="ppt-kpi-chip"><small>Current Inventory (TEU)</small><strong>${m.stkTeu.toLocaleString()} TEU</strong></div>
           <div class="ppt-kpi-chip"><small>Yard Utilization</small><strong>${m.utilPct.toFixed(2)}%</strong></div>
-          <div class="ppt-kpi-chip"><small>Container Photography</small><strong>${m.photos.toLocaleString()}</strong></div>
+          <div class="ppt-kpi-chip"><small>Container Photography (AL Fath)</small><strong>${m.photos.toLocaleString()}</strong></div>
           <div class="ppt-kpi-chip"><small>Open Breakdowns</small><strong>${m.openBd}</strong></div>
         `;
       }
@@ -7031,7 +7193,10 @@
 
       const fname = `DPW_Sokhna_${m.mode === "overall" ? "Overall" : m.ym}_Report.pptx`;
       try {
-        const blob = await pptx.write({ outputType: "blob" });
+        let blob = await pptx.write({ outputType: "blob" });
+        if (typeof stripZipDirs === "function") {
+          blob = await stripZipDirs(blob);
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -7083,21 +7248,9 @@
     }, null, 2);
 
     function renderDbSecurityPanel() {
-      const box = document.getElementById("firebaseRulesCodeBox");
-      if (box) box.textContent = HARDENED_FIREBASE_RULES;
-      const stLine = document.getElementById("fbAuthStatusLine");
       const badge = document.getElementById("dbSecurityStatusBadge");
-      const fbAuthUser = (typeof firebase !== "undefined" && firebase.auth && firebase.apps.length) ? firebase.auth().currentUser : null;
-      if (stLine) {
-        stLine.textContent = fbAuthUser
-          ? `الحالة: متصل بشكل آمن عبر Firebase Auth (${fbAuthUser.email})`
-          : "الحالة: غير متصل بـ Firebase Auth (الوضع الحالي شغال بدون انقطاع)";
-        stLine.style.color = fbAuthUser ? "#15803d" : "#475569";
-      }
       if (badge) {
-        badge.innerHTML = fbAuthUser
-          ? `<i class="fa-solid fa-shield-check"></i> Firebase Auth نشط`
-          : `<i class="fa-solid fa-lock"></i> جاهز لتفعيل القواعد`;
+        badge.innerHTML = `<i class="fa-solid fa-database"></i> النسخ الاحتياطي جاهز`;
       }
     }
 
@@ -7119,36 +7272,6 @@
       try { document.execCommand("copy"); showToast("تم نسخ قواعد Firebase بنجاح", "success"); }
       catch { showToast("تعذر النسخ التلقائي — حدد النص وانسخه يدوياً", "warn"); }
       document.body.removeChild(ta);
-    }
-
-    async function signInFirebaseAuth() {
-      const email = (document.getElementById("fbAuthEmail").value || "").trim();
-      const pass = document.getElementById("fbAuthPass").value || "";
-      if (!email || !pass) {
-        showToast("أدخل البريد الإلكتروني وكلمة المرور أولاً", "warn");
-        return;
-      }
-      if (typeof firebase === "undefined" || !firebase.auth) {
-        showToast("مكتبة Firebase Auth غير محملة", "error");
-        return;
-      }
-      try {
-        await firebase.auth().signInWithEmailAndPassword(email, pass);
-        showToast("تم تسجيل الدخول الآمن في Firebase Auth", "success");
-        renderDbSecurityPanel();
-      } catch (err) {
-        showToast(`تعذر تسجيل الدخول: ${err.message || err.code}`, "error", 5000);
-      }
-    }
-
-    async function signOutFirebaseAuth() {
-      if (typeof firebase !== "undefined" && firebase.auth) {
-        try {
-          await firebase.auth().signOut();
-          showToast("تم الخروج من Firebase Auth", "info");
-          renderDbSecurityPanel();
-        } catch {}
-      }
     }
 
     function downloadFullBackupJson() {
@@ -7231,6 +7354,110 @@
         "success"
       );
     }
+  
+    // =========================================================================
+    // DARK MODE, SVG CAPACITY GAUGE & PPTX COMPATIBILITY (stripZipDirs)
+    // =========================================================================
+    function applyDarkModeState(isDark) {
+      document.body.classList.toggle("dark-mode", !!isDark);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.innerHTML = isDark
+          ? `<i class="fa-solid fa-sun" style="color:#fbbf24;"></i> <span id="themeToggleLabel">${lang === "en" ? "Light" : "فاتح"}</span>`
+          : `<i class="fa-solid fa-moon"></i> <span id="themeToggleLabel">${lang === "en" ? "Dark" : "داكن"}</span>`;
+      }
+    }
+
+    function toggleDarkMode() {
+      const next = !document.body.classList.contains("dark-mode");
+      applyDarkModeState(next);
+      try { localStorage.setItem("dpw_theme", next ? "dark" : "light"); } catch (e) {}
+    }
+
+    (function initDarkModeFromStorage() {
+      try {
+        const saved = localStorage.getItem("dpw_theme");
+        if (saved === "dark") applyDarkModeState(true);
+      } catch (e) {}
+    })();
+
+    function buildCapacityGaugeSvg(pctRaw, usedTeu, capTeu, compact) {
+      const pct = Math.max(0, Number(pctRaw) || 0);
+      const clamped = Math.min(100, pct);
+      const color = pct > 85 ? "#ef4444" : (pct > 75 ? "#f59e0b" : "#10b981");
+      const r = compact ? 40 : 48;
+      const cx = compact ? 56 : 66;
+      const cy = compact ? 52 : 62;
+      const strokeW = compact ? 9 : 11;
+      const circ = Math.PI * r;
+      const dashOffset = circ * (1 - clamped / 100);
+      const dPath = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+      const viewW = compact ? 112 : 132;
+      const viewH = compact ? 62 : 74;
+      const fontSize = compact ? 15 : 18;
+      return `
+        <svg viewBox="0 0 ${viewW} ${viewH}" role="img" aria-label="Capacity ${pct.toFixed(1)}%">
+          <path d="${dPath}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="${strokeW}" stroke-linecap="round"></path>
+          <path d="${dPath}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></path>
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="${color}" font-size="${fontSize}" font-weight="800" font-family="Cairo, sans-serif">${pct.toFixed(1)}%</text>
+        </svg>
+      `;
+    }
+
+    function buildCapacityGaugeBanner(pctRaw, usedTeu, capTeu, totalBox, titleTxt) {
+      const pct = Math.max(0, Number(pctRaw) || 0);
+      const statusCls = pct > 85 ? "danger" : (pct > 75 ? "warn" : "ok");
+      const statusTxt = pct > 85
+        ? (lang === "en" ? "Critical (>85%)" : "حرج (+85%)")
+        : (pct > 75 ? (lang === "en" ? "High (75–85%)" : "مرتفع (75–85%)") : (lang === "en" ? "Optimal (≤75%)" : "مثالي (≤75%)"));
+      const iconCls = pct > 85 ? "fa-triangle-exclamation" : (pct > 75 ? "fa-circle-exclamation" : "fa-circle-check");
+      return `
+        <div class="cap-gauge-banner">
+          <div class="cap-gauge-left">
+            <div class="cap-gauge-wrap">${buildCapacityGaugeSvg(pct, usedTeu, capTeu, false)}</div>
+            <div class="cap-gauge-meta">
+              <div class="cg-title">${escHtml(titleTxt)}</div>
+              <div class="cg-sub">${Number(usedTeu || 0).toLocaleString()} / ${Number(capTeu || 4016).toLocaleString()} TEU</div>
+              <span class="cap-gauge-badge ${statusCls}"><i class="fa-solid ${iconCls}"></i> ${statusTxt}</span>
+            </div>
+          </div>
+          <div style="text-align:end;">
+            <div style="font-size:11px; color:var(--muted); font-weight:700;">${lang === "en" ? "Total Stock" : "إجمالي المخزون"}</div>
+            <div style="font-size:20px; font-weight:900; color:var(--text);">${Number(totalBox || 0).toLocaleString()} <span style="font-size:12px; color:var(--muted);">BOX</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function stripZipDirs(blob) {
+      if (typeof JSZip === "undefined" || !blob) return blob;
+      try {
+        const zip = await JSZip.loadAsync(blob);
+        const cleanZip = new JSZip();
+        const tasks = [];
+        zip.forEach((relativePath, entry) => {
+          if (entry.dir || relativePath.endsWith("/")) return;
+          tasks.push(
+            entry.async("uint8array").then(data => {
+              cleanZip.file(relativePath, data, {
+                compression: "DEFLATE",
+                compressionOptions: { level: 6 }
+              });
+            })
+          );
+        });
+        await Promise.all(tasks);
+        return await cleanZip.generateAsync({
+          type: "blob",
+          mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          compression: "DEFLATE"
+        });
+      } catch (e) {
+        console.warn("stripZipDirs skipped:", e);
+        return blob;
+      }
+    }
+
   </script>
 </body>
 </html>
