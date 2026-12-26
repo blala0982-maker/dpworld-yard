@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -5523,6 +5523,77 @@
       return { selectedYm, activeSizes, lineRows, totSz, totBox, totTeu, agRows };
     }
 
+    function _xlBorder(colorHex) {
+      const side = { style: "thin", color: { rgb: colorHex || "000000" } };
+      return { top: side, bottom: side, left: side, right: side };
+    }
+
+    function _xlMedBorder(colorHex) {
+      const side = { style: "medium", color: { rgb: colorHex || "000000" } };
+      return { top: side, bottom: side, left: side, right: side };
+    }
+
+    function _xlCellStyle(opts) {
+      const o = opts || {};
+      const st = {
+        font: {
+          name: o.fontName || "Calibri",
+          sz: o.sz || 11,
+          bold: !!o.bold,
+          color: { rgb: o.color || "000000" }
+        },
+        alignment: {
+          horizontal: o.halign || "center",
+          vertical: o.valign || "center",
+          wrapText: o.wrap !== false
+        },
+        border: o.border || _xlBorder("000000")
+      };
+      if (o.bg) {
+        st.fill = { patternType: "solid", fgColor: { rgb: o.bg } };
+      }
+      return st;
+    }
+
+    function _ensureCell(ws, r, c) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+      return ws[addr];
+    }
+
+    function _setMergedStyle(ws, r1, c1, r2, c2, style) {
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const cell = _ensureCell(ws, r, c);
+          cell.s = style;
+        }
+      }
+    }
+
+    function _autoFitColsFromWs(ws, minColW, maxColW) {
+      const ref = ws["!ref"];
+      if (!ref) return;
+      const range = XLSX.utils.decode_range(ref);
+      const widths = [];
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        let best = minColW || 9;
+        for (let r = range.s.r; r <= range.e.r; r++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          if (!cell || cell.v == null) continue;
+          // Skip very wide merged title cells when computing column width
+          const isWideMerged = (ws["!merges"] || []).some(m => m.s.r === r && m.s.c === c && (m.e.c - m.s.c) >= 3);
+          if (isWideMerged) continue;
+          const str = String(cell.v);
+          const lines = str.split(/\r?\n/);
+          const maxLine = Math.max(...lines.map(l => l.length));
+          const needed = Math.ceil(maxLine * 1.18 + 3);
+          if (needed > best) best = needed;
+        }
+        widths.push({ wch: Math.min(maxColW || 30, best) });
+      }
+      ws["!cols"] = widths;
+    }
+
     function exportMonthlyInventoryExcel() {
       if (typeof XLSX === "undefined") { showToast("مكتبة الإكسل غير متاحة", "error"); return; }
       const ymEl = document.getElementById("overallInvMonth");
@@ -5531,26 +5602,82 @@
       const fLn = document.getElementById("overallFilterLine").value || "ALL";
       const data = buildMonthlyInventoryData(selectedYm, fAg, fLn);
 
+      const szCount = data.activeSizes.length;
+      const t1Cols = szCount + 4; // size/line + sizes + total box + total TEU + Agency
+      const t2Cols = szCount + 3; // Shipping Agency + sizes + total box + total TEU
+      const totalCols = Math.max(t1Cols, t2Cols);
+
       const aoa = [];
       aoa.push(["Inventory"]);
       aoa.push([selectedYm]);
       aoa.push(["Monthly Stock Report"]);
       aoa.push(["size / line", ...data.activeSizes, "total box", "total TEU", "Agency"]);
+      const t1Start = 4;
       data.lineRows.forEach(r => {
         aoa.push([r.line, ...data.activeSizes.map(sz => r.szMap[sz] || ""), r.box, r.teu, r.agency]);
       });
+      const t1TotalRow = t1Start + data.lineRows.length;
       aoa.push(["total.", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu, ""]);
-      aoa.push([]);
+      aoa.push([]); // spacer row
+      const t2HdrRow = t1TotalRow + 2;
       aoa.push(["Shipping Agency", ...data.activeSizes, "total box", "total TEU"]);
+      const t2Start = t2HdrRow + 1;
       data.agRows.forEach(r => {
         aoa.push([r.agency, ...data.activeSizes.map(sz => r.szMap[sz] || 0), r.box, r.teu]);
       });
+      const t2TotalRow = t2Start + data.agRows.length;
       aoa.push(["total", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu]);
 
       const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [{ wch: 22 }, ...data.activeSizes.map(() => ({ wch: 9 })), { wch: 11 }, { wch: 11 }, { wch: 14 }];
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: t2Cols - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: t2Cols - 1 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: t2Cols - 1 } }
+      ];
+
+      const greyHdr = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 11, border: _xlBorder("000000") });
+      const titleSt = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 13, border: _xlMedBorder("000000") });
+      const subTitleSt = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 11, border: _xlMedBorder("000000") });
+      const dataLeft = _xlCellStyle({ bg: "FFFFFF", bold: true, sz: 11, halign: "center", border: _xlBorder("000000") });
+      const dataNum = _xlCellStyle({ bg: "FFFFFF", bold: false, sz: 11, halign: "center", border: _xlBorder("000000") });
+      const dataBold = _xlCellStyle({ bg: "FFFFFF", bold: true, sz: 11, halign: "center", border: _xlBorder("000000") });
+
+      _setMergedStyle(ws, 0, 0, 0, t2Cols - 1, titleSt);
+      _setMergedStyle(ws, 1, 0, 1, t2Cols - 1, subTitleSt);
+      _setMergedStyle(ws, 2, 0, 2, t2Cols - 1, subTitleSt);
+
+      // Table 1 header & rows
+      for (let c = 0; c < t1Cols; c++) _ensureCell(ws, 3, c).s = greyHdr;
+      for (let r = t1Start; r < t1TotalRow; r++) {
+        for (let c = 0; c < t1Cols; c++) {
+          const cell = _ensureCell(ws, r, c);
+          cell.s = (c === 0 || c === szCount + 2) ? dataBold : dataNum;
+        }
+      }
+      for (let c = 0; c < t1Cols; c++) _ensureCell(ws, t1TotalRow, c).s = greyHdr;
+
+      // Table 2 header & rows
+      for (let c = 0; c < t2Cols; c++) _ensureCell(ws, t2HdrRow, c).s = greyHdr;
+      for (let r = t2Start; r < t2TotalRow; r++) {
+        for (let c = 0; c < t2Cols; c++) {
+          const cell = _ensureCell(ws, r, c);
+          cell.s = (c === 0 || c === szCount + 2) ? dataBold : dataNum;
+        }
+      }
+      for (let c = 0; c < t2Cols; c++) _ensureCell(ws, t2TotalRow, c).s = greyHdr;
+
+      ws["!cols"] = [
+        { wch: 24 },
+        ...data.activeSizes.map(() => ({ wch: 9 })),
+        { wch: 11 },
+        { wch: 11 },
+        ...(t1Cols > t2Cols ? [{ wch: 14 }] : [])
+      ];
+      ws["!rows"] = [{ hpt: 24 }, { hpt: 20 }, { hpt: 20 }, { hpt: 22 }];
+      ws["!views"] = [{ rightToLeft: false }];
+
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.utils.book_append_sheet(wb, ws, "Inventory");
       XLSX.writeFile(wb, `Inventory_${selectedYm}.xlsx`);
       showToast(lang === "en" ? "Inventory Excel downloaded" : `تم تصدير تقرير جرد شهر ${selectedYm} بنجاح`, "success");
     }
@@ -6124,6 +6251,103 @@
       `;
     }
 
+    function buildStyledSheetFromTable(tbl, opts) {
+      const o = opts || {};
+      const ws = XLSX.utils.table_to_sheet(tbl, { raw: false });
+      const ref = ws["!ref"];
+      if (!ref) return ws;
+      const range = XLSX.utils.decode_range(ref);
+      const totalCols = range.e.c - range.s.c + 1;
+      const merges = ws["!merges"] || [];
+
+      // Detect movement-matrix style (Lift Off / Lift On / Stock headers)
+      let isMatrix = false;
+      let headerRows = 1;
+      for (let r = range.s.r; r <= Math.min(range.s.r + 3, range.e.r); r++) {
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          const txt = cell && cell.v != null ? String(cell.v).toLowerCase() : "";
+          if (txt.includes("lift off") || txt.includes("lift on") || txt.includes("shipping line") || txt.includes("agency ↓")) {
+            isMatrix = true;
+            headerRows = Math.max(headerRows, r + 1);
+          }
+        }
+      }
+      if (isMatrix && headerRows < 3 && range.e.r >= 2) headerRows = 3;
+
+      // Convert numeric strings to real numbers so Excel centers/formats them cleanly
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          const cell = ws[addr];
+          if (!cell || cell.v == null) continue;
+          if (typeof cell.v === "string") {
+            const cleaned = cell.v.replace(/,/g, "").trim();
+            if (/^-?\d+(\.\d+)?$/.test(cleaned) && r >= headerRows) {
+              cell.t = "n";
+              cell.v = Number(cleaned);
+            }
+          }
+        }
+      }
+
+      const cyanHdr = _xlCellStyle({ bg: "00B0F0", color: "FFFFFF", bold: true, sz: 11, border: _xlBorder("000000"), wrap: true });
+      const cyanSub = _xlCellStyle({ bg: "00B0F0", color: "FFFFFF", bold: true, sz: 10, border: _xlBorder("000000"), wrap: true });
+      const cyanLabel = _xlCellStyle({ bg: "00B0F0", color: "FFFFFF", bold: true, sz: 11, border: _xlBorder("000000"), wrap: true });
+      const greenTotal = _xlCellStyle({ bg: "92D050", color: "000000", bold: true, sz: 11, border: _xlBorder("000000"), wrap: true });
+      const dataCell = _xlCellStyle({ bg: "FFFFFF", color: "000000", bold: false, sz: 10, border: _xlBorder("000000"), wrap: false });
+      const dataCellAlt = _xlCellStyle({ bg: "F8FAFC", color: "000000", bold: false, sz: 10, border: _xlBorder("000000"), wrap: false });
+      const bigStatVal = _xlCellStyle({ bg: "FFFFFF", color: "000000", bold: true, sz: 14, border: _xlBorder("000000"), wrap: true });
+
+      const rowsMeta = [];
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        const firstCell = ws[XLSX.utils.encode_cell({ r, c: range.s.c })];
+        const firstTxt = firstCell && firstCell.v != null ? String(firstCell.v).trim().toLowerCase() : "";
+        const isTotalRow = firstTxt.startsWith("total →") || firstTxt === "total" || firstTxt === "total." || firstTxt === "الإجمالي" || firstTxt.startsWith("إجمالي");
+        const isSummaryMoveRow = firstTxt.startsWith("total move") || firstTxt.startsWith("إجمالي الحركات");
+
+        let hpt = 20;
+        if (r < headerRows) {
+          hpt = isMatrix && r === 0 ? 26 : (isMatrix && r === 1 ? 26 : 24);
+        } else if (isSummaryMoveRow) {
+          hpt = 28;
+        } else if (isTotalRow) {
+          hpt = 23;
+        }
+        rowsMeta.push({ hpt });
+
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const cell = _ensureCell(ws, r, c);
+          if (r < headerRows) {
+            cell.s = (isMatrix && r === 2) ? cyanSub : cyanHdr;
+          } else if (isSummaryMoveRow) {
+            cell.s = c === range.s.c ? cyanLabel : bigStatVal;
+          } else if (isTotalRow) {
+            cell.s = (isMatrix && c === range.s.c) ? cyanLabel : greenTotal;
+          } else if (isMatrix && c === range.s.c) {
+            cell.s = cyanLabel;
+          } else {
+            cell.s = (o.stripeRows && r % 2 === 0) ? dataCellAlt : dataCell;
+          }
+        }
+      }
+
+      // Apply full borders across merged cells cleanly
+      merges.forEach(m => {
+        const topLeft = _ensureCell(ws, m.s.r, m.s.c);
+        const st = topLeft.s || dataCell;
+        _setMergedStyle(ws, m.s.r, m.s.c, m.e.r, m.e.c, st);
+      });
+
+      ws["!rows"] = rowsMeta;
+      _autoFitColsFromWs(ws, isMatrix ? 7.5 : 10, 32);
+      if (ws["!cols"] && ws["!cols"][0] && isMatrix) {
+        ws["!cols"][0].wch = Math.max(ws["!cols"][0].wch || 0, 22);
+      }
+      ws["!views"] = [{ rightToLeft: false }];
+      return ws;
+    }
+
     function exportExcelFromHtml(containerId, fileName) {
       try {
         const tbl = document.querySelector(`#${containerId} table`);
@@ -6131,10 +6355,13 @@
           showToast(lang === "en" ? "No table to export" : "لا يوجد جدول للتصدير", "warn");
           return;
         }
-        const wb = XLSX.utils.table_to_book(tbl, { sheet: "Sheet1" });
+        const ws = buildStyledSheetFromTable(tbl, { stripeRows: false });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Report");
         XLSX.writeFile(wb, `${fileName}.xlsx`);
         showToast(lang === "en" ? "Excel exported" : "تم تصدير ملف الإكسل", "success");
       } catch (err) {
+        console.error("Excel export error:", err);
         showToast(lang === "en" ? "Excel export failed" : "تعذر تصدير الإكسل", "error");
       }
     }
@@ -6765,9 +6992,12 @@
       if (typeof XLSX === "undefined") return;
       const tbl = document.querySelector("#rosterCalendarWrap table");
       if (!tbl) return;
-      const wb = XLSX.utils.table_to_book(tbl, { sheet: "Shift Roster" });
+      const ws = buildStyledSheetFromTable(tbl, { stripeRows: true });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Shift Roster");
       const ym = (document.getElementById("rosterMonthInput") || {}).value || getCurrentYm();
       XLSX.writeFile(wb, `Shift_Roster_${ym}.xlsx`);
+      showToast(lang === "en" ? "Roster Excel downloaded" : `تم تصدير جدول المناوبات (${ym}) بنجاح`, "success");
     }
 
     // =========================================================================
