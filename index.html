@@ -15,6 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -708,6 +709,52 @@
       font-weight: 700;
     }
 
+
+    /* === YARD MAP SCHEMATIC (EXACT BAY ALLOCATION — NO CONTAINER NUMBERS) === */
+    .ym-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .ym-guide-banner { background:linear-gradient(135deg,#0f2942,#1e3a5f); color:#fff; border-radius:10px; padding:10px 14px; font-size:12.5px; font-weight:700; margin-bottom:10px; border-right:4px solid #38bdf8; }
+    .ym-cap-strip { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .ym-cap-card { background:var(--panel); border:1px solid #cbd5e1; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:800; color:var(--text); }
+    .ym-legend { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .ym-leg-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; border:1px solid rgba(15,23,42,.15); background:var(--panel); color:var(--text); cursor:pointer; }
+    .ym-leg-chip.active { outline:2px solid #0284c7; background:#e0f2fe; color:#0f2942; }
+    .ym-leg-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; border:1px solid rgba(0,0,0,.2); }
+    .ym-scroll { overflow-x:auto; padding-bottom:14px; }
+    .ym-zoom-wrap { transform-origin:top left; display:inline-block; direction:ltr; }
+    .ym-yard-board { background:#ffffff; border:2px solid #0f2942; border-radius:12px; padding:16px 18px; display:inline-block; box-shadow:0 4px 16px rgba(15,23,42,.08); direction:ltr; }
+    .ym-yard-row { display:flex; gap:26px; align-items:flex-start; justify-content:flex-start; }
+    .ym-pair { display:flex; gap:14px; align-items:flex-start; }
+    .ym-vb { display:inline-block; }
+    .ym-vb-table { border-collapse:collapse; font-family:Calibri,Arial,sans-serif; direction:ltr; }
+    .ym-vb-table td, .ym-vb-table th { box-sizing:border-box; }
+    .ym-blk-badge { border:2px solid #000; background:#fff; color:#000; font-weight:900; font-size:16px; text-align:center; vertical-align:middle; padding:2px 6px; min-width:44px; }
+    .ym-row-hdr { border:1.5px solid #000; background:#fff; color:#000; font-weight:800; font-size:11px; text-align:center; width:24px; height:22px; padding:0; }
+    .ym-bay-odd { border:1.5px solid #000; background:#fff; color:#000; font-weight:800; font-size:10.5px; text-align:center; width:26px; height:24px; padding:0; }
+    .ym-bay-even { border:1.5px solid #000; background:#f8fafc; color:#000; font-weight:900; font-size:11px; text-align:center; width:24px; padding:0; }
+    .ym-slot { border:2px solid #000; background:#fff; color:#000; font-weight:900; font-size:13px; text-align:center; vertical-align:middle; cursor:pointer; transition:transform .08s, box-shadow .08s; padding:2px 6px; line-height:1.15; white-space:pre-line; }
+    .ym-slot:hover { background:#e0f2fe !important; box-shadow:inset 0 0 0 2px #0284c7; z-index:4; }
+    .ym-slot-40 { height:48px; }
+    .ym-slot-20 { height:24px; font-size:11.5px; }
+    .ym-slot-yellow { background:#ffff00 !important; color:#000 !important; }
+    .ym-slot-blue { background:#dbeafe !important; color:#0f2942 !important; }
+    .ym-slot-green { background:#dcfce7 !important; color:#14532d !important; }
+    .ym-slot-orange { background:#ffedd5 !important; color:#7c2d12 !important; }
+    .ym-slot-red { background:#fee2e2 !important; color:#7f1d1d !important; }
+    .ym-slot-dim { opacity:0.22; }
+    .ym-slot-hl { box-shadow:inset 0 0 0 3px #f59e0b !important; }
+    .ym-tier-tag { display:block; font-size:9px; font-weight:700; color:#475569; margin-top:1px; }
+    /* Horizontal bottom blocks (110, 100, 120) */
+    .ym-hb-slot { border:2px solid #000; background:#fff; color:#000; font-weight:900; font-size:10px; text-align:center; vertical-align:middle; cursor:pointer; padding:4px 3px; line-height:1.18; white-space:pre-line; height:96px; min-width:34px; }
+    .ym-hb-slot:hover { background:#e0f2fe !important; box-shadow:inset 0 0 0 2px #0284c7; }
+    .ym-hb-odd { border:1.5px solid #000; background:#fff; color:#000; font-weight:800; font-size:10px; text-align:center; height:20px; width:34px; padding:0; }
+    .ym-hb-even { border:1.5px solid #000; background:#f8fafc; color:#000; font-weight:900; font-size:10px; text-align:center; height:20px; padding:0; }
+    .ym-hb-row { border:1.5px solid #000; background:#fff; color:#000; font-weight:800; font-size:10.5px; text-align:center; width:24px; height:24px; padding:0; }
+    .ym-sugg-box { background:#f0f9ff; border:1px solid #bae6fd; border-right:4px solid #0284c7; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:700; color:#0f2942; }
+    .ym-sugg-box strong { color:#0369a1; }
+    body.dark-mode .ym-yard-board { background:#0f172a; border-color:#38bdf8; }
+    body.dark-mode .ym-cap-card { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+    body.dark-mode .ym-sugg-box { background:#0f2942; border-color:#0284c7; color:#e0f2fe; }
+    body.dark-mode .ym-sugg-box strong { color:#38bdf8; }
   </style>
 </head>
 <body>
@@ -782,6 +829,9 @@
       </button>
       <button type="button" class="nav-btn" data-page="roster" onclick="openPage('roster', this)">
         <i class="fa-solid fa-calendar-check"></i> <span data-i18n="nav_roster">جدول المناوبات</span>
+      </button>
+      <button type="button" class="nav-btn" data-page="yard_map" onclick="openPage('yard_map', this)">
+        <i class="fa-solid fa-map"></i> <span data-i18n="nav_yard_map">خريطة الساحة</span>
       </button>
       <button type="button" class="nav-btn" data-page="setup" onclick="openPage('setup', this)">
         <i class="fa-solid fa-sliders"></i> <span data-i18n="nav_setup">المخزون والإعدادات</span>
@@ -925,6 +975,7 @@
                 </div>
               </div>
               <div id="confirmedMovesSummaryTable"></div>
+              <div id="entryYardSuggestions" style="margin-top:10px;"></div>
             </div>
           </div>
 
@@ -1420,7 +1471,7 @@
               </select>
             </div>
             <div class="row-flex" style="margin:0;">
-              <button type="button" class="btn btn-sm" onclick="exportRosterExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              <button type="button" class="btn btn-sm" onclick="exportRosterExcel()"><i class="fa-solid fa-file-excel"></i> <span>تقرير الموظفين والحضور Excel</span></button>
               <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة</button>
             </div>
           </div>
@@ -1455,6 +1506,40 @@
           </div>
           <p style="font-size:12px; color:#475569; font-weight:700; margin-bottom:8px;">لو الورديات اتعملها جدول جديد، عدّل تاريخ البداية ووزّع المجموعات لكل يوم في الدورة، وهيتكرر الجدول تلقائياً على طول السنة.</p>
           <div class="roster-grid-wrap" id="rosterCycleWrap"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 7b. خريطة الساحة (بدون أرقام حاويات) -->
+    <section id="yard_map" class="page">
+      <div class="card">
+        <div class="sec-header-bar no-print">
+          <span><i class="fa-solid fa-map"></i> <span data-i18n="nav_yard_map">خريطة الساحة وتوزيع الخطوط</span></span>
+          <div class="row-flex" style="margin:0;">
+            <button type="button" class="btn btn-sm btn-ghost" onclick="ymZoom(-0.1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+            <span id="ymZoomLbl" style="font-size:12px; font-weight:800; min-width:42px; text-align:center;">100%</span>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="ymZoom(0.1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="ymResetZoom()">100%</button>
+          </div>
+        </div>
+        <div class="ym-toolbar no-print">
+          <div class="row-flex" style="margin:0;">
+            <label style="margin:0;">تحديد وكالة / خط:</label>
+            <select id="ymFilterAgency" onchange="renderYardMapPage()" style="width:auto; min-width:150px;"></select>
+            <select id="ymFilterLine" onchange="renderYardMapPage()" style="width:auto; min-width:150px;"></select>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="ymClearFilter()">عرض الكل</button>
+          </div>
+          <div class="row-flex" style="margin:0;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="ymResetToSchematic()"><i class="fa-solid fa-rotate-left"></i> استعادة رسمة الساحة الأساسية</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="ymClearAllConfirm()"><i class="fa-solid fa-trash-can"></i> مسح الكل</button>
+          </div>
+        </div>
+        <div id="ymGuideBanner" class="ym-guide-banner"></div>
+        <div id="ymCapStrip" class="ym-cap-strip"></div>
+        <div id="ymLegend" class="ym-legend"></div>
+        <div class="ym-scroll">
+          <div id="ymCanvasWrap" class="ym-zoom-wrap"></div>
         </div>
       </div>
     </section>
@@ -1668,7 +1753,7 @@
   </div>
 
   <script>
-    const PAGES = ["entry", "shift_rep", "monthly_rep", "overall_rep", "cranefuel", "breakdowns", "roster", "setup", "users"];
+    const PAGES = ["entry", "shift_rep", "monthly_rep", "overall_rep", "cranefuel", "breakdowns", "roster", "yard_map", "setup", "users"];
     const SIZES = ["20DC", "20HC", "20TK", "20RF", "20OT", "20FR", "40DC", "40HC", "40RH", "40OT", "40HO", "40FR", "45HC"];
     const MONTHLY_LINES_ORDER = ["AL Fath", "MLS", "B&G", "Lotus", "BMC", "Worms", "ORCA", "CPI", "EBHAAR"];
     const MONTH_NAMES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1688,6 +1773,7 @@
         nav_breakdowns: "الأعطال",
         nav_setup: "المخزون والإعدادات",
         nav_roster: "جدول المناوبات",
+        nav_yard_map: "خريطة الساحة",
         sec_entry_crew: "طاقم الوردية (من جدول المناوبات)",
         btn_refill_roster: "ملء تلقائي من الجدول",
         btn_open_roster: "تعديل الجدول",
@@ -1805,6 +1891,7 @@
         nav_breakdowns: "Breakdowns",
         nav_setup: "Stock & Settings",
         nav_roster: "Shift Roster",
+        nav_yard_map: "Yard Map",
         sec_entry_crew: "Shift Crew (from Roster)",
         btn_refill_roster: "Auto-fill from Roster",
         btn_open_roster: "Edit Roster",
@@ -2715,8 +2802,9 @@
       const uFresh = meta.users && meta.users[currentUser.username];
       if (uFresh) {
         currentUser.perms = Array.isArray(uFresh.perms) ? [...uFresh.perms] : [...PAGES];
-        if ((currentUser.username === "Batef" || currentUser.perms.includes("entry")) && !currentUser.perms.includes("roster")) {
-          currentUser.perms.push("roster");
+        if (currentUser.username === "Batef" || currentUser.perms.includes("entry")) {
+          if (!currentUser.perms.includes("roster")) currentUser.perms.push("roster");
+          if (!currentUser.perms.includes("yard_map")) currentUser.perms.push("yard_map");
         }
         currentUser.canEdit = Boolean(uFresh.canEdit || currentUser.username === "Batef");
         currentUser.canDelete = Boolean(uFresh.canDelete || currentUser.username === "Batef");
@@ -5477,7 +5565,7 @@
       if (overallViewMode === "inventory") {
         exportMonthlyInventoryExcel();
       } else {
-        exportExcelFromHtml("overallRepContent", "Total_SUMMARY");
+        exportOverallReportExcel();
       }
     }
 
@@ -5594,93 +5682,7 @@
       ws["!cols"] = widths;
     }
 
-    function exportMonthlyInventoryExcel() {
-      if (typeof XLSX === "undefined") { showToast("مكتبة الإكسل غير متاحة", "error"); return; }
-      const ymEl = document.getElementById("overallInvMonth");
-      const selectedYm = (ymEl && ymEl.value) || getCurrentYm();
-      const fAg = document.getElementById("overallFilterAgency").value || "ALL";
-      const fLn = document.getElementById("overallFilterLine").value || "ALL";
-      const data = buildMonthlyInventoryData(selectedYm, fAg, fLn);
-
-      const szCount = data.activeSizes.length;
-      const t1Cols = szCount + 4; // size/line + sizes + total box + total TEU + Agency
-      const t2Cols = szCount + 3; // Shipping Agency + sizes + total box + total TEU
-      const totalCols = Math.max(t1Cols, t2Cols);
-
-      const aoa = [];
-      aoa.push(["Inventory"]);
-      aoa.push([selectedYm]);
-      aoa.push(["Monthly Stock Report"]);
-      aoa.push(["size / line", ...data.activeSizes, "total box", "total TEU", "Agency"]);
-      const t1Start = 4;
-      data.lineRows.forEach(r => {
-        aoa.push([r.line, ...data.activeSizes.map(sz => r.szMap[sz] || ""), r.box, r.teu, r.agency]);
-      });
-      const t1TotalRow = t1Start + data.lineRows.length;
-      aoa.push(["total.", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu, ""]);
-      aoa.push([]); // spacer row
-      const t2HdrRow = t1TotalRow + 2;
-      aoa.push(["Shipping Agency", ...data.activeSizes, "total box", "total TEU"]);
-      const t2Start = t2HdrRow + 1;
-      data.agRows.forEach(r => {
-        aoa.push([r.agency, ...data.activeSizes.map(sz => r.szMap[sz] || 0), r.box, r.teu]);
-      });
-      const t2TotalRow = t2Start + data.agRows.length;
-      aoa.push(["total", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu]);
-
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: t2Cols - 1 } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: t2Cols - 1 } },
-        { s: { r: 2, c: 0 }, e: { r: 2, c: t2Cols - 1 } }
-      ];
-
-      const greyHdr = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 11, border: _xlBorder("000000") });
-      const titleSt = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 13, border: _xlMedBorder("000000") });
-      const subTitleSt = _xlCellStyle({ bg: "D9D9D9", bold: true, sz: 11, border: _xlMedBorder("000000") });
-      const dataLeft = _xlCellStyle({ bg: "FFFFFF", bold: true, sz: 11, halign: "center", border: _xlBorder("000000") });
-      const dataNum = _xlCellStyle({ bg: "FFFFFF", bold: false, sz: 11, halign: "center", border: _xlBorder("000000") });
-      const dataBold = _xlCellStyle({ bg: "FFFFFF", bold: true, sz: 11, halign: "center", border: _xlBorder("000000") });
-
-      _setMergedStyle(ws, 0, 0, 0, t2Cols - 1, titleSt);
-      _setMergedStyle(ws, 1, 0, 1, t2Cols - 1, subTitleSt);
-      _setMergedStyle(ws, 2, 0, 2, t2Cols - 1, subTitleSt);
-
-      // Table 1 header & rows
-      for (let c = 0; c < t1Cols; c++) _ensureCell(ws, 3, c).s = greyHdr;
-      for (let r = t1Start; r < t1TotalRow; r++) {
-        for (let c = 0; c < t1Cols; c++) {
-          const cell = _ensureCell(ws, r, c);
-          cell.s = (c === 0 || c === szCount + 2) ? dataBold : dataNum;
-        }
-      }
-      for (let c = 0; c < t1Cols; c++) _ensureCell(ws, t1TotalRow, c).s = greyHdr;
-
-      // Table 2 header & rows
-      for (let c = 0; c < t2Cols; c++) _ensureCell(ws, t2HdrRow, c).s = greyHdr;
-      for (let r = t2Start; r < t2TotalRow; r++) {
-        for (let c = 0; c < t2Cols; c++) {
-          const cell = _ensureCell(ws, r, c);
-          cell.s = (c === 0 || c === szCount + 2) ? dataBold : dataNum;
-        }
-      }
-      for (let c = 0; c < t2Cols; c++) _ensureCell(ws, t2TotalRow, c).s = greyHdr;
-
-      ws["!cols"] = [
-        { wch: 24 },
-        ...data.activeSizes.map(() => ({ wch: 9 })),
-        { wch: 11 },
-        { wch: 11 },
-        ...(t1Cols > t2Cols ? [{ wch: 14 }] : [])
-      ];
-      ws["!rows"] = [{ hpt: 24 }, { hpt: 20 }, { hpt: 20 }, { hpt: 22 }];
-      ws["!views"] = [{ rightToLeft: false }];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Inventory");
-      XLSX.writeFile(wb, `Inventory_${selectedYm}.xlsx`);
-      showToast(lang === "en" ? "Inventory Excel downloaded" : `تم تصدير تقرير جرد شهر ${selectedYm} بنجاح`, "success");
-    }
+    
 
     function renderOverallReport() {
       const fAg = document.getElementById("overallFilterAgency").value || "ALL";
@@ -6349,6 +6351,8 @@
     }
 
     function exportExcelFromHtml(containerId, fileName) {
+      if (containerId === "monthlyRepContent") { exportMonthlyClosureExcel(); return; }
+      if (containerId === "overallRepContent") { exportOverallReportExcel(); return; }
       try {
         const tbl = document.querySelector(`#${containerId} table`);
         if (!tbl || typeof XLSX === "undefined") {
@@ -6384,6 +6388,8 @@
         renderBreakdownsPage();
         updateOpenBdNavBadge();
         renderRosterPage();
+        renderYardMapPage();
+        renderEntryYardSuggestions();
         renderDbSecurityPanel();
         renderSetupPage();
         renderUsersTable();
@@ -6988,17 +6994,7 @@
       showToast("تم حفظ دورة الورديات الجديدة", "success");
     }
 
-    function exportRosterExcel() {
-      if (typeof XLSX === "undefined") return;
-      const tbl = document.querySelector("#rosterCalendarWrap table");
-      if (!tbl) return;
-      const ws = buildStyledSheetFromTable(tbl, { stripeRows: true });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Shift Roster");
-      const ym = (document.getElementById("rosterMonthInput") || {}).value || getCurrentYm();
-      XLSX.writeFile(wb, `Shift_Roster_${ym}.xlsx`);
-      showToast(lang === "en" ? "Roster Excel downloaded" : `تم تصدير جدول المناوبات (${ym}) بنجاح`, "success");
-    }
+    
 
     // =========================================================================
     // POWERPOINT (.pptx) EXECUTIVE PRESENTATION GENERATOR (Monthly / Overall)
@@ -7281,7 +7277,7 @@
       kpiCard(0.6, 2.05, "CONTAINER MOVEMENTS", "Target: Maximize Efficiency", `${m.movBox.toLocaleString()} Moves`, `(${m.movTeu.toLocaleString()} TEU)`);
       kpiCard(3.68, 2.05, "CURRENT INVENTORY", "Target: Optimal Storage", `${m.stkTeu.toLocaleString()} TEU`, "On Yard");
       kpiCard(6.76, 2.05, "YARD UTILIZATION", "Target: < 70%", `${m.utilPct.toFixed(2)}%`, "Efficiency Level");
-      kpiCard(9.84, 2.05, "MAINTENANCE", "Target: 100% Completion", `${cfg.repairs} Repairs`, `+${cfg.washing} Wash | +${cfg.photos} Photo | +${cfg.pti} PTI`);
+      kpiCard(9.84, 2.05, "MAINTENANCE", "Target: 100% Completion", `${cfg.repairs} Repairs`, `+${cfg.washing} Wash | +${m.photos} Container Photography | +${cfg.pti} PTI`);
 
       s3.addText("QUALITY & COMPLIANCE", { x: 0.6, y: 4.18, w: 6, h: 0.3, fontSize: 14, bold: true, color: NAVY });
       kpiCard(0.6, 4.55, "ON TIME SHIPMENT", "Target: ≥ 99%", `${cfg.onTime}%`, "");
@@ -7688,6 +7684,1361 @@
       }
     }
 
+
+    // =========================================================================
+    // EXCELJS STYLED EXPORTS WITH EMBEDDED DP WORLD LOGO
+    // =========================================================================
+    function _ejBase64FromDataUri(uri) {
+      if (!uri) return "";
+      const idx = uri.indexOf(",");
+      return idx >= 0 ? uri.slice(idx + 1) : uri;
+    }
+
+    function _ejFill(argb) {
+      return { type: "pattern", pattern: "solid", fgColor: { argb: argb.replace("#", "").length === 6 ? "FF" + argb.replace("#", "") : argb.replace("#", "") } };
+    }
+
+    function _ejBorder(thinColor = "000000", medSides = {}) {
+      const thin = { style: "thin", color: { argb: "FF" + thinColor.replace("#", "") } };
+      const med = { style: "medium", color: { argb: "FF" + thinColor.replace("#", "") } };
+      return {
+        top: medSides.t ? med : thin,
+        bottom: medSides.b ? med : thin,
+        left: medSides.l ? med : thin,
+        right: medSides.r ? med : thin
+      };
+    }
+
+    function _ejFont(opts = {}) {
+      return {
+        name: opts.name || "Calibri",
+        size: opts.size || 10,
+        bold: Boolean(opts.bold),
+        italic: Boolean(opts.italic),
+        color: { argb: "FF" + (opts.color || "0F172A").replace("#", "") }
+      };
+    }
+
+    function _ejAlign(h = "center", v = "middle", wrap = true) {
+      return { horizontal: h, vertical: v, wrapText: wrap };
+    }
+
+    function _ejAddDpwLogo(wb, ws, tlCol, tlRow, widthPx, heightPx) {
+      try {
+        if (typeof DPW_LOGO_DATA_URI === "undefined" || !DPW_LOGO_DATA_URI) return;
+        const imgId = wb.addImage({ base64: _ejBase64FromDataUri(DPW_LOGO_DATA_URI), extension: "png" });
+        ws.addImage(imgId, {
+          tl: { col: tlCol, row: tlRow },
+          ext: { width: widthPx, height: heightPx },
+          editAs: "oneCell"
+        });
+      } catch (e) { console.warn("Logo embed skipped:", e); }
+    }
+
+    async function _ejDownload(wb, filename) {
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+    }
+
+    function _ejStyleRange(ws, r1, c1, r2, c2, style) {
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const cell = ws.getCell(r, c);
+          if (style.fill) cell.fill = style.fill;
+          if (style.font) cell.font = style.font;
+          if (style.alignment) cell.alignment = style.alignment;
+          if (style.border) cell.border = style.border;
+          if (style.numFmt) cell.numFmt = style.numFmt;
+        }
+      }
+    }
+
+    // --- 1. Monthly Closure Excel (matches image_9ecd85.png / image_a10c0a.png) ---
+    async function exportMonthlyClosureExcel() {
+      if (typeof ExcelJS === "undefined") { showToast("مكتبة ExcelJS غير محملة — تأكد من الإنترنت", "error"); return; }
+      const tbl = document.querySelector("#monthlyRepContent table");
+      if (!tbl) { showToast("لا يوجد جدول للتصدير", "warn"); return; }
+
+      const inp = document.getElementById("monthlyRepInput");
+      const selectedYm = (inp && inp.value) || getCurrentYm();
+      const cfg = getMonthConfig(selectedYm) || { ym: selectedYm, label: selectedYm, hasExtraCols: selectedYm >= "2026-10" };
+      const showExtra = Boolean(cfg.hasExtraCols || selectedYm >= "2026-10");
+      const activeSizes = Array.from(tbl.querySelectorAll("thead tr:last-child th"))
+        .map(th => th.textContent.trim())
+        .filter(t => SIZES.includes(t));
+      const szList = [];
+      for (let i = 0; i < (activeSizes.length ? activeSizes.length / 3 : 7); i++) {
+        if (activeSizes[i]) szList.push(activeSizes[i]);
+      }
+      const nSz = szList.length;
+
+      // Read data rows directly from rendered table so it always matches 100%
+      const bodyRows = Array.from(tbl.querySelectorAll("tbody tr"));
+      const dataRows = [];
+      let totalRow = null;
+      let totMovBox = "", totMovTeu = "", footNote = "";
+      bodyRows.forEach(tr => {
+        const cls = tr.className || "";
+        const tds = Array.from(tr.querySelectorAll("td"));
+        const txt = tr.textContent.trim();
+        if (cls.includes("tot-row") || (tds[0] && tds[0].textContent.includes("Total →"))) {
+          totalRow = tds.map(td => td.textContent.trim());
+        } else if (txt.includes("Total movements") && txt.includes("BOX")) {
+          totMovBox = (tds[1] && tds[1].textContent.trim()) || "";
+        } else if (txt.includes("Total movements") && txt.includes("TEU")) {
+          totMovTeu = (tds[1] && tds[1].textContent.trim()) || "";
+          if (tds[2]) footNote = tds[2].textContent.trim();
+        } else if (tds.length >= nSz * 3 + 3) {
+          dataRows.push(tds.map(td => td.textContent.trim()));
+        }
+      });
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "DP World Sokhna Yard Ops";
+      wb.created = new Date();
+      const ws = wb.addWorksheet("Monthly Closure", { views: [{ showGridLines: true }] });
+
+      // Total columns: 1(Agency) + nSz(Off) + nSz(On) + nSz(Stk) + 2(TotalStock,TEU) + (showExtra?3:0)
+      const cOffStart = 2, cOffEnd = cOffStart + nSz - 1;
+      const cOnStart = cOffEnd + 1, cOnEnd = cOnStart + nSz - 1;
+      const cStkStart = cOnEnd + 1, cStkEnd = cStkStart + nSz - 1;
+      const cTotBox = cStkEnd + 1, cTotTeu = cTotBox + 1;
+      const cExtStart = cTotTeu + 1;
+      const lastCol = showExtra ? cTotTeu + 3 : cTotTeu;
+
+      // Row 1: DP World Logo clean header band
+      ws.getRow(1).height = 50;
+      _ejStyleRange(ws, 1, 1, 1, lastCol, { fill: _ejFill("FFFFFF") });
+      _ejAddDpwLogo(wb, ws, 0.08, 0.08, 125, 58);
+
+      // Row 2: Date → | Month Label | Extra cols headers start
+      ws.getRow(2).height = 28;
+      ws.getCell(2, 1).value = "Date →";
+      _ejStyleRange(ws, 2, 1, 2, 1, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 12, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, l: true, r: true }) });
+      ws.mergeCells(2, 2, 2, cTotTeu);
+      ws.getCell(2, 2).value = cfg.label || selectedYm;
+      _ejStyleRange(ws, 2, 2, 2, cTotTeu, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 16, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, r: true }) });
+      if (showExtra) {
+        const extLabels = ["Total Shifts\nLine Account", "Total Shifts\nCustomer Account", "Container\nPhotography"];
+        extLabels.forEach((lbl, i) => {
+          ws.mergeCells(2, cExtStart + i, 3, cExtStart + i);
+          ws.getCell(2, cExtStart + i).value = lbl;
+          _ejStyleRange(ws, 2, cExtStart + i, 3, cExtStart + i, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 10, color: "000000" }), alignment: _ejAlign("center", "middle", true), border: _ejBorder("000000", { t: true, r: true, l: i === 0 }) });
+        });
+      }
+
+      // Row 3: Agency ↓ | Lift Off | Lift On | Stock | Total Stock | TEU
+      ws.getRow(3).height = 24;
+      ws.getCell(3, 1).value = monthlyViewMode === "line" ? "Shipping Line ↓" : "Agency ↓";
+      _ejStyleRange(ws, 3, 1, 3, 1, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 11, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true }) });
+      ws.mergeCells(3, cOffStart, 3, cOffEnd);
+      ws.getCell(3, cOffStart).value = "Lift Off";
+      _ejStyleRange(ws, 3, cOffStart, 3, cOffEnd, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 12, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true }) });
+      ws.mergeCells(3, cOnStart, 3, cOnEnd);
+      ws.getCell(3, cOnStart).value = "Lift On";
+      _ejStyleRange(ws, 3, cOnStart, 3, cOnEnd, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 12, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true }) });
+      ws.mergeCells(3, cStkStart, 3, cStkEnd);
+      ws.getCell(3, cStkStart).value = "Stock";
+      _ejStyleRange(ws, 3, cStkStart, 3, cStkEnd, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 12, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true }) });
+      ws.getCell(3, cTotBox).value = "Total Stock";
+      _ejStyleRange(ws, 3, cTotBox, 3, cTotBox, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 10, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true }) });
+      ws.getCell(3, cTotTeu).value = "TEU";
+      _ejStyleRange(ws, 3, cTotTeu, 3, cTotTeu, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 10, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { r: true }) });
+
+      // Row 4: Dark Navy Sub-header (Sizes + BOX/TEU)
+      ws.getRow(4).height = 20;
+      ws.getCell(4, 1).value = "";
+      _ejStyleRange(ws, 4, 1, 4, 1, { fill: _ejFill("0F2942"), border: _ejBorder("000000", { l: true, r: true, b: true }) });
+      for (let grp = 0; grp < 3; grp++) {
+        const baseC = cOffStart + grp * nSz;
+        szList.forEach((sz, i) => {
+          const c = baseC + i;
+          ws.getCell(4, c).value = sz;
+          ws.getCell(4, c).fill = _ejFill("0F2942");
+          ws.getCell(4, c).font = _ejFont({ bold: true, size: 9, color: "FFFFFF" });
+          ws.getCell(4, c).alignment = _ejAlign();
+          ws.getCell(4, c).border = _ejBorder("000000", { l: i === 0, r: i === nSz - 1, b: true });
+        });
+      }
+      ws.getCell(4, cTotBox).value = "BOX";
+      ws.getCell(4, cTotTeu).value = "TEU";
+      _ejStyleRange(ws, 4, cTotBox, 4, cTotTeu, { fill: _ejFill("0F2942"), font: _ejFont({ bold: true, size: 9, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { b: true }) });
+      if (showExtra) {
+        ["Line", "Cust", "Photos"].forEach((lbl, i) => {
+          const cell = ws.getCell(4, cExtStart + i);
+          cell.value = lbl;
+          cell.fill = _ejFill("0F2942");
+          cell.font = _ejFont({ bold: true, size: 9, color: "FFFFFF" });
+          cell.alignment = _ejAlign();
+          cell.border = _ejBorder("000000", { l: i === 0, r: i === 2, b: true });
+        });
+      }
+
+      // Data Rows
+      let rIdx = 5;
+      dataRows.forEach(arr => {
+        ws.getRow(rIdx).height = 20;
+        for (let c = 1; c <= lastCol; c++) {
+          const raw = arr[c - 1] !== undefined ? arr[c - 1] : "";
+          const num = raw !== "" && !isNaN(Number(raw)) ? Number(raw) : null;
+          const cell = ws.getCell(rIdx, c);
+          cell.value = c === 1 ? raw : (num !== null && num !== 0 ? num : (c >= cTotBox && c <= cTotTeu && num !== null ? num : ""));
+          const isSecL = (c === cOffStart || c === cOnStart || c === cStkStart || c === cTotBox || (showExtra && c === cExtStart));
+          const isSecR = (c === 1 || c === cOffEnd || c === cOnEnd || c === cStkEnd || c === cTotTeu || c === lastCol);
+          if (c === 1) {
+            cell.fill = _ejFill("E0F2FE");
+            cell.font = _ejFont({ bold: true, size: 10, color: "0F2942" });
+            cell.alignment = _ejAlign("center", "middle", true);
+          } else {
+            cell.fill = _ejFill("FFFFFF");
+            cell.font = _ejFont({ bold: (c === cTotBox || c === cTotTeu), size: 10, color: "000000" });
+            cell.alignment = _ejAlign("center", "middle", false);
+            if (num !== null) cell.numFmt = "#,##0";
+          }
+          cell.border = _ejBorder("000000", { l: isSecL, r: isSecR });
+        }
+        rIdx++;
+      });
+
+      // Total → Row (green #92D050)
+      if (totalRow) {
+        ws.getRow(rIdx).height = 22;
+        for (let c = 1; c <= lastCol; c++) {
+          const raw = totalRow[c - 1] !== undefined ? totalRow[c - 1] : "";
+          const num = raw !== "" && !isNaN(Number(raw)) ? Number(raw) : null;
+          const cell = ws.getCell(rIdx, c);
+          cell.value = c === 1 ? "Total →" : (num !== null ? num : raw);
+          const isSecL = (c === cOffStart || c === cOnStart || c === cStkStart || c === cTotBox || (showExtra && c === cExtStart));
+          const isSecR = (c === 1 || c === cOffEnd || c === cOnEnd || c === cStkEnd || c === cTotTeu || c === lastCol);
+          cell.fill = _ejFill(c === 1 ? "00B0F0" : "92D050");
+          cell.font = _ejFont({ bold: true, size: 10, color: "000000" });
+          cell.alignment = _ejAlign();
+          if (num !== null && c > 1) cell.numFmt = "#,##0";
+          cell.border = _ejBorder("000000", { t: true, b: true, l: isSecL, r: isSecR });
+        }
+        rIdx++;
+      }
+
+      // Summary Boxes (Total movements BOX / Total movements TEU)
+      const boxRow1 = rIdx, boxRow2 = rIdx + 1;
+      ws.getRow(boxRow1).height = 28;
+      ws.getRow(boxRow2).height = 28;
+      ws.getCell(boxRow1, 1).value = "Total movements\nBOX";
+      _ejStyleRange(ws, boxRow1, 1, boxRow1, 1, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 10, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+      ws.mergeCells(boxRow1, 2, boxRow1, cOnEnd);
+      const mbNum = Number(String(totMovBox).replace(/,/g, ""));
+      ws.getCell(boxRow1, 2).value = !isNaN(mbNum) ? mbNum : totMovBox;
+      _ejStyleRange(ws, boxRow1, 2, boxRow1, cOnEnd, { fill: _ejFill("FFFFFF"), font: _ejFont({ bold: true, size: 18, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, r: true }), numFmt: "#,##0" });
+
+      ws.getCell(boxRow2, 1).value = "Total movements\nTEU";
+      _ejStyleRange(ws, boxRow2, 1, boxRow2, 1, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 10, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+      ws.mergeCells(boxRow2, 2, boxRow2, cOnEnd);
+      const mtNum = Number(String(totMovTeu).replace(/,/g, ""));
+      ws.getCell(boxRow2, 2).value = !isNaN(mtNum) ? mtNum : totMovTeu;
+      _ejStyleRange(ws, boxRow2, 2, boxRow2, cOnEnd, { fill: _ejFill("FFFFFF"), font: _ejFont({ bold: true, size: 18, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, r: true }), numFmt: "#,##0" });
+
+      // Right footnote summary box
+      ws.mergeCells(boxRow1, cStkStart, boxRow2, lastCol);
+      ws.getCell(boxRow1, cStkStart).value = footNote || "";
+      _ejStyleRange(ws, boxRow1, cStkStart, boxRow2, lastCol, { fill: _ejFill("F8FAFC"), font: _ejFont({ bold: true, size: 11, color: "0F2942" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      // Column widths
+      ws.getColumn(1).width = 20;
+      for (let c = 2; c <= cStkEnd; c++) ws.getColumn(c).width = 7.5;
+      ws.getColumn(cTotBox).width = 10;
+      ws.getColumn(cTotTeu).width = 10;
+      if (showExtra) {
+        ws.getColumn(cExtStart).width = 12;
+        ws.getColumn(cExtStart + 1).width = 14;
+        ws.getColumn(cExtStart + 2).width = 13;
+      }
+
+      ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+      await _ejDownload(wb, `DPW_Monthly_Closure_${selectedYm}.xlsx`);
+      showToast(lang === "en" ? "Monthly Closure Excel exported" : `تم تصدير تقرير تقفيل الشهر (${selectedYm}) باللوجو والشكل الرسمي`, "success");
+    }
+
+    // --- 2. Overall Report Excel (matches image_a38f03.png) ---
+    async function exportOverallReportExcel() {
+      if (typeof ExcelJS === "undefined") { showToast("مكتبة ExcelJS غير محملة — تأكد من الإنترنت", "error"); return; }
+      const tbl = document.querySelector("#overallRepContent table");
+      if (!tbl) { showToast("لا يوجد جدول للتصدير", "warn"); return; }
+
+      const theadRows = Array.from(tbl.querySelectorAll("thead tr"));
+      const subHeaders = theadRows.length ? Array.from(theadRows[theadRows.length - 1].querySelectorAll("th")).map(th => th.textContent.trim()) : [];
+      // Detect section column counts from first thead row colspans
+      const secSpans = theadRows.length >= 2 ? Array.from(theadRows[0].querySelectorAll("th")).map(th => ({ text: th.textContent.trim(), span: Number(th.getAttribute("colspan")) || 1 })) : [];
+
+      const bodyRows = Array.from(tbl.querySelectorAll("tbody tr")).map(tr => Array.from(tr.querySelectorAll("td")).map(td => td.textContent.trim()));
+      const lastCol = subHeaders.length;
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "DP World Sokhna Yard Ops";
+      wb.created = new Date();
+      const ws = wb.addWorksheet("Overall Summary", { views: [{ showGridLines: true }] });
+
+      // Row 1: DP WORLD Logo cell + Colored section headers
+      ws.getRow(1).height = 38;
+      let curC = 1;
+      secSpans.forEach((sec, idx) => {
+        const startC = curC;
+        const endC = curC + sec.span - 1;
+        if (endC > startC) ws.mergeCells(1, startC, 1, endC);
+        const cell = ws.getCell(1, startC);
+        let bg = "00A651", fg = "FFFFFF";
+        if (idx === 0) {
+          cell.value = "";
+          bg = "FFFFFF";
+          _ejAddDpwLogo(wb, ws, 0.08, 0.06, 118, 44);
+        } else {
+          cell.value = sec.text;
+          if (/lift off/i.test(sec.text)) bg = "00A651";
+          else if (/lift on/i.test(sec.text)) bg = "EA580C";
+          else if (/stock/i.test(sec.text) && /agency|line/i.test(sec.text)) bg = "0072CE";
+          else bg = "00A651";
+        }
+        _ejStyleRange(ws, 1, startC, 1, endC, {
+          fill: _ejFill(bg),
+          font: _ejFont({ bold: true, size: 11, color: fg }),
+          alignment: _ejAlign(),
+          border: _ejBorder("000000", { t: true, l: true, r: true })
+        });
+        curC = endC + 1;
+      });
+
+      // Compute section boundary columns for vertical dividers
+      const secEnds = [];
+      let acc = 0;
+      secSpans.forEach(s => { acc += s.span; secEnds.push(acc); });
+
+      // Row 2: Dark Navy sub-header
+      ws.getRow(2).height = 22;
+      subHeaders.forEach((h, i) => {
+        const c = i + 1;
+        const cell = ws.getCell(2, c);
+        cell.value = h;
+        cell.fill = _ejFill("0F2942");
+        cell.font = _ejFont({ bold: true, size: 9.5, color: "FFFFFF" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000", { b: true, l: (c === 1 || secEnds.includes(c - 1)), r: secEnds.includes(c) });
+      });
+
+      // Data & Total rows
+      bodyRows.forEach((arr, rIdx0) => {
+        const r = rIdx0 + 3;
+        const isTotal = rIdx0 === bodyRows.length - 1 || (arr[0] && /^total/i.test(arr[0]));
+        ws.getRow(r).height = isTotal ? 22 : 19;
+        for (let c = 1; c <= lastCol; c++) {
+          const raw = arr[c - 1] !== undefined ? arr[c - 1] : "";
+          const num = raw !== "" && !isNaN(Number(raw.replace(/,/g, ""))) ? Number(raw.replace(/,/g, "")) : null;
+          const cell = ws.getCell(r, c);
+          cell.value = c === 1 ? raw : (num !== null ? num : raw);
+          const isSecL = (c === 1 || secEnds.includes(c - 1));
+          const isSecR = secEnds.includes(c);
+          if (isTotal) {
+            cell.fill = _ejFill("DCFCE7");
+            cell.font = _ejFont({ bold: true, size: 10, color: "000000" });
+          } else if (c === 1) {
+            cell.fill = _ejFill("E0F2FE");
+            cell.font = _ejFont({ bold: true, size: 10, color: "0F2942" });
+          } else {
+            cell.fill = _ejFill("FFFFFF");
+            const isSummaryCol = /box|teu/i.test(subHeaders[c - 1] || "");
+            cell.font = _ejFont({ bold: isSummaryCol, size: 10, color: "000000" });
+          }
+          cell.alignment = _ejAlign("center", "middle", c === 1);
+          if (num !== null && c > 1) cell.numFmt = "#,##0";
+          cell.border = _ejBorder("000000", { t: isTotal, b: isTotal, l: isSecL, r: isSecR });
+        }
+      });
+
+      ws.getColumn(1).width = 20;
+      for (let c = 2; c <= lastCol; c++) {
+        const isSum = /box|teu/i.test(subHeaders[c - 1] || "");
+        ws.getColumn(c).width = isSum ? 9.5 : 7.5;
+      }
+      ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+      await _ejDownload(wb, `DPW_Overall_Summary_${formatLocalDate(new Date())}.xlsx`);
+      showToast(lang === "en" ? "Overall Summary Excel exported" : "تم تصدير التقرير الإجمالي باللوجو والألوان الرسمية", "success");
+    }
+
+    // --- 3. Monthly Inventory Excel (with DP World Logo) ---
+    async function exportMonthlyInventoryExcel() {
+      if (typeof ExcelJS === "undefined") { showToast("مكتبة ExcelJS غير محملة — تأكد من الإنترنت", "error"); return; }
+      const ymEl = document.getElementById("overallInvMonth");
+      const selectedYm = (ymEl && ymEl.value) || getCurrentYm();
+      const fAg = document.getElementById("overallFilterAgency").value || "ALL";
+      const fLn = document.getElementById("overallFilterLine").value || "ALL";
+      const data = buildMonthlyInventoryData(selectedYm, fAg, fLn);
+
+      const szCount = data.activeSizes.length;
+      const t1Cols = szCount + 4;
+      const t2Cols = szCount + 3;
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "DP World Sokhna Yard Ops";
+      wb.created = new Date();
+      const ws = wb.addWorksheet("Inventory", { views: [{ showGridLines: true }] });
+
+      // Logo row
+      ws.getRow(1).height = 46;
+      _ejStyleRange(ws, 1, 1, 1, t1Cols, { fill: _ejFill("FFFFFF") });
+      _ejAddDpwLogo(wb, ws, 0.08, 0.06, 120, 54);
+
+      // Banner rows
+      ws.mergeCells(2, 1, 2, t2Cols);
+      ws.getCell(2, 1).value = "Inventory";
+      _ejStyleRange(ws, 2, 1, 2, t2Cols, { fill: _ejFill("D9D9D9"), font: _ejFont({ bold: true, size: 13, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      ws.mergeCells(3, 1, 3, t2Cols);
+      ws.getCell(3, 1).value = selectedYm;
+      _ejStyleRange(ws, 3, 1, 3, t2Cols, { fill: _ejFill("D9D9D9"), font: _ejFont({ bold: true, size: 11, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      ws.mergeCells(4, 1, 4, t2Cols);
+      ws.getCell(4, 1).value = "Monthly Stock Report";
+      _ejStyleRange(ws, 4, 1, 4, t2Cols, { fill: _ejFill("D9D9D9"), font: _ejFont({ bold: true, size: 11, color: "000000" }), alignment: _ejAlign(), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      // Table 1 header
+      const t1Hdr = ["size / line", ...data.activeSizes, "total box", "total TEU", "Agency"];
+      t1Hdr.forEach((h, i) => {
+        const cell = ws.getCell(5, i + 1);
+        cell.value = h;
+        cell.fill = _ejFill("D9D9D9");
+        cell.font = _ejFont({ bold: true, size: 10.5, color: "000000" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000");
+      });
+
+      let r = 6;
+      data.lineRows.forEach(row => {
+        const vals = [row.line, ...data.activeSizes.map(sz => row.szMap[sz] || ""), row.box, row.teu, row.agency];
+        vals.forEach((v, i) => {
+          const cell = ws.getCell(r, i + 1);
+          cell.value = v;
+          cell.fill = _ejFill("FFFFFF");
+          cell.font = _ejFont({ bold: (i === 0 || i === szCount + 2 || i === szCount + 1), size: 10, color: "000000" });
+          cell.alignment = _ejAlign();
+          cell.border = _ejBorder("000000");
+        });
+        r++;
+      });
+
+      // Table 1 total
+      ["total.", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu, ""].forEach((v, i) => {
+        const cell = ws.getCell(r, i + 1);
+        cell.value = v;
+        cell.fill = _ejFill("D9D9D9");
+        cell.font = _ejFont({ bold: true, size: 10.5, color: "000000" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000", { t: true, b: true });
+      });
+
+      r += 2;
+      // Table 2 header
+      ["Shipping Agency", ...data.activeSizes, "total box", "total TEU"].forEach((h, i) => {
+        const cell = ws.getCell(r, i + 1);
+        cell.value = h;
+        cell.fill = _ejFill("D9D9D9");
+        cell.font = _ejFont({ bold: true, size: 10.5, color: "000000" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000");
+      });
+      r++;
+      data.agRows.forEach(row => {
+        [row.agency, ...data.activeSizes.map(sz => row.szMap[sz] || 0), row.box, row.teu].forEach((v, i) => {
+          const cell = ws.getCell(r, i + 1);
+          cell.value = v;
+          cell.fill = _ejFill("FFFFFF");
+          cell.font = _ejFont({ bold: (i === 0 || i === szCount + 1 || i === szCount + 2), size: 10, color: "000000" });
+          cell.alignment = _ejAlign();
+          cell.border = _ejBorder("000000");
+        });
+        r++;
+      });
+      ["total", ...data.activeSizes.map(sz => data.totSz[sz] || 0), data.totBox, data.totTeu].forEach((v, i) => {
+        const cell = ws.getCell(r, i + 1);
+        cell.value = v;
+        cell.fill = _ejFill("D9D9D9");
+        cell.font = _ejFont({ bold: true, size: 10.5, color: "000000" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000", { t: true, b: true });
+      });
+
+      ws.getColumn(1).width = 24;
+      data.activeSizes.forEach((_, i) => { ws.getColumn(i + 2).width = 9; });
+      ws.getColumn(szCount + 2).width = 11;
+      ws.getColumn(szCount + 3).width = 11;
+      ws.getColumn(szCount + 4).width = 14;
+      ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+      await _ejDownload(wb, `DPW_Inventory_${selectedYm}.xlsx`);
+      showToast(lang === "en" ? "Inventory Excel exported" : `تم تصدير تقرير جرد المخزون (${selectedYm}) باللوجو`, "success");
+    }
+
+    // --- 4. Monthly Staff / Attendance Report Excel (matches image_a6f641.png + Shift Roster.xlsx) ---
+    async function exportRosterExcel() {
+      if (typeof ExcelJS === "undefined") { showToast("مكتبة ExcelJS غير محملة — تأكد من الإنترنت", "error"); return; }
+      ensureRosterMeta();
+      const ym = (document.getElementById("rosterMonthInput") || {}).value || getCurrentYm();
+      const [yStr, mStr] = ym.split("-");
+      const year = Number(yStr), month = Number(mStr);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const arDays = ["الاحد", "الاثنين", "الثلاثاء", "الاربعاء", "الخميس", "الجمعة", "السبت"];
+      const enMonthsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const ROLES = ["Supervisor", "Inspector", "Gate Clerk", "Yard Clerk", "Repair Co"];
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "DP World Sokhna Yard Ops";
+      wb.created = new Date();
+
+      // Sheet 1: Schedule (exact visual match to image_a6f641.png)
+      const ws = wb.addWorksheet("Schedule", { views: [{ showGridLines: true, state: "frozen", xSplit: 2, ySplit: 2 }] });
+      ws.mergeCells(1, 1, 2, 2);
+      _ejStyleRange(ws, 1, 1, 2, 2, { fill: _ejFill("FFFFFF"), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+      _ejAddDpwLogo(wb, ws, 0.15, 0.08, 130, 50);
+
+      ws.getRow(1).height = 24;
+      ws.getRow(2).height = 22;
+
+      // Morning block side label
+      ws.mergeCells(3, 1, 8, 1);
+      ws.getCell(3, 1).value = "Morning\n8 AM to 8 PM";
+      _ejStyleRange(ws, 3, 1, 8, 1, { fill: _ejFill("E0F2FE"), font: _ejFont({ bold: true, size: 11, color: "0F2942" }), alignment: _ejAlign("center", "middle", true), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      // Divider row 9
+      ws.getRow(9).height = 10;
+      _ejStyleRange(ws, 9, 1, 9, 2 + daysInMonth, { fill: _ejFill("1E293B") });
+
+      // Night block side label
+      ws.mergeCells(10, 1, 15, 1);
+      ws.getCell(10, 1).value = "Night\n8 PM to 8 AM";
+      _ejStyleRange(ws, 10, 1, 15, 1, { fill: _ejFill("FDECE4"), font: _ejFont({ bold: true, size: 11, color: "7C2D12" }), alignment: _ejAlign("center", "middle", true), border: _ejBorder("000000", { t: true, b: true, l: true, r: true }) });
+
+      // Role labels col B
+      ws.getCell(3, 2).value = "Group";
+      _ejStyleRange(ws, 3, 2, 3, 2, { fill: _ejFill("2F5597"), font: _ejFont({ bold: true, size: 10.5, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000") });
+      ROLES.forEach((rl, i) => {
+        const c = ws.getCell(4 + i, 2);
+        c.value = rl === "Repair Co" ? "Repair Co." : rl;
+        c.fill = _ejFill(i === 0 ? "2E75B6" : "D9E8F7");
+        c.font = _ejFont({ bold: i === 0, size: 10, color: i === 0 ? "FFFFFF" : "0F172A" });
+        c.alignment = _ejAlign();
+        c.border = _ejBorder("000000");
+      });
+
+      ws.getCell(10, 2).value = "Group";
+      _ejStyleRange(ws, 10, 2, 10, 2, { fill: _ejFill("C55A11"), font: _ejFont({ bold: true, size: 10.5, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000") });
+      ROLES.forEach((rl, i) => {
+        const c = ws.getCell(11 + i, 2);
+        c.value = rl === "Repair Co" ? "Repair Co." : rl;
+        c.fill = _ejFill(i === 0 ? "F4B183" : "FCE4D6");
+        c.font = _ejFont({ bold: i === 0, size: 10, color: "0F172A" });
+        c.alignment = _ejAlign();
+        c.border = _ejBorder("000000");
+      });
+
+      // Attendance tracking map
+      const statsMap = {};
+      const logRows = [];
+      const ensureStat = (name, group, role) => {
+        if (!name) return null;
+        if (!statsMap[name]) statsMap[name] = { name, group: group || "", role: role || "", present: 0, leave: 0, swap: 0, cover: 0, details: [] };
+        return statsMap[name];
+      };
+      getAllRosterStaffList().forEach(st => ensureStat(st.name, st.group, st.role));
+
+      // Fill each day
+      for (let d = 1; d <= daysInMonth; d++) {
+        const col = 2 + d;
+        const dt = new Date(year, month - 1, d);
+        const dateIso = `${yStr}-${mStr}-${String(d).padStart(2, "0")}`;
+        const dateLbl = `${String(d).padStart(2, "0")}-${enMonthsShort[month - 1]}`;
+        const wkLbl = arDays[dt.getDay()];
+
+        const h1 = ws.getCell(1, col); h1.value = dateLbl;
+        h1.fill = _ejFill("002060"); h1.font = _ejFont({ bold: true, size: 10, color: "FFFFFF" }); h1.alignment = _ejAlign(); h1.border = _ejBorder("FFFFFF");
+        const h2 = ws.getCell(2, col); h2.value = wkLbl;
+        h2.fill = _ejFill("002060"); h2.font = _ejFont({ bold: true, size: 10, color: "FFFFFF" }); h2.alignment = _ejAlign(); h2.border = _ejBorder("FFFFFF");
+
+        ["Day", "Night"].forEach(shiftSlot => {
+          const isDay = shiftSlot === "Day";
+          const grpRow = isDay ? 3 : 10;
+          const baseRow = isDay ? 4 : 11;
+          const eff = getEffectiveShiftRoster(dateIso, shiftSlot);
+          const gCell = ws.getCell(grpRow, col);
+          gCell.value = eff.group;
+          gCell.fill = _ejFill(isDay ? "2F5597" : "C55A11");
+          gCell.font = _ejFont({ bold: true, size: 11, color: "FFFFFF" });
+          gCell.alignment = _ejAlign();
+          gCell.border = _ejBorder("000000");
+
+          // If a shift record exists with saved crew snapshot, prefer it!
+          const rec = records.find(r => r.date === dateIso && r.shift === shiftSlot && Array.isArray(r.crew) && r.crew.length);
+          ROLES.forEach((rl, i) => {
+            const cell = ws.getCell(baseRow + i, col);
+            const rRow = (rec ? rec.crew.find(x => x.role === rl) : null) || eff.rows.find(x => x.role === rl) || {};
+            const sched = rRow.scheduled || "";
+            const st = rRow.status || "present";
+            const repl = rRow.replacement || "";
+
+            let text = sched || "";
+            let bg = isDay ? (i === 0 ? "2E75B6" : "D9E8F7") : (i === 0 ? "F4B183" : "FCE4D6");
+            let fg = (isDay && i === 0) ? "FFFFFF" : "0F172A";
+
+            if (sched) {
+              const sObj = ensureStat(sched, eff.group, rl);
+              if (st === "leave") {
+                if (sObj) { sObj.leave++; sObj.details.push(`${dateLbl} ${isDay ? "نهار" : "ليل"}: إجازة${repl ? " (بديل: " + repl + ")" : ""}`); }
+                if (repl) {
+                  const rObj = ensureStat(repl, "", rl);
+                  if (rObj) { rObj.cover++; rObj.details.push(`${dateLbl} ${isDay ? "نهار" : "ليل"}: تغطية عن ${sched}`); }
+                }
+                text = repl ? `${repl}\n(بديل ${sched})` : `${sched}\n(إجازة)`;
+                bg = "FEE2E2"; fg = "991B1B";
+                logRows.push([dateIso, isDay ? "نهار" : "ليل", eff.group, rl, sched, "إجازة", repl || "بدون بديل"]);
+              } else if (st === "swap") {
+                if (sObj) { sObj.swap++; sObj.details.push(`${dateLbl} ${isDay ? "نهار" : "ليل"}: تبديل مع ${repl || "?"}`); }
+                if (repl) {
+                  const rObj = ensureStat(repl, "", rl);
+                  if (rObj) { rObj.cover++; rObj.details.push(`${dateLbl} ${isDay ? "نهار" : "ليل"}: تبديل مع ${sched}`); }
+                }
+                text = repl ? `${repl}\n(تبديل مع ${sched})` : `${sched}\n(تبديل)`;
+                bg = "FEF3C7"; fg = "92400E";
+                logRows.push([dateIso, isDay ? "نهار" : "ليل", eff.group, rl, sched, "تبديل", repl || "-"]);
+              } else {
+                if (sObj) sObj.present++;
+              }
+            }
+            cell.value = text;
+            cell.fill = _ejFill(bg);
+            cell.font = _ejFont({ bold: (i === 0 || st !== "present"), size: 9.5, color: fg });
+            cell.alignment = _ejAlign("center", "middle", true);
+            cell.border = _ejBorder("000000");
+          });
+        });
+
+        ws.getColumn(col).width = 21;
+      }
+
+      ws.getColumn(1).width = 16;
+      ws.getColumn(2).width = 14;
+      [3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15].forEach(rr => { ws.getRow(rr).height = 24; });
+
+      // Sheet 2: Attendance Summary
+      const wsSum = wb.addWorksheet("Attendance Summary", { views: [{ rightToLeft: true, showGridLines: true }] });
+      wsSum.getRow(1).height = 46;
+      _ejStyleRange(wsSum, 1, 1, 1, 8, { fill: _ejFill("FFFFFF") });
+      _ejAddDpwLogo(wb, wsSum, 0.1, 0.06, 120, 52);
+
+      wsSum.mergeCells(2, 1, 2, 8);
+      wsSum.getCell(2, 1).value = `تقرير حضور وإجازات وتبديلات الموظفين — شهر ${ym}`;
+      _ejStyleRange(wsSum, 2, 1, 2, 8, { fill: _ejFill("0F2942"), font: _ejFont({ bold: true, size: 13, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000") });
+
+      const sumHdrs = ["الموظف", "المجموعة", "الدور الوظيفي", "حضور (حضر)", "إجازة", "تبديل", "تغطية عن الغير", "التفاصيل (بدل مع مين / تواريخ الإجازات)"];
+      sumHdrs.forEach((h, i) => {
+        const cell = wsSum.getCell(3, i + 1);
+        cell.value = h;
+        cell.fill = _ejFill("0284C7");
+        cell.font = _ejFont({ bold: true, size: 10.5, color: "FFFFFF" });
+        cell.alignment = _ejAlign();
+        cell.border = _ejBorder("000000");
+      });
+
+      const list = Object.values(statsMap).sort((a, b) => (a.group || "Z").localeCompare(b.group || "Z") || a.name.localeCompare(b.name));
+      list.forEach((s, idx) => {
+        const rr = 4 + idx;
+        wsSum.getRow(rr).height = Math.max(20, Math.min(80, s.details.length * 14 + 8));
+        const vals = [s.name, s.group || "-", s.role || "-", s.present, s.leave, s.swap, s.cover, s.details.join(" | ") || "-"];
+        vals.forEach((v, i) => {
+          const cell = wsSum.getCell(rr, i + 1);
+          cell.value = v;
+          let bg = idx % 2 === 0 ? "FFFFFF" : "F8FAFC";
+          if (i === 4 && s.leave > 0) bg = "FEE2E2";
+          if (i === 5 && s.swap > 0) bg = "FEF3C7";
+          cell.fill = _ejFill(bg);
+          cell.font = _ejFont({ bold: (i === 0 || i === 3), size: 10, color: "0F172A" });
+          cell.alignment = _ejAlign(i === 7 ? "right" : "center", "middle", true);
+          cell.border = _ejBorder("CBD5E1");
+        });
+      });
+      [24, 11, 15, 13, 10, 10, 14, 48].forEach((w, i) => { wsSum.getColumn(i + 1).width = w; });
+
+      // Sheet 3: Leaves & Swaps Log
+      if (logRows.length) {
+        const wsLog = wb.addWorksheet("Leaves & Swaps Log", { views: [{ rightToLeft: true, showGridLines: true }] });
+        const lh = ["التاريخ", "الوردية", "المجموعة", "الدور", "الموظف المجدول", "الحالة", "البديل / بدل مع مين"];
+        lh.forEach((h, i) => {
+          const cell = wsLog.getCell(1, i + 1);
+          cell.value = h;
+          cell.fill = _ejFill("0F2942");
+          cell.font = _ejFont({ bold: true, size: 10.5, color: "FFFFFF" });
+          cell.alignment = _ejAlign();
+          cell.border = _ejBorder("000000");
+        });
+        logRows.forEach((arr, idx) => {
+          arr.forEach((v, i) => {
+            const cell = wsLog.getCell(2 + idx, i + 1);
+            cell.value = v;
+            cell.fill = _ejFill(arr[5] === "إجازة" ? "FEE2E2" : "FEF3C7");
+            cell.font = _ejFont({ bold: (i === 4 || i === 5), size: 10, color: "0F172A" });
+            cell.alignment = _ejAlign();
+            cell.border = _ejBorder("CBD5E1");
+          });
+        });
+        [14, 10, 11, 14, 24, 12, 26].forEach((w, i) => { wsLog.getColumn(i + 1).width = w; });
+      }
+
+      ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+      await _ejDownload(wb, `DPW_Staff_Attendance_Roster_${ym}.xlsx`);
+      showToast(lang === "en" ? `Staff report exported (${ym})` : `تم تصدير تقرير الموظفين والحضور لشهر (${ym}) باللوجو`, "success");
+    }
+
+    // =========================================================================
+    // YARD MAP SCHEMATIC MODULE (40' = 2x20', FULL-BAY ALLOCATION, NO CONTAINER #)
+    // =========================================================================
+    const YM_BLOCKS = {
+      "200": { type: "v", side: "l", rows: ["H","G","F","E","D","C","B","A"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37] },
+      "210": { type: "v", side: "r", rows: ["A","B","C","D","E","F","G","H"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37] },
+      "220": { type: "v", side: "l", rows: ["H","G","F","E","D","C","B","A"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37] },
+      "230": { type: "v", side: "r", rows: ["A","B","C","D","E","F","G"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37] },
+      "250": { type: "v", side: "l", rows: ["F","E","D","C","B","A"], oddBays: [1,3,5,7,9,11,13,15,17,19] },
+      "240": { type: "v", side: "r", rows: ["A","B","C","D","E","F"], oddBays: [1,3,5,7,9,11,13,15,17,19] },
+      "110": { type: "h", rows: ["D","C","B","A"], oddBays: [15,13,11,9,7,5,3,1] },
+      "100": { type: "h", rows: ["D","C","B","A"], oddBays: [13,11,9,7,5,3,1] },
+      "400": { type: "v", side: "l", rows: ["A","B","C","D","E","F","G","H","I"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41] },
+      "410": { type: "v", side: "r", rows: ["A","B","C","D","E","F","G","H","I"], oddBays: [1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41] },
+      "120": { type: "h", rows: ["D","C","B","A"], oddBays: [15,13,11,9,7,5,3,1] }
+    };
+
+    function ymGetDefaultBays() {
+      // Exact initial allocation from the user's schematic (image_e03fa2.png)
+      return {
+        "200": [
+          { bays: [1,3], even: "02", size: 40, label: "ACE 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [5,7], even: "06", size: 40, label: "OWSS 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "BMC 40HC", agency: "BMC", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "WRM 40HC", agency: "Worms", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "ACE 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [21], even: "", size: 20, label: "DUB 20DC", agency: "ORCA", tiers: 5, color: "yellow" },
+          { bays: [23,25], even: "24", size: 40, label: "SID 40HC  WPS 40  LOT 40", agency: "CPI", tiers: 5, color: "" },
+          { bays: [27], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [29,31], even: "30", size: 40, label: "BMC 40HC", agency: "BMC", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "WFF 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [37], even: "", size: 20, label: "SSL 20DC", agency: "B&G", tiers: 5, color: "" }
+        ],
+        "210": [
+          { bays: [1,3], even: "02", size: 40, label: "ACE 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [5,7], even: "06", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "BMC 40HC", agency: "BMC", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "ACE 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [21], even: "", size: 20, label: "DUB 20DC", agency: "ORCA", tiers: 5, color: "yellow" },
+          { bays: [23,25], even: "24", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [27], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [29,31], even: "30", size: 40, label: "BMC 40HC", agency: "BMC", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "WFF 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [37], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" }
+        ],
+        "220": [
+          { bays: [1,3], even: "02", size: 40, label: "EMK 40HC", agency: "ORCA", tiers: 5, color: "" },
+          { bays: [5], even: "", size: 20, label: "SLS 20DC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [7], even: "", size: 20, label: "ACE 20DC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "SEA", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "SWS 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "EMK 40HC", agency: "ORCA", tiers: 5, color: "" },
+          { bays: [21], even: "", size: 20, label: "HESL 20DC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [23], even: "", size: 20, label: "ACE 20DC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [25,27], even: "26", size: 40, label: "XER 40HC", agency: "AL Fath", tiers: 5, color: "yellow" },
+          { bays: [29,31], even: "30", size: 40, label: "ZAM 40HC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [37], even: "", size: 20, label: "EMK 20DC", agency: "ORCA", tiers: 5, color: "" }
+        ],
+        "230": [
+          { bays: [1,3], even: "02", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [5], even: "", size: 20, label: "SLS 20DC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [7], even: "", size: 20, label: "ACE 20DC", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "EMK 40HC", agency: "ORCA", tiers: 5, color: "" },
+          { bays: [21], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [23], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [25,27], even: "26", size: 40, label: "XER 40HC", agency: "AL Fath", tiers: 5, color: "yellow" },
+          { bays: [29,31], even: "30", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [37], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" }
+        ],
+        "250": [
+          { bays: [1,3], even: "02", size: 40, label: "DMG STACK", agency: "", tiers: 4, color: "red" },
+          { bays: [5,7], even: "06", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "yellow" },
+          { bays: [13,15], even: "14", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "", agency: "", tiers: 5, color: "" }
+        ],
+        "240": [
+          { bays: [1,3], even: "02", size: 40, label: "DMG STACK", agency: "", tiers: 4, color: "red" },
+          { bays: [5,7], even: "06", size: 40, label: "JSS / SSL 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "yellow" },
+          { bays: [13,15], even: "14", size: 40, label: "SLS 40HC", agency: "B&G", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "SSL 40HC", agency: "B&G", tiers: 5, color: "" }
+        ],
+        "110": [
+          { bays: [15,13], even: "14", size: 40, label: "JPL\nZOS\nWZS\nASL\nOPSL", agency: "ORCA", tiers: 5, color: "" },
+          { bays: [11], even: "", size: 20, label: "ACL\nOPSL\nBOX\nSWS\nXSL\nLOT\nSID\nWFF", agency: "CPI", tiers: 5, color: "" },
+          { bays: [9], even: "", size: 20, label: "ILS\nSKY\nACL\nJSS", agency: "MLS", tiers: 5, color: "" },
+          { bays: [7,5], even: "06", size: 40, label: "HESL 40\nMSSE\nOCE 40\nCPI\nO.T\nOCT\nASL\nBURQ", agency: "CPI", tiers: 5, color: "" },
+          { bays: [3], even: "", size: 20, label: "VRM 20", agency: "Worms", tiers: 5, color: "" },
+          { bays: [1], even: "", size: 20, label: "ZEN 20DC\nASL 20\nOCT", agency: "AL Fath", tiers: 5, color: "" }
+        ],
+        "100": [
+          { bays: [13,11], even: "12", size: 40, label: "XSL 40HC\nEVC 40", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [9], even: "", size: 20, label: "VRM\nBMC\nEMK\nFDX\nXSL\nJSS\nXER", agency: "Worms", tiers: 5, color: "" },
+          { bays: [7,5], even: "06", size: 40, label: "ESL 40HC\nBOX\nMAX", agency: "AL Fath", tiers: 5, color: "" },
+          { bays: [3], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [1], even: "", size: 20, label: "SLF\nSKY\nILS\nWVR\nOCT\nFATH", agency: "AL Fath", tiers: 5, color: "" }
+        ],
+        "400": [
+          { bays: [1,3], even: "02", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [5,7], even: "06", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [21,23], even: "22", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [25], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [29,31], even: "30", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [37,39], even: "38", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [41], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" }
+        ],
+        "410": [
+          { bays: [1,3], even: "02", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [5,7], even: "06", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [9,11], even: "10", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [13,15], even: "14", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [17,19], even: "18", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [21,23], even: "22", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [25], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [29,31], even: "30", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [33,35], even: "34", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [37,39], even: "38", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [41], even: "", size: 20, label: "", agency: "", tiers: 5, color: "" }
+        ],
+        "120": [
+          { bays: [15,13], even: "14", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [11,9], even: "10", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [7,5], even: "06", size: 40, label: "", agency: "", tiers: 5, color: "" },
+          { bays: [3,1], even: "02", size: 40, label: "", agency: "", tiers: 5, color: "" }
+        ]
+      };
+    }
+
+    const YM_AGENCY_COLORS = {
+      "AL Fath": "#0284c7", "MLS": "#7c3aed", "B&G": "#16a34a", "Lotus": "#db2777",
+      "BMC": "#d97706", "Worms": "#0891b2", "ORCA": "#dc2626", "CPI": "#4f46e5", "EBHAAR": "#059669"
+    };
+    let ymCurrentZoom = 0.92;
+    let ymEditingCtx = null;
+
+    function escJs(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    function ymEnsureBays() {
+      if (!meta.yardBays || typeof meta.yardBays !== "object" || !Object.keys(meta.yardBays).length) {
+        meta.yardBays = ymGetDefaultBays();
+      }
+      return meta.yardBays;
+    }
+
+    function ymAgencyColor(ag) {
+      if (!ag) return "#64748b";
+      if (YM_AGENCY_COLORS[ag]) return YM_AGENCY_COLORS[ag];
+      let h = 0; for (let i = 0; i < ag.length; i++) h = (h * 31 + ag.charCodeAt(i)) % 360;
+      return `hsl(${h}, 60%, 44%)`;
+    }
+
+    function ymZoom(delta) {
+      ymCurrentZoom = Math.min(1.5, Math.max(0.45, Number((ymCurrentZoom + delta).toFixed(2))));
+      const w = document.getElementById("ymCanvasWrap");
+      const lbl = document.getElementById("ymZoomLbl");
+      if (w) w.style.transform = `scale(${ymCurrentZoom})`;
+      if (lbl) lbl.textContent = Math.round(ymCurrentZoom * 100) + "%";
+    }
+    function ymResetZoom() { ymCurrentZoom = 1; ymZoom(0); }
+
+    function ymClearFilter() {
+      const fa = document.getElementById("ymFilterAgency");
+      const fl = document.getElementById("ymFilterLine");
+      if (fa) fa.value = "ALL";
+      if (fl) fl.value = "ALL";
+      renderYardMapPage();
+    }
+    function ymQuickFilterAgency(ag) {
+      const fa = document.getElementById("ymFilterAgency");
+      if (fa) fa.value = (fa.value === ag) ? "ALL" : ag;
+      const fl = document.getElementById("ymFilterLine");
+      if (fl) fl.value = "ALL";
+      renderYardMapPage();
+    }
+
+    function ymBayMatches(seg, fAg, fLn) {
+      if (!seg) return false;
+      const lbl = (seg.label || "").toUpperCase();
+      if (fAg !== "ALL" && seg.agency !== fAg) return false;
+      if (fLn !== "ALL") {
+        const shortLn = fLn.replace(/^[^-]+-/, "").trim().toUpperCase();
+        if (!lbl.includes(shortLn) && !lbl.includes(fLn.toUpperCase())) return false;
+      }
+      return Boolean(seg.label || seg.agency);
+    }
+
+    function ymGetBayCapacityTeu(blk, seg) {
+      const def = YM_BLOCKS[blk];
+      if (!def || !seg) return 0;
+      const rows = def.rows.length;
+      const tiers = Number(seg.tiers) || 5;
+      const bayTeuFactor = seg.size === 40 ? 2 : 1; // 40' = 2x20' TEU
+      return rows * tiers * bayTeuFactor;
+    }
+
+    function renderYardMapPage() {
+      const wrap = document.getElementById("ymCanvasWrap");
+      if (!wrap) return;
+      const data = ymEnsureBays();
+
+      const faEl = document.getElementById("ymFilterAgency");
+      const flEl = document.getElementById("ymFilterLine");
+      const allAgs = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
+      const prevAg = faEl ? faEl.value || "ALL" : "ALL";
+      const prevLn = flEl ? flEl.value || "ALL" : "ALL";
+      if (faEl) faEl.innerHTML = `<option value="ALL">كل الوكالات</option>` + allAgs.map(a => `<option value="${escHtml(a)}" ${a === prevAg ? "selected" : ""}>${escHtml(a)}</option>`).join("");
+      const allLines = getAllLinesWithAgency().filter(x => prevAg === "ALL" || x.agency === prevAg);
+      if (flEl) flEl.innerHTML = `<option value="ALL">كل الخطوط</option>` + allLines.map(x => `<option value="${escHtml(x.line)}" ${x.line === prevLn ? "selected" : ""}>${escHtml(x.line)}</option>`).join("");
+
+      const fAg = faEl ? faEl.value : "ALL";
+      const fLn = flEl ? flEl.value : "ALL";
+      const hasFilter = (fAg !== "ALL" || fLn !== "ALL");
+
+      // Totals & filter matches
+      let totalTeuCap = 0, assignedTeuCap = 0, total40Bays = 0, total20Bays = 0;
+      const agCounts = {};
+      const matchLocs = {};
+      Object.entries(data).forEach(([blk, segs]) => {
+        (segs || []).forEach(seg => {
+          const cap = ymGetBayCapacityTeu(blk, seg);
+          totalTeuCap += cap;
+          if (seg.size === 40) total40Bays++; else total20Bays++;
+          if (seg.label || seg.agency) {
+            assignedTeuCap += cap;
+            if (seg.agency) agCounts[seg.agency] = (agCounts[seg.agency] || 0) + 1;
+          }
+          if (hasFilter && ymBayMatches(seg, fAg, fLn)) {
+            if (!matchLocs[blk]) matchLocs[blk] = [];
+            const bayTag = seg.size === 40 ? `${seg.even || seg.bays.join("+")} (40')` : `${String(seg.bays[0]).padStart(2,"0")} (20')`;
+            matchLocs[blk].push(bayTag);
+          }
+        });
+      });
+
+      const capStrip = document.getElementById("ymCapStrip");
+      if (capStrip) {
+        capStrip.innerHTML = `
+          <div class="ym-cap-card">إجمالي السعة التصميمية للرصات: <span style="color:#0284c7;">${totalTeuCap.toLocaleString()} TEU</span></div>
+          <div class="ym-cap-card">السعة المخصصة للخطوط: <span style="color:#16a34a;">${assignedTeuCap.toLocaleString()} TEU</span></div>
+          <div class="ym-cap-card">رصات 40' (مكان 20'×2): <span style="color:#0f2942;">${total40Bays}</span> • رصات 20': <span style="color:#0f2942;">${total20Bays}</span></div>
+        `;
+      }
+
+      const legEl = document.getElementById("ymLegend");
+      if (legEl) {
+        legEl.innerHTML = allAgs.map(ag => `<button type="button" class="ym-leg-chip ${fAg === ag ? "active" : ""}" onclick="ymQuickFilterAgency('${escJs(ag)}')">
+          <span class="ym-leg-dot" style="background:${ymAgencyColor(ag)};"></span>${escHtml(ag)} <span style="opacity:.7;">(${agCounts[ag] || 0})</span>
+        </button>`).join("");
+      }
+
+      const guideEl = document.getElementById("ymGuideBanner");
+      if (guideEl) {
+        if (hasFilter) {
+          const target = fLn !== "ALL" ? fLn : fAg;
+          const parts = Object.entries(matchLocs).map(([blk, arr]) => `بلوك ${blk}: [${arr.join(" , ")}]`);
+          guideEl.innerHTML = parts.length
+            ? `📍 الخط / الوكالة <strong>${escHtml(target)}</strong> ← الرصات المخصصة للتحميل والتعتيق: ${escHtml(parts.join("  •  "))}`
+            : `ℹ️ لا توجد رصات مخصصة حالياً لـ <strong>${escHtml(target)}</strong> — اضغط على أي رصة لتخصيصها.`;
+        } else {
+          guideEl.innerHTML = `💡 اضغط على أي رصة لتعديل اسم الخط أو دمجها كـ <strong>40' (مكان حويتين 20')</strong> أو تقسيمها لـ <strong>20' منفصلتين</strong> أو تمييزها بالأصفر. (بدون أرقام حاويات)`;
+        }
+      }
+
+      const colorCls = (seg) => {
+        if (!seg || !seg.color) return "";
+        return "ym-slot-" + seg.color;
+      };
+
+      const renderVBlock = (blk) => {
+        const def = YM_BLOCKS[blk];
+        const segs = data[blk] || [];
+        const nRows = def.rows.length;
+        const isLeft = def.side === "l";
+        let html = `<div class="ym-vb"><table class="ym-vb-table"><thead><tr>`;
+        if (isLeft) html += `<th></th><th></th><th></th>`;
+        def.rows.forEach(r => { html += `<th class="ym-row-hdr">${r}</th>`; });
+        if (!isLeft) html += `<th></th><th></th><th></th>`;
+        html += `</tr></thead><tbody>`;
+
+        // Calculate total body rows
+        let rowCursor = 0;
+        const totalRows = segs.reduce((s, x) => s + (x.size === 40 ? 2 : 1), 0);
+        const badgeStart = Math.max(0, Math.floor(totalRows / 2) - 2);
+        const badgeSpan = Math.min(4, totalRows);
+
+        segs.forEach((seg, segIdx) => {
+          const is40 = seg.size === 40;
+          const span = is40 ? 2 : 1;
+          const cap = ymGetBayCapacityTeu(blk, seg);
+          const match = !hasFilter || ymBayMatches(seg, fAg, fLn);
+          const cls = `ym-slot ${is40 ? "ym-slot-40" : "ym-slot-20"} ${colorCls(seg)} ${hasFilter ? (match ? "ym-slot-hl" : "ym-slot-dim") : ""}`;
+          const opTxt = seg.op === "off" ? " [تعتيق فقط]" : (seg.op === "on" ? " [تحميل فقط]" : "");
+          const tip = `بلوك ${blk} | باي ${is40 ? (seg.even || seg.bays.join("+")) : seg.bays[0]} (${seg.size}') | السعة: ${cap} TEU (${seg.tiers || 5} طبقات)${opTxt}${seg.note ? "\n" + seg.note : ""}`;
+          const labelHtml = seg.label ? `${escHtml(seg.label)}` : "";
+          const tierHtml = (seg.label && seg.tiers) ? `<span class="ym-tier-tag">${cap} TEU • ${seg.tiers}T</span>` : "";
+
+          html += `<tr>`;
+          if (isLeft) {
+            if (rowCursor === badgeStart) html += `<td class="ym-blk-badge" rowspan="${badgeSpan}">${blk}</td>`;
+            else if (rowCursor < badgeStart || rowCursor >= badgeStart + badgeSpan) html += `<td></td>`;
+            html += `<td class="ym-bay-even" rowspan="${span}">${is40 ? (seg.even || "") : ""}</td>`;
+            html += `<td class="ym-bay-odd">${String(seg.bays[0]).padStart(2, "0")}</td>`;
+          }
+          html += `<td class="${cls}" colspan="${nRows}" rowspan="${span}" title="${escHtml(tip)}" onclick="openYmBayModal('${blk}',${segIdx})">${labelHtml}${tierHtml}</td>`;
+          if (!isLeft) {
+            html += `<td class="ym-bay-odd">${String(seg.bays[0]).padStart(2, "0")}</td>`;
+            html += `<td class="ym-bay-even" rowspan="${span}">${is40 ? (seg.even || "") : ""}</td>`;
+            if (rowCursor === badgeStart) html += `<td class="ym-blk-badge" rowspan="${badgeSpan}">${blk}</td>`;
+            else if (rowCursor < badgeStart || rowCursor >= badgeStart + badgeSpan) html += `<td></td>`;
+          }
+          html += `</tr>`;
+
+          if (is40) {
+            rowCursor++;
+            html += `<tr>`;
+            if (isLeft) {
+              if (rowCursor === badgeStart) html += `<td class="ym-blk-badge" rowspan="${badgeSpan}">${blk}</td>`;
+              else if (rowCursor < badgeStart || rowCursor >= badgeStart + badgeSpan) html += `<td></td>`;
+              html += `<td class="ym-bay-odd">${String(seg.bays[1]).padStart(2, "0")}</td>`;
+            } else {
+              html += `<td class="ym-bay-odd">${String(seg.bays[1]).padStart(2, "0")}</td>`;
+              if (rowCursor === badgeStart) html += `<td class="ym-blk-badge" rowspan="${badgeSpan}">${blk}</td>`;
+              else if (rowCursor < badgeStart || rowCursor >= badgeStart + badgeSpan) html += `<td></td>`;
+            }
+            html += `</tr>`;
+          }
+          rowCursor++;
+        });
+        html += `</tbody></table></div>`;
+        return html;
+      };
+
+      const renderHBlock = (blk) => {
+        const def = YM_BLOCKS[blk];
+        const segs = data[blk] || [];
+        const nRows = def.rows.length;
+        const totalCols = segs.reduce((s, x) => s + (x.size === 40 ? 2 : 1), 0);
+        let html = `<div class="ym-vb"><table class="ym-vb-table"><tbody>`;
+        // Slot row (vertical letters on right)
+        def.rows.forEach((lt, rIdx) => {
+          html += `<tr>`;
+          if (rIdx === 0) {
+            segs.forEach((seg, segIdx) => {
+              const is40 = seg.size === 40;
+              const cap = ymGetBayCapacityTeu(blk, seg);
+              const match = !hasFilter || ymBayMatches(seg, fAg, fLn);
+              const cls = `ym-hb-slot ${colorCls(seg)} ${hasFilter ? (match ? "ym-slot-hl" : "ym-slot-dim") : ""}`;
+              const tip = `بلوك ${blk} | باي ${is40 ? (seg.even || seg.bays.join("+")) : seg.bays[0]} (${seg.size}') | السعة: ${cap} TEU`;
+              html += `<td class="${cls}" colspan="${is40 ? 2 : 1}" rowspan="${nRows}" title="${escHtml(tip)}" onclick="openYmBayModal('${blk}',${segIdx})">${escHtml(seg.label || "")}</td>`;
+            });
+          }
+          html += `<td class="ym-hb-row">${lt}</td></tr>`;
+        });
+        // Odd bay numbers row
+        html += `<tr>`;
+        segs.forEach(seg => {
+          html += `<td class="ym-hb-odd">${String(seg.bays[0]).padStart(2, "0")}</td>`;
+          if (seg.size === 40) html += `<td class="ym-hb-odd">${String(seg.bays[1]).padStart(2, "0")}</td>`;
+        });
+        html += `<td></td></tr>`;
+        // Even bay numbers row
+        html += `<tr>`;
+        segs.forEach(seg => {
+          html += `<td class="ym-hb-even" colspan="${seg.size === 40 ? 2 : 1}">${seg.size === 40 ? (seg.even || "") : ""}</td>`;
+        });
+        html += `<td></td></tr>`;
+        // Block number badge
+        html += `<tr><td colspan="${totalCols}" style="text-align:center;padding-top:2px;"><span class="ym-blk-badge" style="display:inline-block;min-width:60px;">${blk}</span></td><td></td></tr>`;
+        html += `</tbody></table></div>`;
+        return html;
+      };
+
+      wrap.innerHTML = `
+        <div class="ym-yard-board">
+          <div style="font-size:13px;font-weight:900;color:#0f2942;margin-bottom:8px;text-align:right;direction:rtl;">الساحة الرئيسية — Main Yard (تصميم مطابق للرسمة الهندسية)</div>
+          <div class="ym-yard-row" style="align-items:flex-end;">
+            <div class="ym-pair">${renderVBlock("200")}${renderVBlock("210")}</div>
+            <div class="ym-pair">${renderVBlock("220")}${renderVBlock("230")}</div>
+            <div class="ym-pair">${renderVBlock("250")}${renderVBlock("240")}</div>
+          </div>
+          <div class="ym-yard-row" style="margin-top:16px; padding-left:26px; gap:86px;">
+            ${renderHBlock("110")}
+            ${renderHBlock("100")}
+          </div>
+          <div style="margin:22px 0 8px;border-top:2px dashed #cbd5e1;padding-top:12px;font-size:13px;font-weight:900;color:#0f2942;text-align:right;direction:rtl;">الساحة الجديدة 1 — New Yard 1 (بلوكات 400 / 410 / 120)</div>
+          <div class="ym-yard-row" style="gap:34px; align-items:flex-end;">
+            <div class="ym-pair">${renderVBlock("400")}${renderVBlock("410")}</div>
+            ${renderHBlock("120")}
+          </div>
+        </div>
+      `;
+      wrap.style.transform = `scale(${ymCurrentZoom})`;
+    }
+
+    function openYmBayModal(blk, segIdx) {
+      const segs = ymEnsureBays()[blk] || [];
+      const seg = segs[segIdx];
+      if (!seg) return;
+      ymEditingCtx = { blk, segIdx };
+      const title = document.getElementById("ymModalTitle");
+      const bayName = seg.size === 40 ? `باي ${seg.even || seg.bays.join("+")} (${seg.bays[0]} + ${seg.bays[1]})` : `باي ${String(seg.bays[0]).padStart(2,"0")}`;
+      if (title) title.textContent = `تخصيص: بلوك ${blk} — ${bayName}`;
+
+      const szSel = document.getElementById("ymModalBaySize");
+      if (szSel) szSel.value = String(seg.size || 20);
+      const colSel = document.getElementById("ymModalColor");
+      if (colSel) colSel.value = seg.color || "";
+      const lblEl = document.getElementById("ymModalLabel");
+      if (lblEl) lblEl.value = seg.label || "";
+      const trEl = document.getElementById("ymModalTiers");
+      if (trEl) trEl.value = seg.tiers || 5;
+      const opSel = document.getElementById("ymModalOp");
+      if (opSel) opSel.value = seg.op || "both";
+      const noteEl = document.getElementById("ymModalNote");
+      if (noteEl) noteEl.value = seg.note || "";
+
+      const agSel = document.getElementById("ymModalAgency");
+      const allAgs = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
+      if (agSel) agSel.innerHTML = `<option value="">-- بدون وكالة محددة --</option>` + allAgs.map(a => `<option value="${escHtml(a)}" ${a === seg.agency ? "selected" : ""}>${escHtml(a)}</option>`).join("");
+
+      const capHint = document.getElementById("ymModalCapHint");
+      if (capHint) {
+        const cap = ymGetBayCapacityTeu(blk, seg);
+        capHint.textContent = `السعة التقديرية للرصة الحالية: ${cap} TEU (${YM_BLOCKS[blk].rows.length} صفوف × ${seg.tiers || 5} طبقات × ${seg.size === 40 ? "2 TEU" : "1 TEU"})`;
+      }
+      document.getElementById("ymEditModal").classList.add("show");
+    }
+
+    function closeYmModal() {
+      const m = document.getElementById("ymEditModal");
+      if (m) m.classList.remove("show");
+      ymEditingCtx = null;
+    }
+
+    function ymSaveCurrentBay() {
+      if (!ymEditingCtx) return;
+      const { blk, segIdx } = ymEditingCtx;
+      const segs = ymEnsureBays()[blk];
+      const seg = segs[segIdx];
+      if (!seg) return;
+
+      const newSize = Number((document.getElementById("ymModalBaySize") || {}).value) || 20;
+      const color = (document.getElementById("ymModalColor") || {}).value || "";
+      const label = ((document.getElementById("ymModalLabel") || {}).value || "").trim();
+      const agency = (document.getElementById("ymModalAgency") || {}).value || "";
+      const tiers = Math.min(7, Math.max(1, Number((document.getElementById("ymModalTiers") || {}).value) || 5));
+      const op = (document.getElementById("ymModalOp") || {}).value || "both";
+      const note = ((document.getElementById("ymModalNote") || {}).value || "").trim();
+
+      if (newSize === 20 && seg.size === 40 && seg.bays.length === 2) {
+        // Split 40' bay into two independent 20' bays!
+        segs.splice(segIdx, 1,
+          { bays: [seg.bays[0]], even: "", size: 20, label, agency, tiers, color, op, note },
+          { bays: [seg.bays[1]], even: "", size: 20, label: "", agency: "", tiers, color: "", op: "both", note: "" }
+        );
+      } else if (newSize === 40 && seg.size === 20) {
+        // Merge with next 20' bay if available
+        const nextSeg = segs[segIdx + 1];
+        if (nextSeg && nextSeg.size === 20) {
+          const b1 = seg.bays[0], b2 = nextSeg.bays[0];
+          const evenNum = String(Math.round((b1 + b2) / 2)).padStart(2, "0");
+          segs.splice(segIdx, 2, { bays: [b1, b2], even: evenNum, size: 40, label, agency, tiers, color, op, note });
+        } else {
+          const prevSeg = segs[segIdx - 1];
+          if (prevSeg && prevSeg.size === 20) {
+            const b1 = prevSeg.bays[0], b2 = seg.bays[0];
+            const evenNum = String(Math.round((b1 + b2) / 2)).padStart(2, "0");
+            segs.splice(segIdx - 1, 2, { bays: [b1, b2], even: evenNum, size: 40, label, agency, tiers, color, op, note });
+          } else {
+            showToast("مفيش باي 20' مجاور لدمجه كـ 40'", "warn");
+            Object.assign(seg, { label, agency, tiers, color, op, note });
+          }
+        }
+      } else {
+        Object.assign(seg, { label, agency, tiers, color, op, note });
+      }
+
+      persistMeta();
+      closeYmModal();
+      renderYardMapPage();
+      renderEntryYardSuggestions();
+      showToast("تم حفظ تخصيص الرصة بنجاح", "success");
+    }
+
+    function ymClearCurrentBay() {
+      if (!ymEditingCtx) return;
+      const { blk, segIdx } = ymEditingCtx;
+      const seg = ymEnsureBays()[blk][segIdx];
+      if (!seg) return;
+      Object.assign(seg, { label: "", agency: "", color: "", op: "both", note: "" });
+      persistMeta();
+      closeYmModal();
+      renderYardMapPage();
+      renderEntryYardSuggestions();
+      showToast("تم تفريغ الرصة", "success");
+    }
+
+    function ymResetToSchematic() {
+      meta.yardBays = ymGetDefaultBays();
+      persistMeta();
+      renderYardMapPage();
+      renderEntryYardSuggestions();
+      showToast("تمت استعادة رسمة الساحة الأساسية بنجاح", "success");
+    }
+
+    let ymClearArmed = false;
+    function ymClearAllConfirm() {
+      if (!ymClearArmed) {
+        ymClearArmed = true;
+        showToast("اضغط (مسح الكل) مرة تانية خلال 5 ثوانٍ للتأكيد", "warn");
+        setTimeout(() => { ymClearArmed = false; }, 5000);
+        return;
+      }
+      ymClearArmed = false;
+      const data = ymEnsureBays();
+      Object.values(data).forEach(segs => segs.forEach(s => { s.label = ""; s.agency = ""; s.color = ""; s.note = ""; }));
+      persistMeta();
+      renderYardMapPage();
+      renderEntryYardSuggestions();
+      showToast("تم تفريغ كل تخصيصات الساحة", "success");
+    }
+
+    // === IDEA 1: LIVE YARD SUGGESTIONS IN SHIFT ENTRY ===
+    function renderEntryYardSuggestions() {
+      const box = document.getElementById("entryYardSuggestions");
+      if (!box) return;
+      const moves = (typeof confirmedMoves !== "undefined" && Array.isArray(confirmedMoves)) ? confirmedMoves : [];
+      if (!moves.length) { box.innerHTML = ""; return; }
+      const data = ymEnsureBays();
+      const needed = new Map();
+      moves.forEach(m => {
+        const ag = m.agency || findAgencyForLine(m.line, "");
+        const ln = (m.line || "").replace(/^[^-]+-/, "").trim();
+        const sz = String(m.type || "").startsWith("20") ? 20 : 40;
+        const key = `${ln || ag}|${sz}`;
+        if (!needed.has(key)) needed.set(key, { ag, ln, sz, cnt: 0 });
+        needed.get(key).cnt += Number(m.qty) || 1;
+      });
+
+      const items = [];
+      needed.forEach(item => {
+        const hits = [];
+        Object.entries(data).forEach(([blk, segs]) => {
+          (segs || []).forEach(seg => {
+            if (!seg.label) return;
+            const lbl = seg.label.toUpperCase();
+            const matchLn = item.ln && lbl.includes(item.ln.toUpperCase());
+            const matchAg = !matchLn && item.ag && seg.agency === item.ag;
+            if ((matchLn || matchAg) && seg.size === item.sz) {
+              const bTag = seg.size === 40 ? (seg.even || seg.bays.join("+")) : String(seg.bays[0]).padStart(2, "0");
+              hits.push(`${blk}:${bTag}`);
+            }
+          });
+        });
+        if (hits.length) {
+          items.push(`<strong>${escHtml(item.ln || item.ag)} (${item.sz}')</strong> ← ${escHtml(hits.slice(0, 4).join(" ، "))}`);
+        }
+      });
+
+      box.innerHTML = items.length
+        ? `<div class="ym-sugg-box">📍 <strong>الرصات المقترحة من خريطة الساحة:</strong> ${items.join(" &nbsp;|&nbsp; ")}</div>`
+        : "";
+    }
+
   </script>
+
+  <!-- Yard Map Bay Edit Modal -->
+  <div id="ymEditModal" class="modal-bg" onclick="if(event.target===this)closeYmModal()">
+    <div class="modal-card" style="max-width:490px;">
+      <div class="modal-head">
+        <h3 id="ymModalTitle" style="margin:0;">تخصيص الرصة (Bay)</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeYmModal()">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>نوع الرصة / المقاس</label>
+          <select id="ymModalBaySize">
+            <option value="40">40 قدم (مدمجة مكان حويتين 20')</option>
+            <option value="20">20 قدم (منفصلة)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>لون التمييز</label>
+          <select id="ymModalColor">
+            <option value="">أبيض (عادي)</option>
+            <option value="yellow">أصفر (أولوية / شحن)</option>
+            <option value="blue">أزرق فاتح</option>
+            <option value="green">أخضر فاتح</option>
+            <option value="orange">برتقالي فاتح</option>
+            <option value="red">أحمر (دامدج)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>اسم الخط / النص الظاهر داخل الرصة (مثال: ACE 40HC)</label>
+        <textarea id="ymModalLabel" rows="2" placeholder="اكتب اسم الخط أو الخطوط المخصصة للرصة..." style="font-weight:800;"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>الوكالة الملاحية (للفلتر والاقتراح التلقائي)</label>
+          <select id="ymModalAgency"></select>
+        </div>
+        <div class="field">
+          <label>طبقات الارتفاع (Max Tiers)</label>
+          <input type="number" id="ymModalTiers" min="1" max="7" value="5" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>نوع التشغيل</label>
+          <select id="ymModalOp">
+            <option value="both">تحميل وتعتيق</option>
+            <option value="off">تعتيق فقط (Lift Off)</option>
+            <option value="on">تحميل فقط (Lift On)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ملاحظة (اختياري)</label>
+          <input type="text" id="ymModalNote" placeholder="مثال: أولوية للشحن" />
+        </div>
+      </div>
+      <div id="ymModalCapHint" style="font-size:11.5px; color:#475569; font-weight:700; margin-top:-4px;"></div>
+      <div class="row-flex" style="justify-content:space-between; margin-top:14px;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="ymClearCurrentBay()"><i class="fa-solid fa-eraser"></i> تفريغ الرصة</button>
+        <div class="row-flex" style="margin:0;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeYmModal()">إلغاء</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="ymSaveCurrentBay()"><i class="fa-solid fa-floppy-disk"></i> حفظ التخصيص</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
