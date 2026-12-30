@@ -8827,7 +8827,8 @@
 
       const agSel = document.getElementById("ymModalAgency");
       const allAgs = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
-      if (agSel) agSel.innerHTML = `<option value="">-- بدون وكالة محددة --</option>` + allAgs.map(a => `<option value="${escHtml(a)}" ${a === seg.agency ? "selected" : ""}>${escHtml(a)}</option>`).join("");
+      if (agSel) agSel.innerHTML = `<option value="">-- كل الوكالات --</option>` + allAgs.map(a => `<option value="${escHtml(a)}" ${a === seg.agency ? "selected" : ""}>${escHtml(a)}</option>`).join("");
+      ymModalPopulateLinePick(seg.agency || "");
 
       const capHint = document.getElementById("ymModalCapHint");
       if (capHint) {
@@ -8835,6 +8836,67 @@
         capHint.textContent = `السعة التقديرية للرصة الحالية: ${cap} TEU (${YM_BLOCKS[blk].rows.length} صفوف × ${seg.tiers || 5} طبقات × ${seg.size === 40 ? "2 TEU" : "1 TEU"})`;
       }
       document.getElementById("ymEditModal").classList.add("show");
+    }
+
+
+    function ymModalPopulateLinePick(filterAgency = "") {
+      const lnSel = document.getElementById("ymModalLinePick");
+      if (!lnSel) return;
+      const lines = getAllLinesWithAgency().filter(x => !filterAgency || x.agency === filterAgency);
+      lnSel.innerHTML = `<option value="">-- اختر خط من خطوط النظام --</option>` +
+        lines.map(x => {
+          const shortNm = x.line.replace(/^[^-]+-/, "").trim();
+          return `<option value="${escHtml(x.line)}" data-agency="${escHtml(x.agency)}" data-short="${escHtml(shortNm)}">${escHtml(x.line)} (${escHtml(x.agency)})</option>`;
+        }).join("");
+    }
+
+    function ymModalOnAgencyChange() {
+      const ag = (document.getElementById("ymModalAgency") || {}).value || "";
+      ymModalPopulateLinePick(ag);
+    }
+
+    function ymModalOnLinePick(appendMode) {
+      const lnSel = document.getElementById("ymModalLinePick");
+      const lblEl = document.getElementById("ymModalLabel");
+      const agSel = document.getElementById("ymModalAgency");
+      const szSel = document.getElementById("ymModalBaySize");
+      if (!lnSel || !lblEl) return;
+      const opt = lnSel.options[lnSel.selectedIndex];
+      if (!opt || !opt.value) return;
+
+      const ag = opt.getAttribute("data-agency") || "";
+      const shortNm = (opt.getAttribute("data-short") || opt.value).toUpperCase();
+      const baySz = Number((szSel && szSel.value) || 40);
+      const szTag = baySz === 40 ? "40HC" : "20DC";
+      const token = `${shortNm} ${szTag}`;
+
+      // Auto-select agency if empty
+      if (ag && agSel && !agSel.value) {
+        agSel.value = ag;
+      }
+
+      if (appendMode) {
+        const cur = lblEl.value.trim();
+        const isHoriz = ymEditingCtx && YM_BLOCKS[ymEditingCtx.blk] && YM_BLOCKS[ymEditingCtx.blk].type === "h";
+        const sep = isHoriz ? "\n" : "  ";
+        if (!cur) lblEl.value = token;
+        else if (!cur.toUpperCase().includes(shortNm)) lblEl.value = cur + sep + shortNm;
+      } else {
+        lblEl.value = token;
+      }
+    }
+
+    function ymModalRefreshCapHint() {
+      if (!ymEditingCtx) return;
+      const { blk } = ymEditingCtx;
+      const sz = Number((document.getElementById("ymModalBaySize") || {}).value) || 20;
+      const tiers = Number((document.getElementById("ymModalTiers") || {}).value) || 5;
+      const rows = YM_BLOCKS[blk].rows.length;
+      const cap = rows * tiers * (sz === 40 ? 2 : 1);
+      const capHint = document.getElementById("ymModalCapHint");
+      if (capHint) {
+        capHint.textContent = `السعة التقديرية للرصة الحالية: ${cap} TEU (${rows} صفوف × ${tiers} طبقات × ${sz === 40 ? "2 TEU" : "1 TEU"})`;
+      }
     }
 
     function closeYmModal() {
@@ -8985,7 +9047,7 @@
       <div class="grid-2">
         <div class="field">
           <label>نوع الرصة / المقاس</label>
-          <select id="ymModalBaySize">
+          <select id="ymModalBaySize" onchange="ymModalRefreshCapHint()">
             <option value="40">40 قدم (مدمجة مكان حويتين 20')</option>
             <option value="20">20 قدم (منفصلة)</option>
           </select>
@@ -9002,19 +9064,26 @@
           </select>
         </div>
       </div>
-      <div class="field">
-        <label>اسم الخط / النص الظاهر داخل الرصة (مثال: ACE 40HC)</label>
-        <textarea id="ymModalLabel" rows="2" placeholder="اكتب اسم الخط أو الخطوط المخصصة للرصة..." style="font-weight:800;"></textarea>
-      </div>
       <div class="grid-2">
         <div class="field">
-          <label>الوكالة الملاحية (للفلتر والاقتراح التلقائي)</label>
-          <select id="ymModalAgency"></select>
+          <label>الوكالة الملاحية (اختيار سريع)</label>
+          <select id="ymModalAgency" onchange="ymModalOnAgencyChange()"></select>
         </div>
         <div class="field">
           <label>طبقات الارتفاع (Max Tiers)</label>
           <input type="number" id="ymModalTiers" min="1" max="7" value="5" />
         </div>
+      </div>
+      <div class="field">
+        <label>اختر الخط الملاحي من خطوطك المسجلة</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="ymModalLinePick" onchange="ymModalOnLinePick(false)" style="flex:1;"></select>
+          <button type="button" class="btn btn-sm btn-primary" onclick="ymModalOnLinePick(true)" title="إضافة خط إضافي لنفس الرصة">+ إضافة للرصة</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>النص الظاهر داخل الرصة (يتملأ تلقائي من القائمة وممكن تعدله)</label>
+        <textarea id="ymModalLabel" rows="2" placeholder="اختر خط من القائمة بالأعلى..." style="font-weight:800;"></textarea>
       </div>
       <div class="grid-2">
         <div class="field">
