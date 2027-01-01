@@ -1275,14 +1275,19 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           <div class="grid-4">
             <div class="field">
               <label data-i18n="lbl_date">التاريخ</label>
-              <input type="date" id="recDate" required onchange="refreshCraneStreaks(); renderEntryLiveKpis(); autoFillCrewFromRoster();" />
+              <input type="date" id="recDate" required onchange="updateShiftPartUI(); refreshCraneStreaks(); renderEntryLiveKpis(); autoFillCrewFromRoster();" />
             </div>
             <div class="field">
               <label data-i18n="lbl_shift">الوردية</label>
-              <select id="recShift" required onchange="refreshCraneStreaks(); autoFillCrewFromRoster();">
+              <select id="recShift" required onchange="updateShiftPartUI(); refreshCraneStreaks(); autoFillCrewFromRoster();">
                 <option value="Day" data-i18n="opt_day">نهار (06:00 - 18:00)</option>
                 <option value="Night" data-i18n="opt_night">ليل (18:00 - 06:00)</option>
               </select>
+              <div id="recShiftPartWrap" style="display:none; margin-top:6px;">
+                <select id="recShiftPart" onchange="updateShiftPartHint();" style="width:100%; border:1.5px solid #0284c7; background:#f0f9ff; color:#0c4a6e; font-weight:700; border-radius:6px; padding:5px 8px; font-size:12px;">
+                </select>
+                <div id="recShiftPartHint" style="font-size:11px; color:#0369a1; font-weight:700; margin-top:4px; line-height:1.4;"></div>
+              </div>
             </div>
             <div class="field">
               <label data-i18n="lbl_supervisor">المشرف</label>
@@ -2689,6 +2694,114 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       const lastDay = new Date(y, m, 0).getDate();
       return d === lastDay;
     }
+    function isFirstDayOfMonth(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).trim())) return false;
+      const d = Number(String(dateStr).trim().split("-")[2]);
+      return d === 1;
+    }
+    function getNextDayIso(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).trim())) return "";
+      const [y, m, d] = String(dateStr).trim().split("-").map(Number);
+      const dt = new Date(y, m - 1, d + 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function getPrevDayIso(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr).trim())) return "";
+      const [y, m, d] = String(dateStr).trim().split("-").map(Number);
+      const dt = new Date(y, m - 1, d - 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function normalizeShiftPart(rawPart) {
+      const p = String(rawPart || "").trim().toUpperCase();
+      if (p === "P1" || p === "1") return "P1";
+      if (p === "P2" || p === "2") return "P2";
+      return "";
+    }
+    function getShiftDisplayLabel(rec, detailed = false) {
+      if (!rec) return "";
+      const sh = normalizeShiftSlot(rec.shift);
+      if (sh === "Day") return detailed ? (lang === "en" ? "Day (06:00 - 18:00)" : "نهار (06:00 - 18:00)") : t("opt_day_short");
+      const part = normalizeShiftPart(rec.shiftPart);
+      if (part === "P1") {
+        return lang === "en" ? "Night P1 (20:00 - 23:59)" : "ليل - تقفيلة 1 (20:00 - 23:59)";
+      }
+      if (part === "P2") {
+        return lang === "en" ? "Night P2 (00:00 - 08:00)" : "ليل - تقفيلة 2 (00:00 - 08:00)";
+      }
+      return detailed ? (lang === "en" ? "Night (18:00 - 06:00)" : "ليل (18:00 - 06:00)") : t("opt_night_short");
+    }
+    function updateShiftPartUI(forcePart) {
+      const wrap = document.getElementById("recShiftPartWrap");
+      const sel = document.getElementById("recShiftPart");
+      const dateEl = document.getElementById("recDate");
+      const shiftEl = document.getElementById("recShift");
+      if (!wrap || !sel || !dateEl || !shiftEl) return;
+      const date = String(dateEl.value || "").trim();
+      const shift = normalizeShiftSlot(shiftEl.value);
+      const prevVal = forcePart !== undefined ? normalizeShiftPart(forcePart) : normalizeShiftPart(sel.value);
+
+      if (shift === "Night" && isLastDayOfMonth(date)) {
+        const nextIso = getNextDayIso(date);
+        const oldYm = date.slice(0, 7);
+        const newYm = nextIso.slice(0, 7);
+        sel.innerHTML = lang === "en"
+          ? `<option value="P1">Closure 1 (20:00 - 23:59) → ${oldYm}</option>
+             <option value="P2">Closure 2 (00:00 - 08:00) → ${newYm}</option>`
+          : `<option value="P1">تقفيلة 1 (20:00 - 23:59) — الشهر القديم (${oldYm})</option>
+             <option value="P2">تقفيلة 2 (00:00 - 08:00) — الشهر الجديد (${newYm})</option>`;
+        sel.value = (prevVal === "P2") ? "P2" : "P1";
+        wrap.style.display = "block";
+        updateShiftPartHint();
+      } else if (shift === "Night" && isFirstDayOfMonth(date)) {
+        const ym = date.slice(0, 7);
+        sel.innerHTML = lang === "en"
+          ? `<option value="">Regular Night shift (${date})</option>
+             <option value="P2">Closure 2 from last night (00:00 - 08:00) → ${ym}</option>`
+          : `<option value="">وردية ليل عادية (${date})</option>
+             <option value="P2">تقفيلة 2 من ليلة أمس (00:00 - 08:00) — تُحسب في ${ym}</option>`;
+        sel.value = (prevVal === "P2") ? "P2" : "";
+        wrap.style.display = "block";
+        updateShiftPartHint();
+      } else {
+        sel.innerHTML = "";
+        wrap.style.display = "none";
+        const hint = document.getElementById("recShiftPartHint");
+        if (hint) hint.textContent = "";
+      }
+    }
+    function updateShiftPartHint() {
+      const hint = document.getElementById("recShiftPartHint");
+      const sel = document.getElementById("recShiftPart");
+      const dateEl = document.getElementById("recDate");
+      if (!hint || !sel || !dateEl) return;
+      const date = String(dateEl.value || "").trim();
+      const part = normalizeShiftPart(sel.value);
+      if (isLastDayOfMonth(date)) {
+        if (part === "P1") {
+          hint.textContent = lang === "en"
+            ? `Saved in ${date} (month ${date.slice(0, 7)}) • locks old month automatically`
+            : `تُحفظ بتاريخ ${date} ضمن الشهر القديم (${date.slice(0, 7)}) وتقفل الشهر تلقائياً`;
+        } else {
+          const nextIso = getNextDayIso(date);
+          hint.textContent = lang === "en"
+            ? `Auto-routed to ${nextIso} (NEW month ${nextIso.slice(0, 7)}) • separate from regular Night shift`
+            : `تُرحَّل تلقائياً إلى ${nextIso} ضمن الشهر الجديد (${nextIso.slice(0, 7)}) بدون تعارض مع وردية ليل يوم 1`;
+        }
+      } else if (isFirstDayOfMonth(date)) {
+        if (part === "P2") {
+          const prevIso = getPrevDayIso(date);
+          hint.textContent = lang === "en"
+            ? `Continuation of ${prevIso} night (00:00–08:00) • counted in ${date.slice(0, 7)}`
+            : `تكملة ليلة ${prevIso} (من 12 ص لـ 8 ص) — تُحسب في شهر ${date.slice(0, 7)}`;
+        } else {
+          hint.textContent = lang === "en"
+            ? `Regular Night shift for ${date}`
+            : `وردية الليل العادية ليوم ${date}`;
+        }
+      } else {
+        hint.textContent = "";
+      }
+    }
     function deduplicateRecords(list, cleanFirebaseDupes = false) {
       if (!Array.isArray(list)) return [];
       const map = new Map();
@@ -2697,9 +2810,11 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         if (!item || typeof item !== "object") return;
         const normShift = normalizeShiftSlot(item.shift);
         const normDate = String(item.date || "").trim();
+        const normPart = normalizeShiftPart(item.shiftPart);
         const normalized = {
           ...item,
           shift: normShift,
+          shiftPart: normPart,
           month: item.month || (normDate ? normDate.slice(0, 7) : "")
         };
         if (!normDate) {
@@ -2707,9 +2822,27 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           map.set(fallbackKey, normalized);
           return;
         }
-        // Exception: Last day of the month Night shift may be recorded TWICE (2 closures: part 1 & part 2 from 20:00)
-        const allowSplitNight = (normShift === "Night" && isLastDayOfMonth(normDate));
-        if (allowSplitNight) {
+        // Month-end split Night shifts: explicit P1 (old month) / P2 (new month day 1) never collide
+        if (normShift === "Night" && normPart) {
+          const slotKey = `${normDate}__Night__${normPart}`;
+          const prev = map.get(slotKey);
+          if (!prev) {
+            map.set(slotKey, normalized);
+          } else {
+            const prevTs = Number(prev.ts) || 0;
+            const curTs = Number(normalized.ts) || 0;
+            if (curTs >= prevTs) {
+              if (prev.id && prev.id !== normalized.id) staleIds.push(prev.id);
+              map.set(slotKey, normalized);
+            } else {
+              if (normalized.id && normalized.id !== prev.id) staleIds.push(normalized.id);
+            }
+          }
+          return;
+        }
+        // Legacy fallback: allow up to 2 untagged Night records on last day of month
+        const allowLegacySplit = (normShift === "Night" && isLastDayOfMonth(normDate));
+        if (allowLegacySplit) {
           const k1 = `${normDate}__Night__1`;
           const k2 = `${normDate}__Night__2`;
           const p1 = map.get(k1);
@@ -2723,7 +2856,6 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           } else if (p2.id === normalized.id) {
             map.set(k2, normalized);
           } else {
-            // Keep the 2 newest by timestamp
             const candidates = [p1, p2, normalized].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
             const dropped = candidates[2];
             if (dropped && dropped.id) staleIds.push(dropped.id);
@@ -3561,7 +3693,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
     function openRecordDetails(id) {
       const rec = records.find(r => r.id === id);
       if (!rec) return;
-      const shTxt = rec.shift === "Day" ? t("opt_day_short") : t("opt_night_short");
+      const shTxt = getShiftDisplayLabel(rec);
       document.getElementById("modalTitle").textContent = `${lang === "en" ? "Shift Report" : "تقرير وردية"} ${formatDisplayDate(rec.date)} — ${shTxt}`;
       document.getElementById("modalBody").innerHTML = buildOfficialShiftSheetHtml(rec);
       document.getElementById("detailModal").style.display = "flex";
@@ -4239,11 +4371,12 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
       editingRecordId = rec.id;
       document.getElementById("editModeBanner").style.display = "flex";
-      document.getElementById("editModeText").textContent = `${lang === "en" ? "Editing shift:" : "تعديل وردية:"} ${rec.date} (${rec.shift === "Day" ? t("opt_day_short") : t("opt_night_short")})`;
+      document.getElementById("editModeText").textContent = `${lang === "en" ? "Editing shift:" : "تعديل وردية:"} ${rec.date} (${getShiftDisplayLabel(rec)})`;
       document.getElementById("saveRecBtnLabel").textContent = t("btn_save_edits");
 
       document.getElementById("recDate").value = rec.date || "";
       document.getElementById("recShift").value = rec.shift || "Day";
+      updateShiftPartUI(rec.shiftPart || "");
       document.getElementById("recSupervisor").value = rec.supervisor || " بلال";
       document.getElementById("recEmployees").value = rec.employees || "";
 
@@ -4301,6 +4434,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       document.getElementById("handoverNotesInput").value = "";
       document.getElementById("hasBreakdown").value = "no";
       toggleBreakdownBox();
+      updateShiftPartUI();
       addCraneRow();
       recalcAutoPhotosRemaining();
     }
@@ -4311,8 +4445,8 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       if (!monthRecs.length) return;
       monthRecs.sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
-        const rankA = a.shift === "Day" ? 1 : 2;
-        const rankB = b.shift === "Day" ? 1 : 2;
+        const rankA = a.shift === "Day" ? 1 : (normalizeShiftPart(a.shiftPart) === "P2" ? 2 : 3);
+        const rankB = b.shift === "Day" ? 1 : (normalizeShiftPart(b.shiftPart) === "P2" ? 2 : 3);
         return rankA - rankB;
       });
       const lastRec = monthRecs[monthRecs.length - 1];
@@ -4320,7 +4454,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       const lastDayOfMonth = new Date(Number(yStr), Number(mStr), 0).getDate();
       const lastDayIso = `${ym}-${String(lastDayOfMonth).padStart(2, "0")}`;
 
-      if (lastRec.date === lastDayIso && lastRec.shift === "Night") {
+      if (lastRec.date === lastDayIso && lastRec.shift === "Night" && normalizeShiftPart(lastRec.shiftPart) !== "P2") {
         const computed = computeMonthStockByAgency(ym, "ALL", updatedRecordsList);
         const lineSizes = computeMonthStockByLine(ym, updatedRecordsList);
         meta.closedMonthStocks = meta.closedMonthStocks || {};
@@ -4345,34 +4479,46 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         return;
       }
 
-      const date = document.getElementById("recDate").value;
+      const inputDate = document.getElementById("recDate").value;
       const shift = normalizeShiftSlot(document.getElementById("recShift").value);
+      const shiftPartEl = document.getElementById("recShiftPart");
+      let shiftPart = (shift === "Night" && shiftPartEl && (isLastDayOfMonth(inputDate) || isFirstDayOfMonth(inputDate)))
+        ? normalizeShiftPart(shiftPartEl.value)
+        : "";
       const supervisor = document.getElementById("recSupervisor").value.trim() || " بلال";
       const employees = document.getElementById("recEmployees").value.trim();
 
-      if (!date || !employees) {
+      if (!inputDate || !employees) {
         setSaveStatus(lang === "en" ? "Enter date and crew names" : "يرجى إدخال التاريخ وأسماء الموظفين", true);
         return;
       }
 
-      const sameShifts = records.filter(r => r.date === date && normalizeShiftSlot(r.shift) === shift && r.id !== editingRecordId);
-      const isMonthEndNight = (shift === "Night" && isLastDayOfMonth(date));
-      let replaceTargetId = null;
-      if (isMonthEndNight && sameShifts.length === 1) {
-        const addSecond = await askConfirm(
-          lang === "en"
-            ? `Last day of month (${date}): Night shift can be split into 2 closures (closure from 20:00). Save as the 2nd closure? (Cancel = cancel save)`
-            : `آخر يوم في الشهر (${date}): وردية الليل مسموح بتقسيمها إلى تقفيلتين (من الساعة 8 م). هل تريد حفظها كتقفيلة ثانية لنفس الوردية؟`,
-          lang === "en" ? "Split Month-End Night Shift" : "تقفيلة ثانية لوردية ليل آخر الشهر",
-          false
-        );
-        if (!addSecond) {
-          setSaveStatus(lang === "en" ? "Save cancelled" : "تم إلغاء الحفظ", true);
-          return;
+      // Month-end split Night shift routing:
+      // P1 (20:00-23:59 on last day) -> OLD month (inputDate)
+      // P2 (00:00-08:00) -> NEW month (1st day of next month)
+      let date = inputDate;
+      let nightRefDate = "";
+      if (shift === "Night" && isLastDayOfMonth(inputDate)) {
+        if (!shiftPart) shiftPart = "P1";
+        if (shiftPart === "P2") {
+          nightRefDate = inputDate;
+          date = getNextDayIso(inputDate);
         }
-      } else if (sameShifts.length >= (isMonthEndNight ? 2 : 1)) {
+      } else if (shift === "Night" && isFirstDayOfMonth(inputDate) && shiftPart === "P2") {
+        nightRefDate = getPrevDayIso(inputDate);
+      }
+      const effectiveMonth = date.slice(0, 7);
+
+      const sameShifts = records.filter(r =>
+        r.date === date &&
+        normalizeShiftSlot(r.shift) === shift &&
+        normalizeShiftPart(r.shiftPart) === shiftPart &&
+        r.id !== editingRecordId
+      );
+      let replaceTargetId = null;
+      if (sameShifts.length >= 1) {
         const duplicateShift = sameShifts[sameShifts.length - 1];
-        const shiftLabel = shift === "Day" ? (lang === "en" ? "Day (06:00-18:00)" : "نهار (06:00-18:00)") : (lang === "en" ? "Night (18:00-06:00)" : "ليل (18:00-06:00)");
+        const shiftLabel = getShiftDisplayLabel({ shift, shiftPart }, true);
         const msg = lang === "en"
           ? `A ${shiftLabel} shift already exists for ${date}. Replace the existing shift with these details?`
           : `توجد وردية مسجلة بالفعل بتاريخ ${date} (${shiftLabel}). هل تريد استبدال الوردية الموجودة وتحديثها بهذه البيانات؟`;
@@ -4430,12 +4576,14 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
       const targetEditId = editingRecordId || replaceTargetId;
       const existingRec = targetEditId ? records.find(r => r.id === targetEditId) : null;
-      const id = targetEditId || (`SH_${date}_${shift}`);
+      const id = targetEditId || (shiftPart ? `SH_${date}_${shift}_${shiftPart}` : `SH_${date}_${shift}`);
       const rec = {
         id,
         date,
-        month: date.slice(0, 7),
+        month: effectiveMonth,
         shift,
+        shiftPart,
+        nightRefDate: nightRefDate || (existingRec && existingRec.nightRefDate) || "",
         supervisor,
         employees,
         crew: getCurrentEntryCrewSnapshot(),
@@ -4454,7 +4602,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
       const wasEdit = Boolean(editingRecordId || replaceTargetId);
       const finishLocalSave = (cloudSynced) => {
-        const cleaned = records.filter(x => !(x.date === date && normalizeShiftSlot(x.shift) === shift && x.id !== id));
+        const cleaned = records.filter(x => !(x.date === date && normalizeShiftSlot(x.shift) === shift && normalizeShiftPart(x.shiftPart) === shiftPart && x.id !== id));
         if (existingRec) records = cleaned.map(x => x.id === id ? rec : x);
         else records = [rec, ...cleaned];
         records = deduplicateRecords(records);
@@ -5301,7 +5449,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           <tr>
             <td>${i + 1}</td>
             <td><strong>${escHtml(r.date)}</strong></td>
-            <td>${r.shift === "Day" ? t("opt_day_short") : t("opt_night_short")}</td>
+            <td>${getShiftDisplayLabel(r)}</td>
             <td>${escHtml(r.employees)}</td>
             <td>${lang === "en" ? "Off" : "تعتيق"}: <strong style="color:var(--dp-green);">+${m.liftOffBox}</strong> | ${lang === "en" ? "On" : "تحميل"}: <strong style="color:var(--dp-blue);">${m.liftOnBox}</strong></td>
             <td><strong>${m.netBox >= 0 ? "+" + m.netBox : m.netBox}</strong> BOX / <strong>${m.netTeu >= 0 ? "+" + m.netTeu : m.netTeu}</strong> TEU</td>
@@ -5321,7 +5469,12 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
     function buildOfficialShiftSheetHtml(r) {
       const isDay = r.shift === "Day";
-      const shiftLabel = isDay ? "نهار (06:00 - 18:00)" : "ليل (18:00 - 06:00)";
+      const _shPart = normalizeShiftPart(r.shiftPart);
+      const shiftLabel = isDay
+        ? "نهار (06:00 - 18:00)"
+        : (_shPart === "P1"
+            ? "ليل - تقفيلة 1 (20:00 - 23:59)"
+            : (_shPart === "P2" ? "ليل - تقفيلة 2 (00:00 - 08:00)" : "ليل (18:00 - 06:00)"));
       const supervisorName = r.supervisor || " بلال";
 
       const crewList = String(r.employees || "").split(/[-–—،,\n]+/).map(s => s.trim()).filter(Boolean);
