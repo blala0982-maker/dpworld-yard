@@ -2200,7 +2200,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         </select>
         <div id="pptMonthWrap" class="row-flex" style="margin:0;">
           <label style="margin:0;">الشهر:</label>
-          <input type="month" id="pptMonthInput" onchange="if(typeof _pptSyncAutoCounts==='function')_pptSyncAutoCounts()" onchange="refreshPptAutoMetrics()" style="width:auto;" />
+          <input type="month" id="pptMonthInput" onchange="refreshPptAutoMetrics()" style="width:auto;" />
         </div>
         <div class="field" style="margin:0; flex:1; min-width:180px;">
           <input type="text" id="pptSubtitleInput" placeholder="عنوان الفترة (مثال: NOV 2026)" />
@@ -7186,47 +7186,90 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         db.ref("movements_repair").on("value", snap => {
           const val = snap.val();
           if (!val) return;
-          try {
-            const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
-            if (Array.isArray(val.rp)) {
-              rpRows = val.rp.map(x => Object.assign({}, x, { gi: pDate(x.gi), ap: pDate(x.ap), rp: pDate(x.rp) }));
-            }
-            if (Array.isArray(val.cln)) {
-              rpCleanRows = val.cln.map(x => Object.assign({}, x, { gi: pDate(x.gi), cd: pDate(x.cd) }));
-            }
-            if (val.at) rpUpdatedAt = val.at;
-            try { localStorage.setItem("dp_rp_data", JSON.stringify(val)); } catch (e) {}
-            if (window.YP && typeof YP.setRepairData === "function") YP.setRepairData(rpRows, rpCleanRows);
-            const rpPage = document.getElementById("page-repair");
-            if (rpPage && rpPage.classList.contains("active") && typeof renderRepairPage === "function") renderRepairPage();
-            const pptModal = document.getElementById("pptWizardModal");
-            if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
-          } catch (e) { console.warn("repair sync load skipped:", e); }
+          if (val.syncToken && window._dpwLastRpSyncToken === val.syncToken) return;
+          if (val.syncToken) window._dpwLastRpSyncToken = val.syncToken;
+          setTimeout(() => {
+            try {
+              const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
+              if (Array.isArray(val.rp)) {
+                rpRows = val.rp.map(x => Object.assign({}, x, { gi: pDate(x.gi), ap: pDate(x.ap), rp: pDate(x.rp) }));
+              }
+              if (Array.isArray(val.cln)) {
+                rpCleanRows = val.cln.map(x => Object.assign({}, x, { gi: pDate(x.gi), cd: pDate(x.cd) }));
+              }
+              if (val.at) rpUpdatedAt = val.at;
+              try { localStorage.setItem("dp_rp_data", JSON.stringify(val)); } catch (e) {}
+              if (window.YP && typeof YP.setRepairData === "function") YP.setRepairData(rpRows, rpCleanRows);
+              const rpPage = document.getElementById("page-repair");
+              if (rpPage && rpPage.classList.contains("active") && typeof renderRepairPage === "function") renderRepairPage();
+              const pptModal = document.getElementById("pptWizardModal");
+              if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
+            } catch (e) { console.warn("repair sync load skipped:", e); }
+          }, 0);
         });
 
         db.ref("movements_reefer").on("value", snap => {
           const val = snap.val();
           if (!val || !Array.isArray(val.stock)) return;
-          try {
-            const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
-            const rev = (a, ks) => (Array.isArray(a) ? a.map(x => {
-              const o = Object.assign({}, x);
-              ks.forEach(k => { if (o[k]) o[k] = pDate(o[k]); });
-              return o;
-            }) : []);
-            dpxRf = {
-              stock: rev(val.stock, ["gi", "ptid", "go"]),
-              inn: rev(val.inn, ["gi", "ptid"]),
-              out: rev(val.out, ["go"]),
-              box: rev(val.box, ["rd"]),
-              mac: rev(val.mac, ["rd"])
-            };
-            try { localStorage.setItem("dp_rf_data", JSON.stringify(val)); } catch (e) {}
-            const rfPage = document.getElementById("page-reefer");
-            if (rfPage && rfPage.classList.contains("active") && typeof renderReeferPage === "function") renderReeferPage();
-            const pptModal = document.getElementById("pptWizardModal");
-            if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
-          } catch (e) { console.warn("reefer sync load skipped:", e); }
+          if (val.syncToken && window._dpwLastRfSyncToken === val.syncToken) return;
+          if (val.syncToken) window._dpwLastRfSyncToken = val.syncToken;
+          setTimeout(() => {
+            try {
+              const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
+              const rev = (a, ks) => (Array.isArray(a) ? a.map(x => {
+                const o = Object.assign({}, x);
+                ks.forEach(k => { if (o[k]) o[k] = pDate(o[k]); });
+                return o;
+              }) : []);
+              dpxRf = {
+                stock: rev(val.stock, ["gi", "ptid", "go"]),
+                inn: rev(val.inn, ["gi", "ptid"]),
+                out: rev(val.out, ["go"]),
+                box: rev(val.box, ["rd"]),
+                mac: rev(val.mac, ["rd"])
+              };
+              try { localStorage.setItem("dp_rf_data", JSON.stringify(val)); } catch (e) {}
+              const rfPage = document.getElementById("page-reefer");
+              if (rfPage && rfPage.classList.contains("active") && typeof renderReeferPage === "function") renderReeferPage();
+              const pptModal = document.getElementById("pptWizardModal");
+              if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
+            } catch (e) { console.warn("reefer sync load skipped:", e); }
+          }, 0);
+        });
+
+        db.ref("movements_liftoff").on("value", snap => {
+          const val = snap.val();
+          if (!val || !Array.isArray(val.rows)) return;
+          if (val.syncToken && window._dpwLastLoSyncToken === val.syncToken) return;
+          if (val.syncToken) window._dpwLastLoSyncToken = val.syncToken;
+          setTimeout(() => {
+            try {
+              const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
+              dpxLoRows = val.rows.map(x => Object.assign({}, x, { gi: pDate(x.gi), go: pDate(x.go) }));
+              if (val.info) dpxLoInfo = val.info;
+              try { localStorage.setItem("dp_lo_rows", JSON.stringify({ rows: val.rows, info: val.info || dpxLoInfo })); } catch (e) {}
+              if (typeof _dpxSyncYP === "function") _dpxSyncYP();
+              const agPage = document.getElementById("page-aging");
+              if (agPage && agPage.classList.contains("active") && typeof renderAgingPage === "function") renderAgingPage();
+              const recPage = document.getElementById("page-reconcile");
+              if (recPage && recPage.classList.contains("active") && typeof renderReconcilePage === "function") renderReconcilePage();
+            } catch (e) { console.warn("liftoff sync load skipped:", e); }
+          }, 0);
+        });
+
+        db.ref("movements_dmg3d").on("value", snap => {
+          const val = snap.val();
+          if (!val || typeof val !== "object") return;
+          if (val.syncToken && window._dpwLastD3SyncToken === val.syncToken) return;
+          if (val.syncToken) window._dpwLastD3SyncToken = val.syncToken;
+          setTimeout(() => {
+            try {
+              try { localStorage.setItem("dp_d3", JSON.stringify(val)); } catch (e) {}
+              if (window.DP3D && typeof window.DP3D.applyRemoteState === "function") {
+                window.DP3D.applyRemoteState(val);
+              }
+            } catch (e) { console.warn("dmg3d sync load skipped:", e); }
+          }, 0);
         });
       } else {
         setSyncPill("local");
@@ -7925,7 +7968,11 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       const mode = (document.getElementById("pptModeSel") || {}).value || "monthly";
       const mw = document.getElementById("pptMonthWrap");
       if (mw) mw.style.display = mode === "monthly" ? "flex" : "none";
+      if (typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
       const m = computePptMetricsFromSystem();
+      const repV = Number((document.getElementById("pptRepairs") || {}).value) || 0;
+      const clnV = Number((document.getElementById("pptWashing") || {}).value) || 0;
+      const ptiV = Number((document.getElementById("pptPti") || {}).value) || 0;
       const subEl = document.getElementById("pptSubtitleInput");
       if (subEl) {
         subEl.value = mode === "overall" ? "OVERALL CUMULATIVE REPORT" : `${m.ym}`;
@@ -7936,6 +7983,9 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           <div class="ppt-kpi-chip"><small>Movements (BOX / TEU)</small><strong>${m.movBox.toLocaleString()} (${m.movTeu.toLocaleString()})</strong></div>
           <div class="ppt-kpi-chip"><small>Current Inventory (TEU)</small><strong>${m.stkTeu.toLocaleString()} TEU</strong></div>
           <div class="ppt-kpi-chip"><small>Yard Utilization</small><strong>${m.utilPct.toFixed(2)}%</strong></div>
+          <div class="ppt-kpi-chip"><small>Repairs (Done)</small><strong>${repV.toLocaleString()}</strong></div>
+          <div class="ppt-kpi-chip"><small>Washing (Confirmed)</small><strong>${clnV.toLocaleString()}</strong></div>
+          <div class="ppt-kpi-chip"><small>Reefer PTI</small><strong>${ptiV.toLocaleString()}</strong></div>
           <div class="ppt-kpi-chip"><small>Container Photography (AL Fath)</small><strong>${m.photos.toLocaleString()}</strong></div>
           <div class="ppt-kpi-chip"><small>Open Breakdowns</small><strong>${m.openBd}</strong></div>
         `;
@@ -8345,6 +8395,14 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           ".write": "auth != null"
         },
         movements_reefer: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        movements_liftoff: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        movements_dmg3d: {
           ".read": "auth != null",
           ".write": "auth != null"
         }
@@ -8876,8 +8934,10 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
       // --- Append Repair (Repaired ONLY), Cleaning, and Reefer PTI tabs (100% English + DP World Logo) ---
       try {
-        const mcAgFilter = ((document.getElementById("monthlyFilterAgency") || {}).value || "").trim().toUpperCase();
-        const mcLnFilter = ((document.getElementById("monthlyFilterLine") || {}).value || "").trim().toUpperCase();
+        const _mcAgRaw = ((document.getElementById("monthlyFilterAgency") || {}).value || "").trim().toUpperCase();
+        const _mcLnRaw = ((document.getElementById("monthlyFilterLine") || {}).value || "").trim().toUpperCase();
+        const mcAgFilter = (!_mcAgRaw || _mcAgRaw === "ALL") ? "" : _mcAgRaw;
+        const mcLnFilter = (!_mcLnRaw || _mcLnRaw === "ALL") ? "" : _mcLnRaw;
         const _matchAgLn = (ag, ln) => {
           if (mcAgFilter && !String(ag || "").toUpperCase().includes(mcAgFilter) && !mcAgFilter.includes(String(ag || "").toUpperCase())) return false;
           if (mcLnFilter && String(ln || "").toUpperCase() !== mcLnFilter && !mcLnFilter.endsWith(" - " + String(ln || "").toUpperCase())) return false;
@@ -10815,8 +10875,11 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
 
     function _rpSaveCache() {
       const toIso = d => (typeof _rpIsoDate === "function" ? _rpIsoDate(d) : (d ? String(d).slice(0, 10) : "")) || "";
+      const syncToken = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      window._dpwLastRpSyncToken = syncToken;
       const payload = {
         at: rpUpdatedAt,
+        syncToken,
         rp: rpRows.map(x => Object.assign({}, x, { gi: toIso(x.gi), ap: toIso(x.ap), rp: toIso(x.rp) })),
         cln: rpCleanRows.map(x => Object.assign({}, x, { gi: toIso(x.gi), cd: toIso(x.cd) }))
       };
@@ -10824,7 +10887,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         localStorage.setItem("dp_rp_data", JSON.stringify(payload));
       } catch (e) {}
       if (typeof db !== "undefined" && db) {
-        try { db.ref("movements_repair").set(payload).catch(() => {}); } catch (e) {}
+        setTimeout(() => { try { db.ref("movements_repair").set(payload).catch(() => {}); } catch (e) {} }, 50);
       }
       if (window.YP && typeof YP.setRepairData === "function") YP.setRepairData(rpRows, rpCleanRows);
     }
@@ -11832,7 +11895,18 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
     }
 
     function _dpxSaveLo() {
-      try { localStorage.setItem("dp_lo_rows", JSON.stringify({ rows: dpxLoRows, info: dpxLoInfo })); } catch (e) {}
+      const toIso = d => (typeof _rpIsoDate === "function" ? _rpIsoDate(d) : (d ? String(d).slice(0, 10) : "")) || "";
+      const syncToken = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      window._dpwLastLoSyncToken = syncToken;
+      const payload = {
+        syncToken,
+        info: dpxLoInfo || "",
+        rows: dpxLoRows.map(x => Object.assign({}, x, { gi: toIso(x.gi), go: toIso(x.go) }))
+      };
+      try { localStorage.setItem("dp_lo_rows", JSON.stringify(payload)); } catch (e) {}
+      if (typeof db !== "undefined" && db) {
+        setTimeout(() => { try { db.ref("movements_liftoff").set(payload).catch(() => {}); } catch (e) {} }, 50);
+      }
       _dpxSyncYP();
     }
 
@@ -11843,7 +11917,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         ks.forEach(k => { if (o[k]) o[k] = toIso(o[k]); });
         return o;
       }) : []);
+      const syncToken = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      window._dpwLastRfSyncToken = syncToken;
       const payload = {
+        syncToken,
         stock: pack(dpxRf.stock, ["gi", "ptid", "go"]),
         inn: pack(dpxRf.inn, ["gi", "ptid"]),
         out: pack(dpxRf.out, ["go"]),
@@ -11852,7 +11929,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       };
       try { localStorage.setItem("dp_rf_data", JSON.stringify(payload)); } catch (e) {}
       if (typeof db !== "undefined" && db) {
-        try { db.ref("movements_reefer").set(payload).catch(() => {}); } catch (e) {}
+        setTimeout(() => { try { db.ref("movements_reefer").set(payload).catch(() => {}); } catch (e) {} }, 50);
       }
     }
 
@@ -12428,7 +12505,7 @@ const D3=(()=>{
 const d3Key=()=>D3.ctr||'__DEFAULT__';
 function d3SyncCart(){D3.cart=D3.carts[d3Key()]||(D3.carts[d3Key()]=[])}
 d3SyncCart();
-function d3Save(){D3.carts[d3Key()]=D3.cart;try{localStorage.setItem('dp_d3',JSON.stringify({mode:D3.mode,tab:D3.tab,lang:D3.lang,showLbl:D3.showLbl,sz:D3.sz,zone:D3.zone,ctr:D3.ctr,waSt:D3.waSt,waQ:D3.waQ,cart:D3.cart,carts:D3.carts}))}catch(e){}}
+function d3Save(){D3.carts[d3Key()]=D3.cart;const p={syncToken:Date.now()+'_'+Math.random().toString(36).slice(2,7),mode:D3.mode,tab:D3.tab,lang:D3.lang,showLbl:D3.showLbl,sz:D3.sz,zone:D3.zone,ctr:D3.ctr,waSt:D3.waSt,waQ:D3.waQ,cart:D3.cart,carts:D3.carts};window._dpwLastD3SyncToken=p.syncToken;try{localStorage.setItem('dp_d3',JSON.stringify(p))}catch(e){}if(typeof db!=='undefined'&&db){clearTimeout(window._dpwD3SyncTimer);window._dpwD3SyncTimer=setTimeout(()=>{try{db.ref('movements_dmg3d').set(p).catch(()=>{})}catch(e){}},350);}}
 const d3Fmt=n=>Number(n||0).toLocaleString('en-US');
 const d3DimTxt=it=>it&&it.d?(it.d[1]?`${it.d[0]}×${it.d[1]} مم${it.d[2]?` (تخانة ${it.d[2]} مم)`:''}`:`بطول ${it.d[0]} مم`):'';
 const d3DmgZones=()=>{const s=new Set();D3.cart.forEach(c=>{const it=DPW_PRICES[c.i];if(it)s.add(it.z)});return s};
