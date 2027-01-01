@@ -1770,6 +1770,12 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
             <button type="button" class="btn btn-sm btn-dark" id="toggleMonthLockBtn" onclick="toggleMonthLock()">
               <i class="fa-solid fa-lock"></i> <span>قفل / فتح الشهر</span>
             </button>
+            <button type="button" class="btn btn-sm btn-ghost" id="recalcMonthBtn" onclick="recalculateMonthFromLiveStock()" title="مسح أي تعديل يدوي تالف وإعادة حساب الشهر من المخزون الأساسي والحركات">
+              <i class="fa-solid fa-rotate-right"></i> <span>إعادة حساب المخزون</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-warn" id="subtractNextMonthBtn" onclick="subtractNextMonthMovesFromStock()" title="لو حركات الشهر الجديد اتحسبت بالغلط جوه مخزون الشهر ده، يخصمها منه ويقفله صافي">
+              <i class="fa-solid fa-minus-circle"></i> <span>خصم حركات الشهر التالي</span>
+            </button>
             <button type="button" class="btn btn-sm btn-primary" onclick="saveMonthlyReportEdit()">
               <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save_edits">حفظ التعديلات</span>
             </button>
@@ -5718,17 +5724,30 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       return Array.from(set).sort();
     }
 
+    function hasNonZeroMatrix(mat) {
+      if (!mat || typeof mat !== "object") return false;
+      return Object.values(mat).some(row => row && typeof row === "object" && Object.values(row).some(v => Number(v) !== 0));
+    }
+
     function getLatestLockedMonthBefore(ym) {
       const closedMap = meta.closedMonthStocks || {};
+      const baseHasStock = hasNonZeroMatrix(meta.lineStockMatrix);
       const lockedMonths = Object.keys(closedMap)
-        .filter(m => m && m < ym && closedMap[m] && (closedMap[m].lineSizes || closedMap[m].agencySizes))
+        .filter(m => {
+          if (!m || m >= ym || !closedMap[m]) return false;
+          const hasLn = hasNonZeroMatrix(closedMap[m].lineSizes);
+          const hasAg = hasNonZeroMatrix(closedMap[m].agencySizes);
+          if (hasLn || hasAg) return true;
+          return !baseHasStock && Boolean(closedMap[m].lineSizes || closedMap[m].agencySizes);
+        })
         .sort();
       return lockedMonths.length ? lockedMonths[lockedMonths.length - 1] : "";
     }
 
     function computeMonthStockByLine(ym, sourceRecords = records) {
       const closedMap = meta.closedMonthStocks || {};
-      if (closedMap[ym] && closedMap[ym].lineSizes) {
+      const baseHasStock = hasNonZeroMatrix(meta.lineStockMatrix);
+      if (closedMap[ym] && closedMap[ym].lineSizes && (hasNonZeroMatrix(closedMap[ym].lineSizes) || !baseHasStock)) {
         const res = {};
         Object.keys(closedMap[ym].lineSizes).forEach(ln => {
           res[ln] = { ...(closedMap[ym].lineSizes[ln] || {}) };
@@ -5774,7 +5793,8 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
     function computeMonthStockByAgency(ym, fLn = "ALL", sourceRecords = records) {
       const allAgenciesList = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
       const closedMap = meta.closedMonthStocks || {};
-      if (closedMap[ym] && closedMap[ym].agencySizes) {
+      const baseHasStock = hasNonZeroMatrix(meta.lineStockMatrix);
+      if (closedMap[ym] && closedMap[ym].agencySizes && (hasNonZeroMatrix(closedMap[ym].agencySizes) || !baseHasStock)) {
         const res = {};
         allAgenciesList.forEach(ag => {
           res[ag] = { ...(closedMap[ym].agencySizes[ag] || {}) };
@@ -6226,6 +6246,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       meta.closedMonthStocks = meta.closedMonthStocks || {};
       if (meta.closedMonthStocks[ym]) {
         delete meta.closedMonthStocks[ym];
+        if (db) db.ref("movements_meta/closedMonthStocks/" + ym).remove().catch(() => {});
         showToast(lang === "en" ? `Month ${ym} unlocked` : `تم فتح الشهر ${ym} للتعديل`, "info");
       } else {
         const computed = computeMonthStockByAgency(ym, "ALL", records);
@@ -6238,6 +6259,134 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       }
       persistMeta();
       renderAllViews();
+    }
+
+    async function recalculateMonthFromLiveStock() {
+      const ym = document.getElementById("manageMonthSelect").value;
+      if (!ym) return;
+      const ok = await askConfirm(
+        lang === "en"
+          ? `Reset saved overrides/lock for ${ym} and recalculate from live stock & shifts?`
+          : `إلغاء أي تعديل يدوي أو قفل محفوظ لشهر ${ym} وإعادة حسابه بالكامل من المخزون الأساسي والحركات؟`
+      );
+      if (!ok) return;
+      if (meta.closedMonthStocks && meta.closedMonthStocks[ym]) {
+        delete meta.closedMonthStocks[ym];
+        if (db) db.ref("movements_meta/closedMonthStocks/" + ym).remove().catch(() => {});
+      }
+      if (meta.monthlyOverrides && meta.monthlyOverrides[ym]) {
+        delete meta.monthlyOverrides[ym];
+        if (db) db.ref("movements_meta/monthlyOverrides/" + ym).remove().catch(() => {});
+      }
+      persistMeta();
+      loadMonthlyManagerForm();
+      renderAllViews();
+      showToast(lang === "en" ? `Month ${ym} recalculated from live stock` : `تمت إعادة حساب شهر ${ym} من المخزون الأساسي بنجاح`, "success");
+    }
+
+    async function subtractNextMonthMovesFromStock() {
+      const ym = document.getElementById("manageMonthSelect").value;
+      if (!ym) return;
+      const [yStr, mStr] = ym.split("-");
+      const nextDt = new Date(Number(yStr), Number(mStr), 1);
+      const nextYm = `${nextDt.getFullYear()}-${String(nextDt.getMonth() + 1).padStart(2, "0")}`;
+
+      const nextRecs = records.filter(r => (r.month || (r.date ? r.date.slice(0, 7) : "")) === nextYm);
+      if (!nextRecs.length) {
+        showToast(lang === "en" ? `No movements found for ${nextYm}` : `لا توجد حركات مسجلة لشهر ${nextYm}`, "info");
+        return;
+      }
+
+      let offBox = 0, onBox = 0;
+      const deltaByLine = {};
+      const deltaByAgency = {};
+      nextRecs.forEach(r => {
+        (r.moves || []).forEach(m => {
+          const ag = findAgencyForLine(m.line, m.agency);
+          const ln = resolveStockLineKey(m.line, ag);
+          const sz = normalizeSizeCode(m.type);
+          const q = Number(m.qty) || 1;
+          if (!deltaByLine[ln]) deltaByLine[ln] = {};
+          if (!deltaByAgency[ag]) deltaByAgency[ag] = {};
+          if (m.moveType === "Lift Off") {
+            offBox += q;
+            deltaByLine[ln][sz] = (deltaByLine[ln][sz] || 0) + q;
+            deltaByAgency[ag][sz] = (deltaByAgency[ag][sz] || 0) + q;
+          } else {
+            onBox += q;
+            deltaByLine[ln][sz] = (deltaByLine[ln][sz] || 0) - q;
+            deltaByAgency[ag][sz] = (deltaByAgency[ag][sz] || 0) - q;
+          }
+        });
+      });
+
+      const curLineStk = computeMonthStockByLine(ym, records);
+      const curAgInfo = computeMonthStockByAgency(ym, "ALL", records);
+      const curTotalBox = Object.values(curLineStk).reduce((s, row) => s + Object.values(row || {}).reduce((a, b) => a + (Number(b) || 0), 0), 0);
+      const netDelta = offBox - onBox;
+      const newTotalBox = curTotalBox - netDelta;
+
+      const msg = lang === "en"
+        ? `Subtract ${nextYm} movements (Lift Off: ${offBox} | Lift On: ${onBox}, Net: ${netDelta >= 0 ? "+" : ""}${netDelta}) from ${ym} stock?\n\nStock before: ${curTotalBox.toLocaleString()} BOX\nStock after (${ym} locked): ${newTotalBox.toLocaleString()} BOX\n(${nextYm} will start from ${newTotalBox.toLocaleString()} and add its own ${nextYm} moves.)`
+        : `هل تريد خصم حركات شهر ${nextYm} (Lift Off: ${offBox} | Lift On: ${onBox} — الصافي: ${netDelta >= 0 ? "+" : ""}${netDelta}) من مخزون شهر ${ym}؟\n\nالمخزون قبل الخصم: ${curTotalBox.toLocaleString()} BOX\nالمخزون بعد الخصم (تقفيلة ${ym}): ${newTotalBox.toLocaleString()} BOX\n(وسيبدأ شهر ${nextYm} من ${newTotalBox.toLocaleString()} ويضيف حركاته فقط.)`;
+      const ok = await askConfirm(msg);
+      if (!ok) return;
+
+      // Build adjusted line sizes & agency sizes for locked ym
+      const newLineSizes = {};
+      Object.keys(curLineStk).forEach(ln => {
+        newLineSizes[ln] = { ...(curLineStk[ln] || {}) };
+      });
+      Object.entries(deltaByLine).forEach(([ln, szMap]) => {
+        if (!newLineSizes[ln]) newLineSizes[ln] = {};
+        Object.entries(szMap).forEach(([sz, d]) => {
+          const v = (Number(newLineSizes[ln][sz]) || 0) - Number(d || 0);
+          if (v !== 0) newLineSizes[ln][sz] = v;
+          else delete newLineSizes[ln][sz];
+        });
+      });
+
+      const allAgenciesList = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {}), ...Object.keys(deltaByAgency)]));
+      const newAgencySizes = {};
+      allAgenciesList.forEach(ag => {
+        const srcRow = (curAgInfo.agencySizes && curAgInfo.agencySizes[ag]) || {};
+        newAgencySizes[ag] = { ...srcRow };
+        const dRow = deltaByAgency[ag] || {};
+        Object.entries(dRow).forEach(([sz, d]) => {
+          const v = (Number(newAgencySizes[ag][sz]) || 0) - Number(d || 0);
+          if (v !== 0) newAgencySizes[ag][sz] = v;
+          else delete newAgencySizes[ag][sz];
+        });
+      });
+
+      // Also reverse nextYm movements from meta.lineStockMatrix if present
+      meta.lineStockMatrix = meta.lineStockMatrix || {};
+      Object.entries(deltaByLine).forEach(([ln, szMap]) => {
+        if (!meta.lineStockMatrix[ln]) meta.lineStockMatrix[ln] = {};
+        Object.entries(szMap).forEach(([sz, d]) => {
+          const v = (Number(meta.lineStockMatrix[ln][sz]) || 0) - Number(d || 0);
+          if (v !== 0) meta.lineStockMatrix[ln][sz] = v;
+          else delete meta.lineStockMatrix[ln][sz];
+        });
+      });
+
+      meta.closedMonthStocks = meta.closedMonthStocks || {};
+      meta.closedMonthStocks[ym] = {
+        lockedAt: new Date().toISOString(),
+        autoClosed: false,
+        agencySizes: newAgencySizes,
+        lineSizes: newLineSizes
+      };
+
+      persistMeta();
+      loadMonthlyManagerForm();
+      renderAllViews();
+      showToast(
+        lang === "en"
+          ? `${ym} locked at ${newTotalBox.toLocaleString()} BOX (without ${nextYm} moves)`
+          : `تم قفل ${ym} على ${newTotalBox.toLocaleString()} BOX بعد خصم حركات ${nextYm}`,
+        "success"
+      );
     }
 
     function loadMonthlyManagerForm() {
@@ -6360,51 +6509,112 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
     function saveMonthlyReportEdit() {
       const ym = document.getElementById("manageMonthSelect").value;
       if (!ym) return;
-      const lbl = document.getElementById("manageMonthLabel").value.trim() || ym;
-      const prevCfg = getMonthConfig(ym) || { lines: {}, hasExtraCols: ym >= "2026-10" };
-      const allAgenciesList = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
-
-      const agAgg = {};
-      allAgenciesList.forEach(ag => {
-        const prevL = (prevCfg.lines && prevCfg.lines[ag]) || {};
-        agAgg[ag] = {
-          off: {}, on: {}, stk: {},
-          shLine: Number(prevL.shLine) || 0, shCust: Number(prevL.shCust) || 0, photo: Number(prevL.photo) || 0
-        };
-      });
-
-      const prevOv = (meta.monthlyOverrides && meta.monthlyOverrides[ym]) || {};
-      const lineDetails = { ...(prevOv.lineDetails || {}) };
-      if (!document.querySelectorAll("#monthlyManagerBody tr").length) {
+      const bodyRows = document.querySelectorAll("#monthlyManagerBody tr");
+      if (!bodyRows.length) {
         showToast(lang === "en" ? "Search for a line or agency first" : "ابحث عن خط ملاحي أو وكالة أولاً للتعديل", "warn");
         return;
       }
+
+      const lbl = document.getElementById("manageMonthLabel").value.trim() || ym;
+      const prevCfg = getMonthConfig(ym) || { lines: {}, hasExtraCols: ym >= "2026-10" };
+      const allAgenciesList = Array.from(new Set([...MONTHLY_LINES_ORDER, ...Object.keys(meta.agencies || {})]));
+      const prevOv = (meta.monthlyOverrides && meta.monthlyOverrides[ym]) || {};
+      const prevClosed = (meta.closedMonthStocks && meta.closedMonthStocks[ym]) || null;
+
+      // Preserve ALL existing untouched agencies & lines instead of wiping them to zero!
+      const baseLineStk = computeMonthStockByLine(ym, records);
+      const baseAgStkInfo = computeMonthStockByAgency(ym, "ALL", records);
+      const lineDetails = { ...(prevOv.lineDetails || {}) };
+
+      // Keep a full working copy of every agency's off/on/stk
+      const agAgg = {};
+      allAgenciesList.forEach(ag => {
+        const prevL = (prevCfg.lines && prevCfg.lines[ag]) || {};
+        const curAgStk = (prevClosed && prevClosed.agencySizes && prevClosed.agencySizes[ag])
+          || (baseAgStkInfo.agencySizes && baseAgStkInfo.agencySizes[ag])
+          || prevL.stk
+          || {};
+        agAgg[ag] = {
+          off: { ...(prevL.off || {}) },
+          on: { ...(prevL.on || {}) },
+          stk: { ...curAgStk },
+          shLine: Number(prevL.shLine) || 0,
+          shCust: Number(prevL.shCust) || 0,
+          photo: Number(prevL.photo) || 0
+        };
+      });
+
+      // Keep a full working copy of every line's locked stock
+      const fullLineSizes = {};
+      Object.keys(baseLineStk || {}).forEach(ln => {
+        fullLineSizes[ln] = { ...(baseLineStk[ln] || {}) };
+      });
+      if (prevClosed && prevClosed.lineSizes) {
+        Object.keys(prevClosed.lineSizes).forEach(ln => {
+          fullLineSizes[ln] = { ...(prevClosed.lineSizes[ln] || {}) };
+        });
+      }
+
+      // Collect ONLY the lines currently displayed in the search table
       const touchedLines = new Set();
-      document.querySelectorAll("#monthlyManagerBody tr").forEach(tr => {
+      const prevTouchSnap = {};
+      bodyRows.forEach(tr => {
         const tLn = tr.getAttribute("data-line");
+        const tAg = tr.getAttribute("data-agency");
         if (tLn && !touchedLines.has(tLn)) {
           touchedLines.add(tLn);
-          lineDetails[tLn] = { agency: tr.getAttribute("data-agency"), off: {}, on: {}, stk: {} };
+          const oldDet = lineDetails[tLn] || {};
+          prevTouchSnap[tLn] = {
+            agency: tAg,
+            off: { ...(oldDet.off || {}) },
+            on: { ...(oldDet.on || {}) },
+            stk: { ...(fullLineSizes[tLn] || oldDet.stk || {}) }
+          };
+          lineDetails[tLn] = { agency: tAg, off: {}, on: {}, stk: {} };
         }
       });
-      document.querySelectorAll("#monthlyManagerBody tr").forEach(tr => {
+
+      // Read new values for touched lines ONLY
+      bodyRows.forEach(tr => {
         const ln = tr.getAttribute("data-line");
         const ag = tr.getAttribute("data-agency");
         const type = tr.getAttribute("data-type");
         if (!lineDetails[ln]) lineDetails[ln] = { agency: ag, off: {}, on: {}, stk: {} };
-        if (!agAgg[ag]) agAgg[ag] = { off: {}, on: {}, stk: {}, shLine: 0, shCust: 0, photo: 0 };
         tr.querySelectorAll(".mm-sz-inp").forEach(inp => {
           const sz = inp.getAttribute("data-sz");
           const val = parseInt(inp.value, 10) || 0;
           if (type === "Lift Off") {
             if (val !== 0) lineDetails[ln].off[sz] = val;
-            agAgg[ag].off[sz] = (agAgg[ag].off[sz] || 0) + val;
           } else if (type === "Lift On") {
             if (val !== 0) lineDetails[ln].on[sz] = val;
-            agAgg[ag].on[sz] = (agAgg[ag].on[sz] || 0) + val;
           } else if (type === "Stock") {
             if (val !== 0) lineDetails[ln].stk[sz] = val;
-            agAgg[ag].stk[sz] = (agAgg[ag].stk[sz] || 0) + val;
+          }
+        });
+      });
+
+      // Apply ONLY the delta (new - old) per touched line to its agency & fullLineSizes
+      touchedLines.forEach(ln => {
+        const oldD = prevTouchSnap[ln] || { agency: "", off: {}, on: {}, stk: {} };
+        const newD = lineDetails[ln] || { agency: oldD.agency, off: {}, on: {}, stk: {} };
+        const ag = newD.agency || oldD.agency || findAgencyForLine(ln, "");
+        if (!agAgg[ag]) agAgg[ag] = { off: {}, on: {}, stk: {}, shLine: 0, shCust: 0, photo: 0 };
+        fullLineSizes[ln] = { ...(newD.stk || {}) };
+        SIZES.forEach(sz => {
+          const dOff = (Number(newD.off[sz]) || 0) - (Number(oldD.off[sz]) || 0);
+          const dOn = (Number(newD.on[sz]) || 0) - (Number(oldD.on[sz]) || 0);
+          const dStk = (Number(newD.stk[sz]) || 0) - (Number(oldD.stk[sz]) || 0);
+          if (dOff !== 0) {
+            const v = Math.max(0, (Number(agAgg[ag].off[sz]) || 0) + dOff);
+            if (v) agAgg[ag].off[sz] = v; else delete agAgg[ag].off[sz];
+          }
+          if (dOn !== 0) {
+            const v = Math.max(0, (Number(agAgg[ag].on[sz]) || 0) + dOn);
+            if (v) agAgg[ag].on[sz] = v; else delete agAgg[ag].on[sz];
+          }
+          if (dStk !== 0) {
+            const v = (Number(agAgg[ag].stk[sz]) || 0) + dStk;
+            if (v !== 0) agAgg[ag].stk[sz] = v; else delete agAgg[ag].stk[sz];
           }
         });
       });
@@ -6414,16 +6624,17 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       meta.deletedMonths = (meta.deletedMonths || []).filter(d => d !== ym);
 
       if (meta.closedMonthStocks && meta.closedMonthStocks[ym]) {
-        const lockedSizes = {}, lockedLineSizes = {};
-        allAgenciesList.forEach(ag => { lockedSizes[ag] = { ...agAgg[ag].stk }; });
-        Object.keys(lineDetails).forEach(ln => { lockedLineSizes[ln] = { ...lineDetails[ln].stk }; });
+        const lockedSizes = {};
+        allAgenciesList.forEach(ag => {
+          lockedSizes[ag] = { ...((agAgg[ag] && agAgg[ag].stk) || {}) };
+        });
         meta.closedMonthStocks[ym].agencySizes = lockedSizes;
-        meta.closedMonthStocks[ym].lineSizes = lockedLineSizes;
+        meta.closedMonthStocks[ym].lineSizes = fullLineSizes;
       }
 
       persistMeta();
       renderAllViews();
-      showToast(lang === "en" ? "Monthly changes saved" : "تم حفظ تعديلات الشهر", "success");
+      showToast(lang === "en" ? "Monthly changes saved safely (other lines preserved)" : "تم حفظ تعديلات الخط فقط مع الحفاظ على باقي الخطوط والوكالات", "success");
     }
 
     async function deleteMonthlyReportEntry() {
@@ -7368,8 +7579,16 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         });
 
         db.ref("movements_meta").on("value", snap => {
-          if (snap.val()) {
-            meta = { ...meta, ...snap.val() };
+          const val = snap.val();
+          if (val) {
+            meta = {
+              ...meta,
+              ...val,
+              lineStockMatrix: val.lineStockMatrix || {},
+              monthlyOverrides: val.monthlyOverrides || {},
+              closedMonthStocks: val.closedMonthStocks || {},
+              deletedMonths: Array.isArray(val.deletedMonths) ? val.deletedMonths : []
+            };
             firebaseReady = true;
             setSyncPill("online");
           }
