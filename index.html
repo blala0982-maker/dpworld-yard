@@ -5718,6 +5718,14 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       return Array.from(set).sort();
     }
 
+    function getLatestLockedMonthBefore(ym) {
+      const closedMap = meta.closedMonthStocks || {};
+      const lockedMonths = Object.keys(closedMap)
+        .filter(m => m && m < ym && closedMap[m] && (closedMap[m].lineSizes || closedMap[m].agencySizes))
+        .sort();
+      return lockedMonths.length ? lockedMonths[lockedMonths.length - 1] : "";
+    }
+
     function computeMonthStockByLine(ym, sourceRecords = records) {
       const closedMap = meta.closedMonthStocks || {};
       if (closedMap[ym] && closedMap[ym].lineSizes) {
@@ -5726,6 +5734,35 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           res[ln] = { ...(closedMap[ym].lineSizes[ln] || {}) };
         });
         return res;
+      }
+      // Rollover from latest locked previous month: opening = locked[prevYm], then +LiftOff -LiftOn after prevYm up to ym
+      const prevLockedYm = getLatestLockedMonthBefore(ym);
+      if (prevLockedYm && closedMap[prevLockedYm] && closedMap[prevLockedYm].lineSizes) {
+        const lineMatrix = {};
+        Object.keys(closedMap[prevLockedYm].lineSizes).forEach(ln => {
+          lineMatrix[ln] = {};
+          SIZES.forEach(sz => {
+            lineMatrix[ln][sz] = Number((closedMap[prevLockedYm].lineSizes[ln] && closedMap[prevLockedYm].lineSizes[ln][sz]) || 0);
+          });
+        });
+        const deltaRecs = sourceRecords.filter(r => {
+          const rYm = r.month || (r.date ? r.date.slice(0, 7) : "");
+          return rYm && rYm > prevLockedYm && rYm <= ym;
+        });
+        deltaRecs.forEach(r => {
+          (r.moves || []).forEach(m => {
+            const ln = resolveStockLineKey(m.line, m.agency);
+            if (!lineMatrix[ln]) {
+              lineMatrix[ln] = {};
+              SIZES.forEach(sz => lineMatrix[ln][sz] = 0);
+            }
+            const sz = normalizeSizeCode(m.type);
+            const q = Number(m.qty) || 1;
+            if (m.moveType === "Lift Off") lineMatrix[ln][sz] = (lineMatrix[ln][sz] || 0) + q;
+            else lineMatrix[ln][sz] = (lineMatrix[ln][sz] || 0) - q;
+          });
+        });
+        return lineMatrix;
       }
       const recordsUpToMonth = sourceRecords.filter(r => {
         const rYm = r.month || (r.date ? r.date.slice(0, 7) : "");
@@ -5756,6 +5793,40 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           res[ag] = { ...((cfg.lines[ag] && cfg.lines[ag].stk) || {}) };
         });
         return { agencySizes: res, isLocked: false, sourceLabel: lang === "en" ? "Archive" : "أرشيف" };
+      }
+
+      // Rollover from latest locked previous month: opening = locked[prevYm], then +LiftOff -LiftOn after prevYm up to ym
+      const prevLockedYm = getLatestLockedMonthBefore(ym);
+      if (prevLockedYm && closedMap[prevLockedYm] && closedMap[prevLockedYm].agencySizes) {
+        const res = {};
+        allAgenciesList.forEach(ag => {
+          res[ag] = {};
+          SIZES.forEach(sz => {
+            res[ag][sz] = Number((closedMap[prevLockedYm].agencySizes[ag] && closedMap[prevLockedYm].agencySizes[ag][sz]) || 0);
+          });
+        });
+        const deltaRecs = sourceRecords.filter(r => {
+          const rYm = r.month || (r.date ? r.date.slice(0, 7) : "");
+          return rYm && rYm > prevLockedYm && rYm <= ym;
+        });
+        deltaRecs.forEach(r => {
+          (r.moves || []).forEach(m => {
+            const ag = findAgencyForLine(m.line, m.agency);
+            if (!res[ag]) {
+              res[ag] = {};
+              SIZES.forEach(sz => res[ag][sz] = 0);
+            }
+            const sz = normalizeSizeCode(m.type);
+            const q = Number(m.qty) || 1;
+            if (m.moveType === "Lift Off") res[ag][sz] = (res[ag][sz] || 0) + q;
+            else res[ag][sz] = (res[ag][sz] || 0) - q;
+          });
+        });
+        return {
+          agencySizes: res,
+          isLocked: false,
+          sourceLabel: ym === curYm ? (lang === "en" ? "Active" : "نشط") : `${lang === "en" ? "Up to" : "حتى"} ${ym}`
+        };
       }
 
       const recordsUpToMonth = sourceRecords.filter(r => {
