@@ -1822,6 +1822,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               <i class="fa-solid fa-file-excel"></i> <span data-i18n="btn_upload_stock_excel">رفع مخزون إكسل</span>
               <input type="file" id="stockExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleStockExcelUpload(this)" />
             </label>
+            <select id="stockEditorMonthSelect" onchange="renderStockEditorTable()" style="width:auto; font-weight:800;" title="اختر الشهر لتعديل مخزونه"></select>
             <select id="stockEditorAgencyFilter" onchange="renderStockEditorTable()" style="width:auto;"></select>
             <select id="stockEditorLineFilter" onchange="renderStockEditorTable()" style="width:auto;"></select>
             <button type="button" class="btn btn-sm btn-danger" onclick="zeroAllLineStocks()" data-i18n="btn_zero_stock">تصفير المخزون</button>
@@ -4964,33 +4965,127 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       showToast(lang === "en" ? "Yard stock updated" : "تم تحديث المخزون", "success");
     }
 
+    function getAllKnownStockMonths() {
+      const set = new Set([getCurrentYm()]);
+      if (typeof MONTHLY_ARCHIVE_CONFIG !== "undefined" && Array.isArray(MONTHLY_ARCHIVE_CONFIG)) {
+        MONTHLY_ARCHIVE_CONFIG.forEach(c => { if (c && c.ym) set.add(c.ym); });
+      }
+      Object.keys(meta.closedMonthStocks || {}).forEach(m => { if (/^\d{4}-\d{2}$/.test(m)) set.add(m); });
+      Object.keys(meta.monthlyOverrides || {}).forEach(m => { if (/^\d{4}-\d{2}$/.test(m)) set.add(m); });
+      (records || []).forEach(r => {
+        const ym = r.month || (r.date ? r.date.slice(0, 7) : "");
+        if (/^\d{4}-\d{2}$/.test(ym)) set.add(ym);
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function populateStockEditorMonths() {
+      const sel = document.getElementById("stockEditorMonthSelect");
+      if (!sel) return;
+      const curYm = getCurrentYm();
+      const prev = sel.value || curYm;
+      const months = getAllKnownStockMonths();
+      const closedMap = meta.closedMonthStocks || {};
+      sel.innerHTML = months.map(ym => {
+        const isLocked = Boolean(closedMap[ym] && closedMap[ym].lineSizes && hasNonZeroMatrix(closedMap[ym].lineSizes));
+        const tag = ym === curYm ? (lang === "en" ? " (Active)" : " (الشهر النشط)") : (isLocked ? (lang === "en" ? " (Locked)" : " (مقفّل)") : "");
+        return `<option value="${escHtml(ym)}">${escHtml(ym + tag)}</option>`;
+      }).join("") + `<option value="__BASE__">${lang === "en" ? "Base Opening Stock" : "الرصيد الأساسي (خام)"}</option>`;
+      sel.value = (prev === "__BASE__" || months.includes(prev)) ? prev : curYm;
+    }
+
+    function _buildAgencySizesFromLineSizes(lineSizes) {
+      const agSizes = {};
+      Object.keys(meta.agencies || {}).forEach(ag => {
+        agSizes[ag] = {};
+        SIZES.forEach(sz => { agSizes[ag][sz] = 0; });
+      });
+      Object.keys(lineSizes || {}).forEach(ln => {
+        const ag = findAgencyForLine(ln, "");
+        if (!agSizes[ag]) {
+          agSizes[ag] = {};
+          SIZES.forEach(sz => { agSizes[ag][sz] = 0; });
+        }
+        SIZES.forEach(sz => {
+          agSizes[ag][sz] = (agSizes[ag][sz] || 0) + (Number(lineSizes[ln] && lineSizes[ln][sz]) || 0);
+        });
+      });
+      return agSizes;
+    }
+
     function saveLineStockMatrix() {
-      const newMat = { ...(meta.lineStockMatrix || {}) };
+      const sel = document.getElementById("stockEditorMonthSelect");
+      const chosenYm = sel ? (sel.value || "__BASE__") : "__BASE__";
+      const isBase = chosenYm === "__BASE__";
+      const baseMat = isBase
+        ? { ...(meta.lineStockMatrix || {}) }
+        : JSON.parse(JSON.stringify(computeMonthStockByLine(chosenYm) || {}));
+
       document.querySelectorAll(".line-stk-cell").forEach(inp => {
         const ln = inp.getAttribute("data-line");
+        const ag = inp.getAttribute("data-agency") || "";
         const sz = inp.getAttribute("data-sz");
+        const canonLn = ag ? resolveStockLineKey(ln, ag) : ln;
         const val = parseInt(inp.value, 10) || 0;
-        if (!newMat[ln]) newMat[ln] = {};
-        if (val !== 0) newMat[ln][sz] = val;
-        else delete newMat[ln][sz];
+        if (!baseMat[canonLn]) baseMat[canonLn] = {};
+        if (val !== 0) baseMat[canonLn][sz] = val;
+        else delete baseMat[canonLn][sz];
       });
-      meta.lineStockMatrix = newMat;
+
+      if (isBase) {
+        meta.lineStockMatrix = baseMat;
+      } else {
+        if (!meta.closedMonthStocks) meta.closedMonthStocks = {};
+        const agSizes = _buildAgencySizesFromLineSizes(baseMat);
+        meta.closedMonthStocks[chosenYm] = {
+          lineSizes: baseMat,
+          agencySizes: agSizes,
+          savedAt: new Date().toISOString(),
+          savedBy: (currentUser && currentUser.username) || "Admin"
+        };
+      }
       persistMeta();
+      populateStockEditorMonths();
       renderAllViews();
-      showToast(lang === "en" ? "Stock saved" : "تم حفظ المخزون", "success");
+      showToast(
+        lang === "en"
+          ? (isBase ? "Base stock saved" : `Stock saved for ${chosenYm}`)
+          : (isBase ? "تم حفظ الرصيد الأساسي" : `تم حفظ مخزون شهر ${chosenYm} بنجاح`),
+        "success"
+      );
     }
 
     async function zeroAllLineStocks() {
       if (!hasDeleteAccess()) { showToast(lang === "en" ? "No delete permission" : "ليس لديك صلاحية التصفير", "error"); return; }
-      const ok = await askConfirm(lang === "en" ? "Zero all line stocks?" : "تصفير جميع أرصدة المخزون؟");
+      const sel = document.getElementById("stockEditorMonthSelect");
+      const chosenYm = sel ? (sel.value || "__BASE__") : "__BASE__";
+      const isBase = chosenYm === "__BASE__";
+      const ok = await askConfirm(
+        lang === "en"
+          ? (isBase ? "Zero base line stocks?" : `Zero all stocks for ${chosenYm}?`)
+          : (isBase ? "تصفير جميع أرصدة المخزون الأساسي؟" : `تصفير مخزون شهر ${chosenYm} بالكامل؟`)
+      );
       if (!ok) return;
-      meta.lineStockMatrix = {};
+      if (isBase) {
+        meta.lineStockMatrix = {};
+      } else {
+        if (!meta.closedMonthStocks) meta.closedMonthStocks = {};
+        delete meta.closedMonthStocks[chosenYm];
+      }
       persistMeta();
+      populateStockEditorMonths();
       renderAllViews();
       showToast(lang === "en" ? "Stock zeroed" : "تم تصفير المخزون", "success");
     }
 
     function renderStockEditorTable() {
+      const mSel = document.getElementById("stockEditorMonthSelect");
+      if (mSel && !mSel.options.length) populateStockEditorMonths();
+      const chosenYm = mSel ? (mSel.value || getCurrentYm()) : "__BASE__";
+      const isBase = chosenYm === "__BASE__";
+      const srcMat = isBase ? (meta.lineStockMatrix || {}) : (computeMonthStockByLine(chosenYm) || {});
+      const isLocked = !isBase && Boolean(meta.closedMonthStocks && meta.closedMonthStocks[chosenYm] && meta.closedMonthStocks[chosenYm].lineSizes && hasNonZeroMatrix(meta.closedMonthStocks[chosenYm].lineSizes));
+
       const agFilter = document.getElementById("stockEditorAgencyFilter");
       const lnFilter = document.getElementById("stockEditorLineFilter");
       let allLines = getAllLinesWithAgency();
@@ -5000,7 +5095,26 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       if (chosenAg !== "ALL") allLines = allLines.filter(x => x.agency === chosenAg);
       if (chosenLn !== "ALL") allLines = allLines.filter(x => x.line === chosenLn);
 
+      let totBox = 0, totTeu = 0;
+      allLines.forEach(item => {
+        const key = resolveStockLineKey(item.line, item.agency);
+        SIZES.forEach(sz => {
+          const v = Number((srcMat[key] && srcMat[key][sz]) ?? (srcMat[item.line] && srcMat[item.line][sz]) ?? 0);
+          totBox += v; totTeu += v * sizeTeu(sz);
+        });
+      });
+
+      const badge = isBase
+        ? `<span class="badge-warn">${lang === "en" ? "Base Opening Stock" : "الرصيد الأساسي الخام"}</span>`
+        : (isLocked
+            ? `<span class="badge-ok">🔒 ${escHtml(chosenYm)} — ${lang === "en" ? "Saved / Locked Month Stock" : "مخزون محفوظ ومقفّل"}</span>`
+            : `<span class="badge-info">${escHtml(chosenYm)} — ${lang === "en" ? "Calculated (Save to lock)" : "محسوب تلقائياً (اضغط حفظ للتثبيت)"}</span>`);
+
       document.getElementById("stockEditorWrap").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; padding:6px 10px; background:rgba(15,41,66,0.04); border-radius:8px; font-size:12px; font-weight:700;">
+          <div>${badge}</div>
+          <div>${lang === "en" ? "Total Shown:" : "إجمالي المعروض:"} <b>${totBox.toLocaleString()} BOX</b> (${totTeu.toLocaleString()} TEU)</div>
+        </div>
         <table class="matrix">
           <thead>
             <tr>
@@ -5010,16 +5124,18 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
             </tr>
           </thead>
           <tbody>
-            ${allLines.map(item => `
+            ${allLines.map(item => {
+              const key = resolveStockLineKey(item.line, item.agency);
+              return `
               <tr>
                 <td class="col-line">${escHtml(item.line)}</td>
                 <td class="col-agency sep-right">${escHtml(item.agency)}</td>
                 ${SIZES.map(sz => {
-                  const v = (meta.lineStockMatrix && meta.lineStockMatrix[item.line] && meta.lineStockMatrix[item.line][sz]) ?? 0;
-                  return `<td><input type="number" class="line-stk-cell" data-line="${escHtml(item.line)}" data-sz="${sz}" value="${v}" style="width:54px; padding:3px; text-align:center; font-size:11px;" /></td>`;
+                  const v = (srcMat[key] && srcMat[key][sz]) ?? (srcMat[item.line] && srcMat[item.line][sz]) ?? 0;
+                  return `<td><input type="number" class="line-stk-cell" data-line="${escHtml(item.line)}" data-agency="${escHtml(item.agency)}" data-sz="${sz}" value="${v}" style="width:54px; padding:3px; text-align:center; font-size:11px;" /></td>`;
                 }).join("")}
-              </tr>
-            `).join("")}
+              </tr>`;
+            }).join("")}
           </tbody>
         </table>
       `;
@@ -5076,6 +5192,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         stkLnSel.innerHTML = `<option value="ALL">${t("opt_all")} (${t("opt_line")})</option>` + allLines.map(x => `<option value="${escHtml(x.line)}">${escHtml(x.line)}</option>`).join("");
         if (prevStkLn === "ALL" || allLines.some(x => x.line === prevStkLn)) stkLnSel.value = prevStkLn;
       }
+      populateStockEditorMonths();
       renderStockEditorTable();
       loadMonthlyManagerForm();
       recalcAutoPhotosRemaining();
@@ -5402,6 +5519,32 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       renderRecentTable();
     }
 
+    function getActiveMonthStockSummary(ym = getCurrentYm()) {
+      const lineMatrix = computeMonthStockByLine(ym) || {};
+      const byLine = {};
+      Object.keys(lineMatrix).forEach(ln => {
+        let box = 0, teu = 0;
+        SIZES.forEach(sz => { const v = Number(lineMatrix[ln] && lineMatrix[ln][sz]) || 0; box += v; teu += v * sizeTeu(sz); });
+        byLine[ln] = { box, teu };
+      });
+      const agencyMatrix = _buildAgencySizesFromLineSizes(lineMatrix);
+      const byAgency = {};
+      Object.keys(agencyMatrix).forEach(ag => {
+        let box = 0, teu = 0;
+        SIZES.forEach(sz => { const v = Number(agencyMatrix[ag] && agencyMatrix[ag][sz]) || 0; box += v; teu += v * sizeTeu(sz); });
+        byAgency[ag] = { box, teu };
+      });
+      const bySize = {};
+      let grandBox = 0, grandTeu = 0;
+      SIZES.forEach(sz => {
+        const s = Object.keys(lineMatrix).reduce((acc, ln) => acc + (Number(lineMatrix[ln] && lineMatrix[ln][sz]) || 0), 0);
+        bySize[sz] = s;
+        grandBox += s;
+        grandTeu += s * sizeTeu(sz);
+      });
+      return { ym, lineMatrix, agencyMatrix, byLine, byAgency, bySize, grandBox, grandTeu };
+    }
+
     function renderEntryLiveKpis() {
       const wrap = document.getElementById("entryLiveKpis");
       if (!wrap) return;
@@ -5414,7 +5557,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         onB += m.liftOnBox;
         remPh += Number(r.photosRem) || 0;
       });
-      const stk = calcLineAndAgencyStock();
+      const stk = getActiveMonthStockSummary(getCurrentYm());
       const cap = Number(meta.yardCapacityTeu) || 4016;
       const utilPct = ((stk.grandTeu / cap) * 100).toFixed(1);
 
@@ -6893,7 +7036,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         return;
       }
 
-      const stk = calcLineAndAgencyStock();
+      const stk = getActiveMonthStockSummary(getCurrentYm());
       const utilPct = ((stk.grandTeu / cap) * 100).toFixed(2);
       const utilColor = utilPct > 85 ? "#dc2626" : (utilPct > 75 ? "#ed7d31" : "#00b050");
 
@@ -7688,7 +7831,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           setTimeout(() => {
             try {
               const pDate = v => (!v ? null : (typeof _rpPdd === "function" ? _rpPdd(v) : new Date(v)));
-              dpxLoRows = val.rows.map(x => Object.assign({}, x, { gi: pDate(x.gi), go: pDate(x.go) }));
+              dpxLoRows = val.rows.map(x => { const gi = pDate(x.gi), go = pDate(x.go); return Object.assign({}, x, { c: String(x.c || "").trim(), gi, go, inD: x.inD !== undefined ? Boolean(x.inD) : !go }); });
               if (val.info) dpxLoInfo = val.info;
               try { localStorage.setItem("dp_lo_rows", JSON.stringify({ rows: val.rows, info: val.info || dpxLoInfo })); } catch (e) {}
               if (typeof _dpxSyncYP === "function") _dpxSyncYP();
@@ -9398,16 +9541,21 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         };
         const periodLabel = hasCustomRange ? `${mFrom || "Start"} -> ${mTo || "End"}` : selectedYm;
 
+        const _isLineMode = (monthlyViewMode === "line" || fLn !== "ALL");
+        const _grpKeyFn = _isLineMode
+          ? (x => typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(x.ag, x.ln) : (x.ln || "-"))
+          : (x => x.ag || "-");
+        const _grpLbl = _isLineMode ? "Shipping Line ↓" : "Agency ↓";
         if (typeof _rpAddMonthlyMatrixSheet === "function") {
           const repairedMonth = (typeof rpRows !== "undefined" ? rpRows : []).filter(x => x.st === "r" && _inPeriod(x.rp || x.gi) && _matchAgLn(x.ag, x.ln));
-          _rpAddMonthlyMatrixSheet(wb, "Repaired Summary", `DP World — Repaired Containers (${periodLabel})`, repairedMonth, periodLabel, x => x.ag);
+          _rpAddMonthlyMatrixSheet(wb, "Repaired Summary", `DP World — Repaired Containers (${periodLabel})`, repairedMonth, periodLabel, _grpKeyFn, _grpLbl);
           const cleanMonth = (typeof rpCleanRows !== "undefined" ? rpCleanRows : []).filter(x => x.st === "d" && _inPeriod(x.cd || x.gi) && _matchAgLn(x.ag, x.ln));
-          _rpAddMonthlyMatrixSheet(wb, "Cleaning Summary", `DP World — Confirmed Cleaning (${periodLabel})`, cleanMonth, periodLabel, x => x.ag);
+          _rpAddMonthlyMatrixSheet(wb, "Cleaning Summary", `DP World — Confirmed Cleaning (${periodLabel})`, cleanMonth, periodLabel, _grpKeyFn, _grpLbl);
         }
         if (typeof _rfAddPtiSummarySheet === "function") {
           const rfList = (typeof dpxRf !== "undefined" && dpxRf.stock) ? dpxRf.stock : [];
-          const rfFiltered = rfList.filter(x => _matchAgLn(typeof _dpwResolveAgencyForLine === "function" ? _dpwResolveAgencyForLine(x.line) : "-", x.line));
-          _rfAddPtiSummarySheet(wb, "PTI Summary", `DP World — Reefer PTI Summary (${periodLabel})`, rfFiltered, periodLabel);
+          const rfFiltered = rfList.filter(x => _matchAgLn(typeof _dpwResolveAgencyForLine === "function" ? _dpwResolveAgencyForLine(x.line, x.ag || x.agent || "") : "-", x.line));
+          _rfAddPtiSummarySheet(wb, "PTI Summary", `DP World — Reefer PTI Summary (${periodLabel})`, rfFiltered, periodLabel, _isLineMode ? "line" : "ag");
         }
       } catch (extraErr) {
         console.warn("[MonthlyClosure Extra Tabs]", extraErr);
@@ -9529,6 +9677,44 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         ws.getColumn(c).width = isSum ? 9.5 : 7.5;
       }
       ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+
+      // Append Repaired Summary, Cleaning Summary, and PTI Summary tabs (English + DP World Logo)
+      try {
+        const fAg = (document.getElementById("overallFilterAgency") || {}).value || "ALL";
+        const fLn = (document.getElementById("overallFilterLine") || {}).value || "ALL";
+        const _normAg = s => (typeof canonicalizeAgencyName === "function" ? canonicalizeAgencyName(s) : String(s || "").trim()).toLowerCase();
+        const _matchAgLn = (ag, ln) => {
+          const canonAg = typeof _dpwResolveAgencyForLine === "function" ? _dpwResolveAgencyForLine(ln, ag) : ag;
+          if (fAg !== "ALL" && _normAg(canonAg) !== _normAg(fAg)) return false;
+          if (fLn !== "ALL") {
+            const qual = typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(canonAg, ln) : String(ln || "");
+            const fLnLow = String(fLn).toLowerCase();
+            if (qual.toLowerCase() !== fLnLow && String(ln || "").toLowerCase() !== fLnLow) return false;
+          }
+          return true;
+        };
+        const _isLineMode = (overallViewMode === "line" || fLn !== "ALL");
+        const _grpKeyFn = _isLineMode
+          ? (x => typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(x.ag, x.ln) : (x.ln || "-"))
+          : (x => x.ag || "-");
+        const _grpLbl = _isLineMode ? "Shipping Line ↓" : "Agency ↓";
+        const periodLabel = "All Time";
+
+        if (typeof _rpAddMonthlyMatrixSheet === "function") {
+          const repairedAll = (typeof rpRows !== "undefined" ? rpRows : []).filter(x => x.st === "r" && _matchAgLn(x.ag, x.ln));
+          _rpAddMonthlyMatrixSheet(wb, "Repaired Summary", `DP World — Repaired Containers (${periodLabel})`, repairedAll, periodLabel, _grpKeyFn, _grpLbl);
+          const cleanAll = (typeof rpCleanRows !== "undefined" ? rpCleanRows : []).filter(x => x.st === "d" && _matchAgLn(x.ag, x.ln));
+          _rpAddMonthlyMatrixSheet(wb, "Cleaning Summary", `DP World — Confirmed Cleaning (${periodLabel})`, cleanAll, periodLabel, _grpKeyFn, _grpLbl);
+        }
+        if (typeof _rfAddPtiSummarySheet === "function") {
+          const rfList = (typeof dpxRf !== "undefined" && dpxRf.stock) ? dpxRf.stock : [];
+          const rfFiltered = rfList.filter(x => _matchAgLn(typeof _dpwResolveAgencyForLine === "function" ? _dpwResolveAgencyForLine(x.line, x.ag || x.agent || "") : "-", x.line));
+          _rfAddPtiSummarySheet(wb, "PTI Summary", `DP World — Reefer PTI Summary (${periodLabel})`, rfFiltered, periodLabel, _isLineMode ? "line" : "ag");
+        }
+      } catch (extraErr) {
+        console.warn("[OverallReport Extra Tabs]", extraErr);
+      }
+
       await _ejDownload(wb, `DPW_Overall_Summary_${formatLocalDate(new Date())}.xlsx`);
       showToast(lang === "en" ? "Overall Summary Excel exported" : "تم تصدير التقرير الإجمالي باللوجو والألوان الرسمية", "success");
     }
@@ -9744,7 +9930,8 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           gCell.border = _ejBorder("000000");
 
           // If a shift record exists with saved crew snapshot, prefer it!
-          const rec = records.find(r => r.date === dateIso && r.shift === shiftSlot && Array.isArray(r.crew) && r.crew.length);
+          // Exclude post-midnight month-end split closure (P2: 00:00-08:00) from employee attendance roster
+          const rec = records.find(r => r.date === dateIso && r.shift === shiftSlot && normalizeShiftPart(r.shiftPart) !== "P2" && Array.isArray(r.crew) && r.crew.length);
           ROLES.forEach((rl, i) => {
             const cell = ws.getCell(baseRow + i, col);
             const rRow = (rec ? rec.crew.find(x => x.role === rl) : null) || eff.rows.find(x => x.role === rl) || {};
@@ -11176,7 +11363,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         },
         getLocCount: () => S.loc.length,
         getLocList: () => S.loc,
-        setLiftOffRows: rows => { S.rows = Array.isArray(rows) ? rows : []; },
+        setLiftOffRows: rows => { S.rows = Array.isArray(rows) ? rows.map(x => Object.assign({}, x, { c: String(x.c || "").trim(), inD: x.inD !== undefined ? Boolean(x.inD) : !x.go })) : []; },
         clearAllLoc: () => { S.loc = []; S.locBad = 0; S.llog = []; S.msg2 = ''; draw(); },
         setRepairData: (rp, cln) => { S.rp = Array.isArray(rp) ? rp : []; S.cln = Array.isArray(cln) ? cln : []; }
       };
@@ -11198,23 +11385,46 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       </div>`;
     }
 
-    function _dpwResolveAgencyForLine(lineCode) {
-      const lc = String(lineCode || "").trim().toUpperCase();
+    function _dpwResolveAgencyForLine(lineCode, explicitAgency = "") {
+      const lc = String(lineCode || "").trim();
+      const ex = String(explicitAgency || "").trim();
+      if (ex && ex !== "-") {
+        return typeof canonicalizeAgencyName === "function" ? canonicalizeAgencyName(ex) : ex;
+      }
       if (!lc || lc === "-") return "-";
-      if (typeof meta !== "undefined" && meta && meta.lines) {
-        const keys = Object.keys(meta.lines);
-        for (let i = 0; i < keys.length; i++) {
-          const obj = meta.lines[keys[i]];
-          const ag = (obj && obj.agency) ? String(obj.agency).trim() : "";
-          const code = keys[i].toUpperCase();
-          if (code === lc || code.endsWith(" - " + lc)) return ag || "-";
+      if (typeof findAgencyForLine === "function") {
+        const resolved = findAgencyForLine(lc, "");
+        if (resolved) return resolved;
+      }
+      if (typeof meta !== "undefined" && meta && meta.agencies) {
+        const up = lc.toUpperCase();
+        for (const [ag, lines] of Object.entries(meta.agencies)) {
+          if ((lines || []).some(ln => {
+            const s = String(ln || "").toUpperCase();
+            return s === up || s.endsWith(" - " + up);
+          })) return ag;
         }
       }
       if (typeof rpRows !== "undefined" && rpRows.length) {
-        const m = rpRows.find(r => String(r.ln || "").toUpperCase() === lc && r.ag && r.ag !== "-");
+        const up = lc.toUpperCase();
+        const m = rpRows.find(r => String(r.ln || "").toUpperCase() === up && r.ag && r.ag !== "-");
         if (m) return m.ag;
       }
       return "-";
+    }
+
+    function _dpwQualifyLineKey(ag, ln) {
+      const rawLn = String(ln || "").trim();
+      const rawAg = _dpwResolveAgencyForLine(rawLn, ag && ag !== "-" ? ag : "");
+      if (!rawLn || rawLn === "-") return rawAg && rawAg !== "-" ? rawAg : "-";
+      if (typeof formatCanonicalLineName === "function" && typeof extractLineCodeFromFullName === "function") {
+        const code = extractLineCodeFromFullName(rawLn, rawAg !== "-" ? rawAg : "");
+        return rawAg && rawAg !== "-" ? formatCanonicalLineName(rawAg, code || rawLn) : (code || rawLn);
+      }
+      if (rawAg && rawAg !== "-" && !rawLn.toLowerCase().startsWith(rawAg.toLowerCase())) {
+        return `${rawAg} - ${rawLn.toUpperCase()}`;
+      }
+      return rawLn;
     }
 
     function _dpwBuildSizeInfo(iso) {
@@ -11897,10 +12107,11 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       return ws;
     }
 
-    function _rfAddPtiSummarySheet(wb, sheetName, titleText, rfList, periodLabel) {
+    function _rfAddPtiSummarySheet(wb, sheetName, titleText, rfList, periodLabel, groupMode = "ag") {
       const ws = wb.addWorksheet(sheetName, { views: [{ showGridLines: true, rightToLeft: false }] });
+      const isLineMode = groupMode === "line";
       const rawGroups = (typeof _rfBuildGroups === "function" && Array.isArray(rfList))
-        ? _rfBuildGroups(rfList, "ag").filter(r => r.tot > 0)
+        ? _rfBuildGroups(rfList, isLineMode ? "line" : "ag").filter(r => r.tot > 0)
         : [];
       if (!rawGroups.length) {
         const lastCol = 6;
@@ -11958,7 +12169,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
 
       // Row 3: Column headers
       ws.getRow(3).height = 22;
-      ws.getCell(3, 2).value = "Agency ↓";
+      ws.getCell(3, 2).value = isLineMode ? "Shipping Line ↓" : "Agency ↓";
       _ejStyleRange(ws, 3, 2, 3, 2, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 11, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true, b: true }) });
       cols.forEach((cd, i) => {
         const c = 3 + i;
@@ -12028,7 +12239,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       return ws;
     }
 
-    function _rpAddMonthlyMatrixSheet(wb, sheetName, titleText, list, monthLabel, keyFn) {
+    function _rpAddMonthlyMatrixSheet(wb, sheetName, titleText, list, monthLabel, keyFn, rowLabel = "Agency ↓") {
       // Unified DP World Movements-report style (100% English + Logo)
       // Automatically hides zero-activity Agencies/Lines AND zero-activity Container Sizes (e.g. 20/40 types with 0)
       const ws = wb.addWorksheet(sheetName, { views: [{ showGridLines: true, rightToLeft: false }] });
@@ -12113,7 +12324,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
 
       // Row 3: Dark Navy Sub-header (Active Sizes + BOX / 20' / 40' / TEU)
       ws.getRow(3).height = 22;
-      ws.getCell(3, cName).value = "Agency ↓";
+      ws.getCell(3, cName).value = rowLabel || "Agency ↓";
       _ejStyleRange(ws, 3, cName, 3, cName, { fill: _ejFill("00B0F0"), font: _ejFont({ bold: true, size: 11, color: "FFFFFF" }), alignment: _ejAlign(), border: _ejBorder("000000", { l: true, r: true, b: true }) });
 
       activeSizes.forEach((sz, zi) => {
@@ -12262,17 +12473,23 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       wb.created = new Date();
 
       // ONLY what matters for exported Excel (all 100% English + DP World Logo):
+      const _rpLnFilter = ((typeof rpF !== "undefined" && rpF.ln) || (document.getElementById("rpLine") && document.getElementById("rpLine").value) || "");
+      const _rpIsLine = Boolean(_rpLnFilter && _rpLnFilter !== "ALL");
+      const _rpKeyFn = _rpIsLine
+        ? (x => typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(x.ag, x.ln) : (x.ln || "-"))
+        : (x => x.ag || "-");
+      const _rpLbl = _rpIsLine ? "Shipping Line ↓" : "Agency ↓";
       // 1. Repaired ONLY (13 sizes matrix)
       const repairedOnly = F.filter(x => x.st === "r");
-      _rpAddMonthlyMatrixSheet(wb, "Repaired Summary", `DP World — Repaired Containers (${rangeLbl})`, repairedOnly, rangeLbl, x => x.ag);
+      _rpAddMonthlyMatrixSheet(wb, "Repaired Summary", `DP World — Repaired Containers (${rangeLbl})`, repairedOnly, rangeLbl, _rpKeyFn, _rpLbl);
 
       // 2. Confirmed Cleaning ONLY (13 sizes matrix)
       const cleanOnly = rpCleanRows.filter(x => x.st === "d");
-      _rpAddMonthlyMatrixSheet(wb, "Cleaning Summary", `DP World — Confirmed Cleaning (${rangeLbl})`, cleanOnly, rangeLbl, x => x.ag);
+      _rpAddMonthlyMatrixSheet(wb, "Cleaning Summary", `DP World — Confirmed Cleaning (${rangeLbl})`, cleanOnly, rangeLbl, _rpKeyFn, _rpLbl);
 
       // 3. Reefer PTI Summary ONLY (if Reefer sheet is loaded)
       if (typeof dpxRf !== "undefined" && dpxRf.stock && dpxRf.stock.length && typeof _rfAddPtiSummarySheet === "function") {
-        _rfAddPtiSummarySheet(wb, "PTI Summary", `DP World — Reefer PTI Summary (${rangeLbl})`, dpxRf.stock, rangeLbl);
+        _rfAddPtiSummarySheet(wb, "PTI Summary", `DP World — Reefer PTI Summary (${rangeLbl})`, dpxRf.stock, rangeLbl, _rpIsLine ? "line" : "ag");
       }
 
       await _ejDownload(wb, `DPW_Repaired_Cleaning_PTI_${_rpIsoDate(new Date()) || "report"}.xlsx`);
@@ -12301,10 +12518,15 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         if (loRaw) {
           const p = JSON.parse(loRaw);
           if (p && Array.isArray(p.rows)) {
-            dpxLoRows = p.rows.map(x => Object.assign({}, x, {
-              gi: x.gi ? new Date(x.gi) : null,
-              go: x.go ? new Date(x.go) : null
-            }));
+            dpxLoRows = p.rows.map(x => {
+              const gi = x.gi ? new Date(x.gi) : null;
+              const go = x.go ? new Date(x.go) : null;
+              return Object.assign({}, x, {
+                c: String(x.c || "").trim(),
+                gi, go,
+                inD: x.inD !== undefined ? Boolean(x.inD) : !go
+              });
+            });
             dpxLoInfo = p.info || null;
           }
         }
@@ -12335,6 +12557,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       if (!window.YP) return;
       if (typeof YP.setLiftOffRows === "function") YP.setLiftOffRows(dpxLoRows);
       if (typeof YP.setRepairData === "function") YP.setRepairData(typeof rpRows !== "undefined" ? rpRows : [], typeof rpCleanRows !== "undefined" ? rpCleanRows : []);
+      const ymPage = document.getElementById("yardmap");
+      if (ymPage && ymPage.classList.contains("active") && typeof YP.render === "function") YP.render();
+      const d3Page = document.getElementById("dmg3d");
+      if (d3Page && d3Page.classList.contains("active") && window.DP3D && typeof DP3D.render === "function") DP3D.render();
     }
 
     function _dpxSaveLo() {
@@ -12622,8 +12848,8 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
     function _rfBuildGroups(list, mode) {
       const map = {};
       list.forEach(x => {
-        const ag = _dpwResolveAgencyForLine(x.line);
-        const key = mode === "ag" ? ag : (x.line || "-");
+        const ag = _dpwResolveAgencyForLine(x.line, x.ag || x.agent || "");
+        const key = mode === "ag" ? ag : _dpwQualifyLineKey(ag, x.line);
         if (!map[key]) map[key] = { name: key, pass: 0, fail: 0, ready: 0, boxDmg: 0, macDmg: 0, tot: 0, n20: 0, n40: 0, teu: 0, pdSum: 0, pdCnt: 0 };
         const o = map[key];
         o.tot++;
@@ -12903,7 +13129,43 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
       const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
       const ld = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-      const S = { view: "dmg3d", lang: (typeof lang !== "undefined" ? lang : "ar"), theme: document.body.classList.contains("dark-mode") ? "dark" : "light" };
+      const S = {
+        view: "dmg3d",
+        lang: (typeof lang !== "undefined" ? lang : "ar"),
+        theme: document.body.classList.contains("dark-mode") ? "dark" : "light",
+        get rp() { return typeof rpRows !== "undefined" && Array.isArray(rpRows) ? rpRows : []; },
+        get loc() { return (window.YP && typeof YP.getLocList === "function") ? (YP.getLocList() || []) : []; },
+        get rows() { return typeof dpxLoRows !== "undefined" && Array.isArray(dpxLoRows) ? dpxLoRows : []; }
+      };
+      function rpEnrich() {
+        const loM = new Map((S.rows || []).map(x => [String(x.c || "").toUpperCase(), x]));
+        const lm = new Map((S.loc || []).map(x => [String(x.c || "").toUpperCase(), x]));
+        (S.rp || []).forEach(r => {
+          const k = String(r.c || "").toUpperCase();
+          const lo = loM.get(k);
+          const lc = lm.get(k);
+          if (lo) {
+            if (!r.ag || r.ag === "-") r.ag = lo.agent || r.ag;
+            if (!r.ln || r.ln === "-") r.ln = lo.line || r.ln;
+            if (!r.iso && lo.iso) r.iso = lo.iso;
+            if (!r.gi && lo.gi) r.gi = lo.gi;
+            r.inD = lo.inD !== undefined ? Boolean(lo.inD) : !lo.go;
+          }
+          if (lc && lc.loc) r.loc = lc.loc;
+        });
+      }
+      function rpLatest() {
+        const m = new Map();
+        (S.rp || []).forEach(x => {
+          const k = String(x.c || "").toUpperCase();
+          if (!k) return;
+          const prev = m.get(k);
+          const xt = x.gi ? +new Date(x.gi) : 0;
+          const pt = prev && prev.gi ? +new Date(prev.gi) : 0;
+          if (!prev || xt >= pt) m.set(k, x);
+        });
+        return Array.from(m.values());
+      }
       const V = {};
       const d3Listen = (type, fn) => { if (d3Root) d3Root.addEventListener(type, fn); };
       function draw() {
