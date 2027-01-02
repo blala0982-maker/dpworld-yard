@@ -1127,7 +1127,19 @@ body.dark-mode table.dpw-ms-tbl tbody tr:nth-child(even) td.dpw-name { backgroun
 body.dark-mode table.dpw-ms-tbl tr.dpw-tot-row td { background: #15803d !important; color: #fff !important; }
 body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !important; color: #fff !important; }
 
-</style>
+
+    /* Password Visibility Toggle */
+    .pw-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .pw-wrap input { width: 100%; padding-inline-end: 38px !important; }
+    .pw-toggle {
+      position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted, #64748b); cursor: pointer;
+      padding: 4px 6px; font-size: 14px; line-height: 1; display: inline-flex;
+      align-items: center; justify-content: center; border-radius: 6px;
+    }
+    .pw-toggle:hover { color: var(--dp-navy, #0f2942); background: rgba(15,41,66,0.06); }
+
+  </style>
 </head>
 <body>
 
@@ -1162,7 +1174,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         <input type="text" id="loginUser" data-i18n-ph="login_user_ph" placeholder="اسم المستخدم" onkeydown="if(event.key==='Enter') doLogin()" />
       </div>
       <div class="field">
-        <input type="password" id="loginPass" data-i18n-ph="login_pass_ph" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter') doLogin()" />
+        <div class="pw-wrap"><input type="password" id="loginPass" data-i18n-ph="login_pass_ph" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter') doLogin()" /><button type="button" class="pw-toggle" onclick="togglePassVisibility('loginPass', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button></div>
       </div>
       <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doLogin()">
         <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="login_btn">دخول</span>
@@ -1218,7 +1230,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         <i class="fa-solid fa-link"></i> <span data-i18n="nav_reconcile">ربط ومطابقة البيانات</span>
       </button>
       <button type="button" class="nav-btn" data-page="dmg3d" onclick="openPage('dmg3d', this)">
-        <i class="fa-solid fa-cube"></i> <span data-i18n="nav_dmg3d">مجسم الدامدج 4D</span>
+        <i class="fa-solid fa-cube"></i> <span data-i18n="nav_dmg3d">مجسم التالفة 4D</span>
       </button>
       <button type="button" class="nav-btn" data-page="ctl" onclick="openPage('ctl', this)">
         <i class="fa-solid fa-gauge-high"></i> <span data-i18n="nav_ctl">لوحة التحكم</span>
@@ -1251,7 +1263,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           <option value="ar">العربية</option>
           <option value="en">English</option>
         </select>
-        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-ghost" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري"><i class="fa-solid fa-moon"></i> <span id="themeToggleLabel">داكن</span></button>
+        <button type="button" id="themeToggleBtn" class="btn btn-sm btn-ghost" onclick="toggleDarkMode()" title="الوضع التيلي / النهاري"><i class="fa-solid fa-moon"></i> <span id="themeToggleLabel">داكن</span></button>
         <span id="userBadge" style="font-size:12px; font-weight:800; color:var(--dp-blue);"></span>
         <button type="button" onclick="doLogout()" class="btn btn-sm btn-danger"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout_btn">خروج</span></button>
       </div>
@@ -1773,7 +1785,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
             <button type="button" class="btn btn-sm btn-ghost" id="recalcMonthBtn" onclick="recalculateMonthFromLiveStock()" title="مسح أي تعديل يدوي تالف وإعادة حساب الشهر من المخزون الأساسي والحركات">
               <i class="fa-solid fa-rotate-right"></i> <span>إعادة حساب المخزون</span>
             </button>
-            <button type="button" class="btn btn-sm btn-warn" id="subtractNextMonthBtn" onclick="subtractNextMonthMovesFromStock()" title="لو حركات الشهر الجديد اتحسبت بالغلط جوه مخزون الشهر ده، يخصمها منه ويقفله صافي">
+            <button type="button" class="btn btn-sm btn-warn" id="subtractNextMonthBtn" onclick="subtractNextMonthMovesFromStock()" title="لو حركات الشهر الجديد اتحسبت بالغلط داخل مخزون الشهر ده، يخصمها منه ويقفله صافي">
               <i class="fa-solid fa-minus-circle"></i> <span>خصم حركات الشهر التالي</span>
             </button>
             <button type="button" class="btn btn-sm btn-primary" onclick="saveMonthlyReportEdit()">
@@ -1842,7 +1854,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
 
         <div class="row-flex" style="justify-content:space-between; margin-bottom:0;">
           <p style="font-size:12.5px; color:var(--muted); margin:0; max-width:620px; font-weight:600;">
-            تقدر تاخد نسخة احتياطية كاملة (JSON) من كل السجلات والإعدادات أو تسترجعها في أي وقت، وتشفر كلمات مرور المستخدمين بـ SHA-256.
+            يمكنك تاخد نسخة احتياطية كاملة (JSON) من كل السجلات والإعدادات أو تسترجعها في أي وقت، وتشفر كلمات مرور المستخدمين بـ SHA-256.
           </p>
           <div class="row-flex" style="margin:0;">
             <button type="button" class="btn btn-sm btn-primary" onclick="downloadFullBackupJson()"><i class="fa-solid fa-download"></i> تحميل نسخة احتياطية (JSON)</button>
@@ -1888,7 +1900,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
             </div>
           </div>
           <p style="font-size:12px; color:#475569; font-weight:700; margin-bottom:8px;">
-            اضغط على أي خلية (نهار أو ليل) لتسجيل <strong>إجازة</strong> أو <strong>تبديل مع موظف من شفت تاني</strong> أو تغيير المجموعة لهذا اليوم فقط.
+            اضغط على أي خلية (نهار أو ليل) لتسجيل <strong>إجازة</strong> أو <strong>تبديل مع موظف من شفت مرة أخرى</strong> أو تغيير المجموعة لهذا اليوم فقط.
           </p>
           <div class="roster-grid-wrap" id="rosterCalendarWrap"></div>
         </div>
@@ -1923,14 +1935,15 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
     </section>
 
 
-    <!-- 7b. مخطط الساحة (كروكي الساحة / كروكي الجرد / تحديث البيانات / توقع اللوكيشن) -->
+    <!-- 7b. مخطط الساحة (مخطط الساحة / مخطط الجرد / تحديث البيانات / توقع المواقع) -->
     <section id="yard_map" class="page">
       <div id="ypRoot">
         <div class="yp-subnav no-print" id="ypSubNav">
-          <button type="button" class="yp-subbtn on" data-ypv="map">🗺️ كروكي الساحة</button>
-          <button type="button" class="yp-subbtn" data-ypv="mapcnt">📋 كروكي الجرد</button>
-          <button type="button" class="yp-subbtn" data-ypv="upd">🔄 تحديث بيانات الكروكي</button>
-          <button type="button" class="yp-subbtn" data-ypv="pred">🎯 توقع اللوكيشن</button>
+          <button type="button" class="yp-subbtn on" data-ypv="map">🗺️ مخطط الساحة</button>
+          <button type="button" class="yp-subbtn" data-ypv="mapcnt">📋 مخطط الجرد</button>
+          <button type="button" class="yp-subbtn" data-ypv="bshift">🔢 حاسبة الحركات المجمّعة</button>
+          <button type="button" class="yp-subbtn" data-ypv="upd">🔄 تحديث بيانات المخطط</button>
+          <button type="button" class="yp-subbtn" data-ypv="pred">🎯 توقع المواقع</button>
         </div>
         <div id="ypBody"></div>
       </div>
@@ -2059,7 +2072,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       </div>
     </section>
 
-    <!-- 7g. مجسم الدامدج 4D -->
+    <!-- 7g. مجسم التالفة 4D -->
     <section id="dmg3d" class="page">
       <div class="card">
         <div id="d3Root"><div id="d3Mount"></div></div>
@@ -2097,7 +2110,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           </div>
           <div class="field">
             <label data-i18n="login_pass_ph">كلمة المرور</label>
-            <input type="password" id="newUserPass" placeholder="كلمة المرور" />
+            <div class="pw-wrap"><input type="password" id="newUserPass" placeholder="كلمة المرور" /><button type="button" class="pw-toggle" onclick="togglePassVisibility('newUserPass', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button></div>
           </div>
           <div class="field" style="align-self:end;">
             <button type="button" id="saveUserBtn" class="btn" onclick="addUser()"><i class="fa-solid fa-user-plus"></i> <span id="saveUserBtnLbl" data-i18n="btn_add">إضافة</span></button>
@@ -2114,7 +2127,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               <input type="checkbox" id="newUserCanDelete" style="width:auto;" /> <span data-i18n="lbl_can_delete">صلاحية الحذف</span>
             </label>
             <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; color:#0284c7; margin:0;">
-              <input type="checkbox" id="newUserCanUploadMap" style="width:auto;" /> <span data-i18n="lbl_can_upload_map">صلاحية تحميل كروكي الساحة</span>
+              <input type="checkbox" id="newUserCanUploadMap" style="width:auto;" /> <span data-i18n="lbl_can_upload_map">صلاحية تحميل مخطط الساحة</span>
             </label>
           </div>
         </div>
@@ -2127,7 +2140,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               <th data-i18n="lbl_pages">الصفحات</th>
               <th data-i18n="lbl_edit">التعديل</th>
               <th data-i18n="th_del">الحذف</th>
-              <th data-i18n="lbl_can_upload_map">تحميل الكروكي</th>
+              <th data-i18n="lbl_can_upload_map">تحميل المخطط</th>
               <th data-i18n="th_action">إجراء</th>
             </tr>
           </thead>
@@ -2278,7 +2291,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       </div>
 
       <div class="row-flex" style="justify-content:space-between;">
-        <small style="color:#64748b; font-weight:700;">كل النصوص بتتحفظ تلقائياً على Firebase عشان المرة الجاية تعدّل اللي اتغير فقط.</small>
+        <small style="color:#64748b; font-weight:700;">كل النصوص بتتحفظ تلقائياً على Firebase لـ المرة الجاية تعدّل التي تم تغييره فقط.</small>
         <div class="row-flex" style="margin:0;">
           <span id="pptStatusMsg" style="font-size:12px; font-weight:800; color:#b91c1c;"></span>
           <button type="button" class="btn btn-ghost" onclick="closePptWizard()">إلغاء</button>
@@ -2314,9 +2327,9 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         nav_reefer: "الريفر",
         nav_aging: "أكثر من 59 يوم",
         nav_reconcile: "ربط ومطابقة البيانات",
-        nav_dmg3d: "مجسم الدامدج 4D",
+        nav_dmg3d: "مجسم التالفة 4D",
         nav_ctl: "لوحة التحكم",
-        lbl_can_upload_map: "صلاحية تحميل كروكي الساحة",
+        lbl_can_upload_map: "صلاحية تحميل مخطط الساحة",
         sec_entry_crew: "طاقم الوردية (من جدول المناوبات)",
         btn_refill_roster: "ملء تلقائي من الجدول",
         btn_open_roster: "تعديل الجدول",
@@ -2803,7 +2816,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         } else {
           hint.textContent = lang === "en"
             ? `Regular Night shift for ${date}`
-            : `وردية الليل العادية ليوم ${date}`;
+            : `وردية التيل العادية ليوم ${date}`;
         }
       } else {
         hint.textContent = "";
@@ -3472,7 +3485,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       const tags = [];
       if (hasEditAccess()) tags.push(lang === "en" ? "Edit" : "تعديل");
       if (hasDeleteAccess()) tags.push(lang === "en" ? "Delete" : "حذف");
-      if (hasMapUploadAccess()) tags.push(lang === "en" ? "Map Upload" : "تحميل الكروكي");
+      if (hasMapUploadAccess()) tags.push(lang === "en" ? "Map Upload" : "تحميل المخطط");
       const jobTitle = safeStr((uFresh && uFresh.title) || currentUser.title || "");
       const titlePart = jobTitle ? ` — ${jobTitle}` : "";
       document.getElementById("userBadge").textContent = `${currentUser.username}${titlePart}${tags.length ? " (" + tags.join(" + ") + ")" : ""}`;
@@ -3553,6 +3566,21 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       } else {
         sb.classList.toggle("hidden-sidebar");
         main.classList.toggle("full");
+      }
+    }
+
+
+    function togglePassVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      if (btn) {
+        const icon = btn.querySelector("i");
+        if (icon) icon.className = isHidden ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+        const lbl = lang === "en" ? (isHidden ? "Hide password" : "Show password") : (isHidden ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+        btn.setAttribute("title", lbl);
+        btn.setAttribute("aria-label", lbl);
       }
     }
 
@@ -7378,7 +7406,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
             <div class="field" style="margin:0;">
               <label>حالة العطل الآن</label>
               <select class="pbd-status" onchange="this.closest('.pending-bd-row').querySelector('.pbd-end-wrap').style.display = (this.value !== 'قيد المتابعة' ? 'block' : 'none');">
-                <option value="قيد المتابعة" selected>لسه قيد المتابعة</option>
+                <option value="قيد المتابعة" selected>بعد قيد المتابعة</option>
                 <option value="تم الإصلاح">تم الإصلاح</option>
                 <option value="تم الحل">تم الحل</option>
               </select>
@@ -7456,11 +7484,11 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               <select class="pbd-status" onchange="this.closest('.pending-bd-row').querySelector('.pbd-end-wrap').style.display = (this.value !== 'قيد المتابعة' ? 'block' : 'none');">
                 <option value="تم الإصلاح" selected>تم الإصلاح</option>
                 <option value="تم الحل">تم الحل</option>
-                <option value="قيد المتابعة">لسه قيد المتابعة</option>
+                <option value="قيد المتابعة">بعد قيد المتابعة</option>
               </select>
             </div>
             <div class="field pbd-end-wrap" style="margin:0; display:block;">
-              <label>اتصلحت / اتحلت إمتى والساعة كام؟</label>
+              <label>تم إصلاحها / اتحلت متى والساعة كام؟</label>
               <input type="datetime-local" class="pbd-end" value="${escHtml(item.end || defaultEnd)}" />
             </div>
           </div>
@@ -8197,7 +8225,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               <th style="width:110px;">التاريخ</th>
               <th style="width:85px;">اليوم</th>
               <th>الوردية الصباحية (Morning 8 AM - 8 PM)</th>
-              <th>الوردية الليلية (Night 8 PM - 8 AM)</th>
+              <th>الوردية التيلية (Night 8 PM - 8 AM)</th>
             </tr>
           </thead>
           <tbody>${rowsHtml.join("")}</tbody>
@@ -8340,7 +8368,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       }
       document.getElementById("rosterCycleWrap").innerHTML = `
         <table class="roster-table" style="min-width:360px;">
-          <thead><tr><th>اليوم في الدورة</th><th>الصباحية (Day)</th><th>الليلية (Night)</th></tr></thead>
+          <thead><tr><th>اليوم في الدورة</th><th>الصباحية (Day)</th><th>التيلية (Night)</th></tr></thead>
           <tbody>${rows.join("")}</tbody>
         </table>
       `;
@@ -8439,7 +8467,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         const clnV = Number(clnEl && clnEl.value) || 0;
         const latestYm = (typeof _rpLatestMonth === "function") ? _rpLatestMonth() : "";
         if (_wizMode !== "overall" && repV === 0 && clnV === 0 && latestYm && latestYm !== _wizYm) {
-          hint.innerHTML = `${lang === "en" ? "No repair/wash data for" : "مفيش إصلاح/غسيل لشهر"} ${_wizYm} — <a href="#" style="color:#0369a1;text-decoration:underline;" onclick="event.preventDefault();document.getElementById('pptMonthInput').value='${latestYm}';_pptSyncAutoCounts();">${lang === "en" ? "Use" : "اختار"} ${latestYm}</a>`;
+          hint.innerHTML = `${lang === "en" ? "No repair/wash data for" : "لا يوجد إصلاح/غسيل لشهر"} ${_wizYm} — <a href="#" style="color:#0369a1;text-decoration:underline;" onclick="event.preventDefault();document.getElementById('pptMonthInput').value='${latestYm}';_pptSyncAutoCounts();">${lang === "en" ? "Use" : "اختار"} ${latestYm}</a>`;
           hint.style.display = "block";
         } else {
           hint.style.display = "none";
@@ -8597,7 +8625,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       try {
         const okLib = await ensurePptxGenLoaded();
         if (!okLib) {
-          const msg = "مكتبة PowerPoint مش متحملة — اتأكد من الإنترنت وجرب تاني";
+          const msg = "مكتبة PowerPoint مش متحملة — اتأكد من الإنترنت وجرب مرة أخرى";
           if (stMsg) { stMsg.style.color = "#b91c1c"; stMsg.textContent = msg; }
           showToast(msg, "error", 5000);
           return;
@@ -9541,7 +9569,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         };
         const periodLabel = hasCustomRange ? `${mFrom || "Start"} -> ${mTo || "End"}` : selectedYm;
 
-        const _isLineMode = (monthlyViewMode === "line" || fLn !== "ALL");
+        const _isLineMode = (monthlyViewMode === "line" || Boolean(mcLnFilter));
         const _grpKeyFn = _isLineMode
           ? (x => typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(x.ag, x.ln) : (x.ln || "-"))
           : (x => x.ag || "-");
@@ -10134,10 +10162,11 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
         const isEn = S.lang === 'en';
         const allowUp = canUploadLoc();
         const labels = {
-          map: isEn ? '🗺️ Yard Layout' : '🗺️ كروكي الساحة',
-          mapcnt: isEn ? '📋 Audit Map' : '📋 كروكي الجرد',
-          upd: isEn ? '🔄 Update Location Data' : '🔄 تحديث بيانات الكروكي',
-          pred: isEn ? '🎯 Predict Location' : '🎯 توقع اللوكيشن'
+          map: isEn ? '🗺️ Yard Layout' : '🗺️ مخطط الساحة',
+          mapcnt: isEn ? '📋 Audit Map' : '📋 مخطط الجرد',
+          bshift: isEn ? '🔢 Batch Shifts' : '🔢 حاسبة الحركات المجمّعة',
+          upd: isEn ? '🔄 Update Location Data' : '🔄 تحديث بيانات المخطط',
+          pred: isEn ? '🎯 Predict Location' : '🎯 توقع المواقع'
         };
         root.querySelectorAll('.yp-subbtn').forEach(b => {
           const k = b.dataset.ypv;
@@ -10229,11 +10258,11 @@ const LOCRE=/^(\d{3,})(\d{2})([A-Za-z])(\d{1,2})$/;
 function parseLoc(txt){const rows=[];let bad=0;
  txt.split(/\r?\n/).forEach(l=>{const t=l.split('\t').map(s=>s.trim()),i=t.findIndex(s=>/^[A-Za-z]{4}\d{7}$/.test(s));if(i<0)return;
   const cl=x=>String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^A-Za-z0-9]/g,'').toUpperCase(),li=t.findIndex(s=>/^\d{4,}[A-Z]\d{1,2}$/.test(cl(s))),bi=li>=0?li:i+13,loc=li>=0?cl(t[li]):cl(t[i+13]),rawTok=li>=0?t[li]:(t[i+13]||''),m=LOCRE.exec(loc),sz=(t[i+8]||'').match(/\d+/);
-  const o={c:t[i].toUpperCase(),agent:t[i+1]||'',line:t[i+2]||'',iso:t[i+7]||'',sz:sz?+sz[0]:0,hold:/^(free|on hold)/i.test(t[bi+1]||'')?t[bi+1]:'',days:+t[bi+4]||0,loc,ix:+t[i-1]||0};
+  const o={c:t[i].toUpperCase(),agent:t[i+1]||'',line:t[i+2]||'',iso:t[i+7]||'',sz:sz?+sz[0]:0,hold:/^(free|on hold)/i.test(t[bi+1]||'')?t[bi+1]:'',days:t[bi+4]!==undefined&&t[bi+4]!==''?(+t[bi+4]+1):1,loc,ix:+t[i-1]||0};
   if(m){o.blk=m[1];o.bay=+m[2];o.L=m[3].toUpperCase();o.tier=+m[4]}else{bad++;o.loc=rawTok}o.mk=m?(rawTok.match(/[^A-Za-z0-9٠-٩\s]/g)||[]).join(''):'';
   rows.push(o)});return{rows,bad}}
-function loadLoc(txt){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية تحميل كروكي الساحة','No permission to upload yard map data'));return}const r=parseLoc(txt);
- if(!r.rows.length){S.msg='مقدرتش ألاقي حاويات في اللي لصقته. انسخ الصفحة كلها من السيستم وجرب تاني.';draw();return}
+function loadLoc(txt){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية تحميل مخطط الساحة','No permission to upload yard map data'));return}const r=parseLoc(txt);
+ if(!r.rows.length){S.msg='مقدرتش ألاقي حاويات في التي لصقته. انسخ الصفحة كلها من السيستم وجرب مرة أخرى.';draw();return}
  const mg=new Map(S.loc.map(c=>[c.c,c])),now=Date.now(),ev=[],had=mg.size>0;let nw=0,up=0;
  r.rows.forEach(c=>{c.at=now;const p=mg.get(c.c);if(p){up++;logDiff(ev,p,c,now)}else{nw++;if(had)ev.push({c:c.c,t:'new',to:c.loc,at:now,line:c.line})}mg.set(c.c,c)});addLog(ev);
  S.loc=[...mg.values()];S.locBad=S.loc.filter(c=>!c.blk&&!c.dz).length;S.locAt=new Date().toLocaleString('en-GB');S.msg='';
@@ -10253,8 +10282,8 @@ function realSz(c){
 }
 const colOf=(c,m)=>m==='days'?(c.days<=7?'#43a047':c.days<=15?'#9ccc65':c.days<=30?'#fb8c00':'#e53935'):m==='size'?(realSz(c)===20?'#1e88e5':'#8e24aa'):m==='dmg'?(c.dmf?'#e53935':/^on hold/i.test(c.hold)?'#fb8c00':'#3949ab'):m==='hold'?(/^on hold/i.test(c.hold)?'#e53935':'#43a047'):`hsl(${hue(c[m])},62%,48%)`;
 V.map0=()=>{const D=S.loc,lo=S.lo;
- const up=!canUploadLoc()?'':`<details class="c" style="margin-bottom:12px"${D.length&&!S.pasting?'':' open'}><summary><b>تحميل بيانات اللوكيشن</b>${D.length?` — ${D.length} حاوية (آخر تحميل ${E(S.locAt)})`:''}</summary><div class="mu" style="margin:8px 0">افتح صفحة اللوكيشن في السيستم، انسخها كلها والصقها هنا مباشرة (من غير إكسيل عشان ماتتبوضش أكواد زي 11009E4). البيانات بتتحفظ في المتصفح.</div><textarea id="lt" rows="5" style="width:100%" placeholder="الصق صفحة (أو كذا صفحة مع بعض) واضغط إضافة للكروكي"></textarea><div class="fl" style="margin-top:8px"><button class="btn" data-a="loadloc">إضافة للكروكي</button><button class="btn s" data-a="clearloc">مسح كل بيانات اللوكيشن</button><input type="file" id="lfile" accept=".txt,.csv,.tsv,.xlsx,.xls"></div><div id="msg">${E(S.msg)}</div><div style="color:#2e7d32;margin-top:6px">${E(S.msg2||'')}</div></details>`;
- if(!D.length)return `<h2>كروكي الساحة</h2>${up}`;
+ const up=!canUploadLoc()?'':`<details class="c" style="margin-bottom:12px"${D.length&&!S.pasting?'':' open'}><summary><b>تحميل بيانات المواقع</b>${D.length?` — ${D.length} حاوية (آخر تحميل ${E(S.locAt)})`:''}</summary><div class="mu" style="margin:8px 0">افتح صفحة الموقع في السيستم، انسخها كلها والصقها هنا مباشرة (من غير إكسيل لـ ماتتبوضش أكواد زي 11009E4). البيانات بتتحفظ في المتصفح.</div><textarea id="lt" rows="5" style="width:100%" placeholder="الصق صفحة (أو كذا صفحة مع بعض) واضغط إضافة للمخطط"></textarea><div class="fl" style="margin-top:8px"><button class="btn" data-a="loadloc">إضافة للمخطط</button><button class="btn s" data-a="clearloc">مسح كل بيانات المواقع</button><input type="file" id="lfile" accept=".txt,.csv,.tsv,.xlsx,.xls"></div><div id="msg">${E(S.msg)}</div><div style="color:#2e7d32;margin-top:6px">${E(S.msg2||'')}</div></details>`;
+ if(!D.length)return `<h2>مخطط الساحة</h2>${up}`;
  const pass=c=>(!lo.ag||c.agent===lo.ag)&&(!lo.line||c.line===lo.line)&&(!lo.iso||c.iso===lo.iso)&&(!lo.rp||(lo.rp==='aw'?(c._rpSt==='a'||c._rpSt==='w'):c._rpSt===lo.rp)),q=(lo.q||'').trim().toUpperCase();
  const ags=[...new Set(D.map(c=>c.agent))].sort(),lns=[...new Set(D.filter(c=>!lo.ag||c.agent===lo.ag).map(c=>c.line))].sort();
  if(lo.line&&!lns.includes(lo.line))lo.line='';
@@ -10268,16 +10297,16 @@ V.map0=()=>{const D=S.loc,lo=S.lo;
   let h='<div class="mh"></div>'+Ls.map((l,i)=>`<div class="mh" style="grid-column:${i+2};grid-row:1">${l}</div>`).join('');
   for(let r=1;r<=R;r++)h+=`<div class="mh" style="grid-row:${r+1};grid-column:1">${2*r-1}</div>`+Ls.map((l,i)=>`<div class="me" style="grid-row:${r+1};grid-column:${i+2}"></div>`).join('');
   Object.entries(b.st).forEach(([k,st])=>{const [bay,l]=k.split('|'),n=+bay,top=[...st].sort((x,y)=>y.tier-x.tier),ok=top.filter(pass),sh=ok[0]||top[0],big=sh.sz>=40&&n%2===0,r=n%2?(n+1)/2:Math.max(1,n/2),hit=q&&st.some(c=>c.c.includes(q));
-   const _ul=[...new Set(st.map(x=>(x.line||'').trim()).filter(Boolean))],_mx=_ul.length>1;h+=`<div class="mc${ok.length?'':' dm'}${hit?' hit':''}${_mx?' mixl':''}" data-a="cell" data-k="${E(bk)}|${k}" style="grid-row:${r+1}/span ${big?2:1};grid-column:${Ls.indexOf(l)+2};background:${ok.length?colOf(sh,lo.mode):'#888'}" title="${E(sh.c)}${_mx?' — ✦ أكتر من لاين: '+_ul.join(' / '):''}">${st.length}${_mx?'✦':''}</div>`});
+   const _ul=[...new Set(st.map(x=>(x.line||'').trim()).filter(Boolean))],_mx=_ul.length>1;h+=`<div class="mc${ok.length?'':' dm'}${hit?' hit':''}${_mx?' mixl':''}" data-a="cell" data-k="${E(bk)}|${k}" style="grid-row:${r+1}/span ${big?2:1};grid-column:${Ls.indexOf(l)+2};background:${ok.length?colOf(sh,lo.mode):'#888'}" title="${E(sh.c)}${_mx?' — ✦ أكثر من لاين: '+_ul.join(' / '):''}">${st.length}${_mx?'✦':''}</div>`});
   return `<div class="c" style="overflow:auto"><h3>بلوك ${E(bk)} <span class="mu">(${b.n} حاوية)</span></h3><div class="mg" style="grid-template-columns:30px repeat(${Ls.length},30px)">${h}</div></div>`}).join('');
  const leg=lo.mode==='days'?[['#43a047','1-7 أيام'],['#9ccc65','8-15'],['#fb8c00','16-30'],['#e53935','أكثر من 30']]:lo.mode==='size'?[['#1e88e5','20 قدم'],['#8e24aa','40 قدم']]:lo.mode==='hold'?[['#e53935','On Hold'],['#43a047','Free']]:grp(D.filter(pass),c=>c[lo.mode]).slice(0,14).map(([k])=>[`hsl(${hue(k)},62%,48%)`,k]);
- return `<h2>كروكي الساحة</h2>${up}<div class="kp"><div class="k">حاويات على الكروكي<b>${D.length-S.locBad}</b></div><div class="k">بلوكات<b>${Object.keys(B).length}</b></div><div class="k w">لوكيشن غير مقروء<b>${S.locBad}</b></div></div>
- <div class="fl"><input id="lq" placeholder="ابحث برقم حاوية عشان تلاقي مكانها" value="${E(lo.q)}">${sel('ag',ags,'كل التوكيلات')}${sel('line',lns,'كل الاينات')}<select data-lo="mode">${opt('line','تلوين حسب الاين',lo.mode)}${opt('agent','تلوين حسب التوكيل',lo.mode)}${opt('days','تلوين حسب مدة الإقامة',lo.mode)}${opt('size','تلوين حسب الحجم',lo.mode)}${opt('iso','تلوين حسب الايزو',lo.mode)}${opt('hold','تلوين حسب Hold',lo.mode)}</select><select data-lo="rev">${opt('','الصفوف A ← H',lo.rev)}${opt('1','الصفوف H ← A',lo.rev)}</select></div>
- ${q?`<div class="c" style="margin-bottom:12px">${hits.length?hits.map(c=>`<div>${E(c.c)} — ${c.blk?`بلوك ${E(c.blk)} • باي ${pad(c.bay)} • صف ${c.L} • طبقة ${c.tier}`:'لوكيشن غير مقروء: '+E(c.loc)}</div>`).join(''):'مفيش حاوية بالرقم ده'}</div>`:''}
- <div class="fl mu">${leg.map(([c,t])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};margin:0 4px"></i>${E(t)}</span>`).join('')}<span>• الرقم جوه الخانة = عدد الطبقات</span><span>• إطار برتقالي = برا التخطيط</span><span>• نقطة صفراء = لوكيشن عليه علامة</span><span>• نقطة حمراء = تير مكرر / تداخل بايات</span><span>• إطار أزرق متقطع = لوكيشن متوقع ومعتمد</span><span>• <span class="mixl-legend-sw"></span>شريط بنفسجي متقطع = رصة فيها أكتر من لاين (✦)</span></div>
+ return `<h2>مخطط الساحة</h2>${up}<div class="kp"><div class="k">حاويات على المخطط<b>${D.length-S.locBad}</b></div><div class="k">بلوكات<b>${Object.keys(B).length}</b></div><div class="k w">موقع غير مقروء<b>${S.locBad}</b></div></div>
+ <div class="fl"><input id="lq" placeholder="ابحث برقم حاوية لـ تلاقي مكانها" value="${E(lo.q)}">${sel('ag',ags,'كل الوكالةات')}${sel('line',lns,'كل الخط الملاحيات')}<select data-lo="mode">${opt('line','تلوين حسب الخط الملاحي',lo.mode)}${opt('agent','تلوين حسب الوكالة',lo.mode)}${opt('days','تلوين حسب مدة الإقامة',lo.mode)}${opt('size','تلوين حسب الحجم',lo.mode)}${opt('iso','تلوين حسب الايزو',lo.mode)}${opt('hold','تلوين حسب Hold',lo.mode)}</select><select data-lo="rev">${opt('','الصفوف A ← H',lo.rev)}${opt('1','الصفوف H ← A',lo.rev)}</select></div>
+ ${q?`<div class="c" style="margin-bottom:12px">${hits.length?hits.map(c=>`<div>${E(c.c)} — ${c.blk?`بلوك ${E(c.blk)} • باي ${pad(c.bay)} • صف ${c.L} • طبقة ${c.tier}`:'موقع غير مقروء: '+E(c.loc)}</div>`).join(''):'لا يوجد حاوية بالرقم ده'}</div>`:''}
+ <div class="fl mu">${leg.map(([c,t])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};margin:0 4px"></i>${E(t)}</span>`).join('')}<span>• الرقم داخل الخانة = عدد الطبقات</span><span>• إطار برتقالي = برا التخطيط</span><span>• نقطة صفراء = موقع عليه علامة</span><span>• نقطة حمراء = تير مكرر / تداخل بايات</span><span>• إطار أزرق متقطع = موقع متوقع ومعتمد</span><span>• <span class="mixl-legend-sw"></span>شريط بنفسجي متقطع = رصة فيها أكثر من لاين (✦)</span></div>
  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">${blocks}</div>`};
 ypListen('click',e=>{const a=e.target.closest('[data-a="loadloc"],[data-a="cell"],[data-a="clearloc"]');if(!a)return;
- if(a.dataset.a==='clearloc'){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية مسح بيانات الكروكي','No permission to clear yard map data'));return}if(confirm('تمسح كل بيانات اللوكيشن المحمّلة؟')){S.loc=[];S.locBad=0;S.msg2='';S.pasting=0;sv('dp_loc',{});cloudClear('loc');draw()}return}
+ if(a.dataset.a==='clearloc'){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية مسح بيانات المخطط','No permission to clear yard map data'));return}if(confirm('هل تريد مسح جميع بيانات المواقع المقم بتحميلة؟')){S.loc=[];S.locBad=0;S.msg2='';S.pasting=0;sv('dp_loc',{});cloudClear('loc');draw()}return}
  if(a.dataset.a==='loadloc'){loadLoc(root.querySelector('#lt').value);return}
  const p1=a.dataset.k.indexOf('|'),bk=a.dataset.k.slice(0,p1),rest=a.dataset.k.slice(p1+1),subKeys=rest.split(',').filter(Boolean);
  const st=[];subKeys.forEach(sk=>{((S.mapB[bk]||{st:{}}).st[sk]||[]).forEach(c=>st.push(c))});
@@ -10287,10 +10316,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a="loadloc"],[data-a="cell"
  const lineCounts={};st.forEach(c=>{const ln=(c.line||'—').trim()||'—';lineCounts[ln]=(lineCounts[ln]||0)+1});
  const uniqLines=Object.keys(lineCounts).filter(ln=>ln!=='—');
  const isMix=uniqLines.length>1;
- const mixBanner=isMix?`<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ رصة فيها أكتر من لاين (${uniqLines.length}):</b> ${uniqLines.map(ln=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${lineCounts[ln]})</span>`}).join(' ')}</div>`:'';
+ const mixBanner=isMix?`<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ رصة فيها أكثر من لاين (${uniqLines.length}):</b> ${uniqLines.map(ln=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${lineCounts[ln]})</span>`}).join(' ')}</div>`:'';
  const dupBanner=dupTiers.length||subKeys.length>1?`<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,.12);border:1px solid #ef4444;color:#b91c1c;font-size:13px"><b>⚠️ السلوت فيه ${st.length} حاويات${dupTiers.length?` — تكرار في: ${dupTiers.map(([t,v])=>`تير ${t} (${v} حاويات)`).join('، ')}`:''}${subKeys.length>1?` — تداخل بايات (${subKeys.map(sk=>pad(+sk.split('|')[0])).join('، ')})`:''}</b></div>`:'';
  const d=document.getElementById('ypDlg');
- d.innerHTML=`<h3>بلوك ${E(bk)} • ${titleLoc}</h3>${mixBanner}${dupBanner}<div class="sc"><table><tr><th>الباي</th><th>الطبقة</th><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>الايزو</th><th>الأيام</th><th>Hold</th><th>علامة</th></tr>${[...st].sort((x,y)=>y.tier-x.tier||(x.bay-y.bay)).map(c=>{const isD=tierCnt[c.tier]>1,lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td>${pad(c.bay)}</td><td>${isD?'<b style="color:#b91c1c">⚠️ '+c.tier+'</b>':c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${c.days}</td><td>${E(c.hold)}</td><td>${E(c.mk||'')}${c.pred?' متوقع':''}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
+ d.innerHTML=`<h3>بلوك ${E(bk)} • ${titleLoc}</h3>${mixBanner}${dupBanner}<div class="sc"><table><tr><th>الباي</th><th>الطبقة</th><th>الحاوية</th><th>الوكالة</th><th>الخط الملاحي</th><th>الايزو</th><th>الأيام</th><th>Hold</th><th>علامة</th></tr>${[...st].sort((x,y)=>y.tier-x.tier||(x.bay-y.bay)).map(c=>{const isD=tierCnt[c.tier]>1,lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td>${pad(c.bay)}</td><td>${isD?'<b style="color:#b91c1c">⚠️ '+c.tier+'</b>':c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${(()=>{const _r=S.rows.find(x=>String(x.c||'').trim().toUpperCase()===String(c.c||'').trim().toUpperCase()&&x.inD);return _r&&_r.dw?_r.dw:c.days})()}</td><td>${E(c.hold)}</td><td>${E(c.mk||'')}${c.pred?' متوقع':''}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
  if(S.lang==='en'&&typeof applyLangDOM==='function')void 0;
  d.showModal()});
 const R4=[1,3,5,7,9,11,13,15,17,19,21,23,25,29,31,33,35,37,39,41],EV4={2:[0,2],10:[3,2],14:[6,2],18:[8,2],22:[10,2],26:[12,2],30:[14,2],34:[16,2],38:[18,2]};
@@ -10367,9 +10396,9 @@ function yblock(bk,B,pass,q){
   const L0=s.side==='l',off=is250?1:0,nA=AL.length,lc=i=>L0?i+3+off:i+1,oc=L0?2+off:nA+1,ec=L0?1+off:nA+2;
   cols=L0?`${is250?'auto ':''}var(--lw) var(--lw) repeat(${nA},var(--cw))`:`repeat(${nA},var(--cw)) var(--lw) var(--lw)`;
   AL.forEach((l,i)=>{h+=cell(1,lc(i),'mh'+(!s.L.includes(l)?' xh':''),l)});
-  trackList.forEach(n=>{const p=posMap[n],xo=(!bsPlan.includes(n)&&!evs.includes(n)),lh=laneHint(bsz,n);h+=cellSp(p.i+2,p.sp,oc,1,'mh'+(xo?' xh':'')+lh.hc,n,lh.t?('باي '+n+lh.t):'')+AL.map((l,j)=>cellSp(p.i+2,p.sp,lc(j),1,'me'+(xo||!s.L.includes(l)?' xw':'')+lh.cls,'',lh.t?('صف '+l+' • باي '+n+lh.t):'')).join('');if(dmBay(n))h+=`<div style="grid-row:${p.i+2}/span ${p.sp};grid-column:1;display:flex;align-items:center;justify-content:flex-end;color:#dc2626;font-size:11px;font-weight:700;white-space:nowrap;padding-inline-end:6px;direction:rtl">رصة فيها دامدج</div>`});
+  trackList.forEach(n=>{const p=posMap[n],xo=(!bsPlan.includes(n)&&!evs.includes(n)),lh=laneHint(bsz,n);h+=cellSp(p.i+2,p.sp,oc,1,'mh'+(xo?' xh':'')+lh.hc,n,lh.t?('باي '+n+lh.t):'')+AL.map((l,j)=>cellSp(p.i+2,p.sp,lc(j),1,'me'+(xo||!s.L.includes(l)?' xw':'')+lh.cls,'',lh.t?('صف '+l+' • باي '+n+lh.t):'')).join('');if(dmBay(n))h+=`<div style="grid-row:${p.i+2}/span ${p.sp};grid-column:1;display:flex;align-items:center;justify-content:flex-end;color:#dc2626;font-size:11px;font-weight:700;white-space:nowrap;padding-inline-end:6px;direction:rtl">رصة فيها تالفة</div>`});
   xbTail.forEach((n,k)=>{h+=cell(R+2+k,oc,'mh xh',n)+AL.map((l,j)=>cell(R+2+k,lc(j),'me xw','')).join('')});
-  evs.forEach(n=>{if(standaloneEven.includes(n))return;const p=bayPos(n);if(p){h+=`<div class="mh ev" style="grid-row:${p.i+2}/span ${p.sp};grid-column:${ec}">${n}</div>`;if(dmBay(n))h+=`<div style="grid-row:${p.i+2}/span ${p.sp};grid-column:1;display:flex;align-items:center;justify-content:flex-end;color:#dc2626;font-size:11px;font-weight:700;white-space:nowrap;padding-inline-end:6px;direction:rtl">رصة فيها دامدج</div>`}});
+  evs.forEach(n=>{if(standaloneEven.includes(n))return;const p=bayPos(n);if(p){h+=`<div class="mh ev" style="grid-row:${p.i+2}/span ${p.sp};grid-column:${ec}">${n}</div>`;if(dmBay(n))h+=`<div style="grid-row:${p.i+2}/span ${p.sp};grid-column:1;display:flex;align-items:center;justify-content:flex-end;color:#dc2626;font-size:11px;font-weight:700;white-space:nowrap;padding-inline-end:6px;direction:rtl">رصة فيها تالفة</div>`}});
   pl=(l,n)=>{const col=lc(AL.indexOf(l)),p=bayPos(n);if(p)return `grid-row:${p.i+2}/span ${p.sp};grid-column:${col}`;return `grid-row:${R+2+xbTail.indexOf(n)};grid-column:${col}`};
  }else{
   const X=xbTail.length,lr=AL.length+1;cols=`repeat(${R+X},var(--cw)) var(--lw)`;
@@ -10398,7 +10427,7 @@ function yblock(bk,B,pass,q){
   const dupTxt=dupTiers.length?' — ⚠️ تكرار في تير '+dupTiers.map(([t,v])=>t+' ('+v+' حاوية)').join('، '):(g.keys.length>1?' — ⚠️ تداخل بايات ('+g.keys.map(x=>x.split('|')[0]).join('، ')+')':'');
   const stylePos=!s.bays?`grid-row:${g.start+2}/span ${g.end-g.start+1};grid-column:${(s.side==='l'?AL.indexOf(g.l)+3+(bk==='250'?1:0):AL.indexOf(g.l)+1)}`:`grid-row:${AL.indexOf(g.l)+1};grid-column:${g.start+1}/span ${g.end-g.start+1}`;
   const uniqLines=[...new Set(st.map(c=>(c.line||'').trim()).filter(Boolean))],hasMix=uniqLines.length>1;
-  const isDW240=(bk==='240'||bk==='250')&&st.some(c=>c._dw);h+=`<div class="mc${ok.length?'':' dm'}${hit?' hit':''}${g.xo?' xc':''}${st.some(c=>c.mk)?' mkc':''}${st.some(c=>c.pred)?' prc':''}${hasDup?' dupc':''}${hasMix?' mixl':''}" data-a="cell" data-k="${bk}|${g.keys.join(',')}" style="${stylePos};background:${ok.length?colOf(sh,lo.mode):'#888'}${isDW240?';box-shadow:inset 0 0 0 2px #ef4444':''}" title="${E(sh.c)} (${st.length} حاوية)${hasMix?' — ✦ أكتر من لاين: '+uniqLines.join(' / '):''}${isDW240?' — رصة دامدج ويت':''}${g.xo?' (برا التخطيط)':''}${st.some(c=>c.mk)?' — عليها علامة':''}${dupTxt}">${st.length}${hasMix?'✦':''}</div>`;
+  const isDW240=(bk==='240'||bk==='250')&&st.some(c=>c._dw);h+=`<div class="mc${ok.length?'':' dm'}${hit?' hit':''}${g.xo?' xc':''}${st.some(c=>c.mk)?' mkc':''}${st.some(c=>c.pred)?' prc':''}${hasDup?' dupc':''}${hasMix?' mixl':''}" data-a="cell" data-k="${bk}|${g.keys.join(',')}" style="${stylePos};background:${ok.length?colOf(sh,lo.mode):'#888'}${isDW240?';box-shadow:inset 0 0 0 2px #ef4444':''}" title="${E(sh.c)} (${st.length} حاوية)${hasMix?' — ✦ أكثر من لاين: '+uniqLines.join(' / '):''}${isDW240?' — رصة تالفة ويت':''}${g.xo?' (برا التخطيط)':''}${st.some(c=>c.mk)?' — عليها علامة':''}${dupTxt}">${st.length}${hasMix?'✦':''}</div>`;
  });
  const warn=xl.length||xb.length?`<div class="mu" style="color:#fb923c;text-align:center;margin-bottom:4px">⚠️ برا التخطيط: ${xl.length?'صفوف '+xl.join('، '):''}${xl.length&&xb.length?' — ':''}${xb.length?'بايات '+xb.join('، '):''}</div>`:'';
  return `<div class="c yb"><h3>بلوك ${bk} <span class="mu">(${b.n} حاوية • ${Object.values(b.st).reduce((a,l)=>a+l.reduce((t,c)=>t+(c.sz>=40?2:c.sz>0?1:0),0),0)} TEU)</span></h3><div class="mg" style="grid-template-columns:${cols}">${h}</div>${warn}</div>`}
@@ -10414,7 +10443,7 @@ function gpanel(title,list,col,opts){
    `تضم ${list.length} حاوية${c40||c20?` (${c40} مقاس 40' • ${c20} مقاس 20')`:''} — اضغط عرض لفتح القائمة بالتفصيل.`,
    `Contains ${list.length} containers${c40||c20?` (${c40} × 40' • ${c20} × 20')`:''} — click Show for full details.`
  );
- const body=list.length?['40','20','?'].filter(k=>by[k].length).map(k=>`<details open style="margin-bottom:8px"><summary><b>${nm[k]}</b> — ${by[k].length}</summary><div class="sc" style="max-height:34vh"><table><tr><th>${uiT('الحاوية','Container')}</th><th>${uiT('اللوكيشن','Location')}</th><th>${uiT('الاين','Line')}</th><th>${col}</th></tr>${by[k].sort((a,b)=>(a.line+a.c).localeCompare(b.line+b.c)).slice(0,120).map(c=>`<tr><td><b>${E(c.c)}</b></td><td>${E(c.loc)}</td><td>${E(c.line)}</td><td style="white-space:normal">${E(c.why)}</td></tr>`).join('')}</table></div>${by[k].length>120?`<div class="mu">${uiT('أول 120 من '+by[k].length,'First 120 of '+by[k].length)}</div>`:''}</details>`).join(''):`<div class="mu">${uiT('مفيش حاويات حالياً ✅','No containers right now ✅')}</div>`;
+ const body=list.length?['40','20','?'].filter(k=>by[k].length).map(k=>`<details open style="margin-bottom:8px"><summary><b>${nm[k]}</b> — ${by[k].length}</summary><div class="sc" style="max-height:34vh"><table><tr><th>${uiT('الحاوية','Container')}</th><th>${uiT('الموقع','Location')}</th><th>${uiT('الخط الملاحي','Line')}</th><th>${col}</th></tr>${by[k].sort((a,b)=>(a.line+a.c).localeCompare(b.line+b.c)).slice(0,120).map(c=>`<tr><td><b>${E(c.c)}</b></td><td>${E(c.loc)}</td><td>${E(c.line)}</td><td style="white-space:normal">${E(c.why)}</td></tr>`).join('')}</table></div>${by[k].length>120?`<div class="mu">${uiT('أول 120 من '+by[k].length,'First 120 of '+by[k].length)}</div>`:''}</details>`).join(''):`<div class="mu">${uiT('لا يوجد حاويات حالياً ✅','No containers right now ✅')}</div>`;
  const key='gp_'+cleanTitle.slice(0,18);
  return accRow({id:opts.id||key,icon,title:cleanTitle,desc:autoDesc,count:list.length,unit:uiT('حاوية','ctrs'),color:opts.color||'#0f62b5',body});
 }
@@ -10570,25 +10599,25 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
   // Damage Wait stack: Wait in Repair + On Hold, OR Lift Off damage + Hold, OR dz/damage area (and not Approve/Repaired)
   const isDmgLike=c.dz||(c.dmf&&isHold)||/damage|dmg/i.test(c.loc||'')||(isHold&&r&&r.st==='w');
   if(isDmgLike&&(!r||r.st==='w')){
-   side.push(Object.assign({},c,{why:r&&r.st==='w'?(isHold?'Wait + On Hold (رصة الويت)':'دامدج + Wait في الإصلاح'):'دامدج + هولد (مش مسجلة في الإصلاح)',pre:'رصة الويت / الدامدج'}));
+   side.push(Object.assign({},c,{why:r&&r.st==='w'?(isHold?'Wait + On Hold (رصة الويت)':'تالفة + Wait في الإصلاح'):'تالفة + هولد (مش مسجلة في الإصلاح)',pre:'رصة الويت / التالفة'}));
    return;
   }
   // Otherwise: NO valid location (including Repaired containers needing return to normal ECH location!)
-  const why=r&&r.st==='r'?'اتصلحت — ترجع للرص الطبيعي (ECH)':(c.blk?('بلوك '+c.blk+' مش في الرسمة'):('لوكيشن غير مفهوم: '+(c.loc||'-')+(isHold?' (Hold)':' (بدون Hold ولا دامدج)')));
-  aside.push(Object.assign({},c,{why,pre:'بدون لوكيشن مفهوم',_isHold:isHold}));
+  const why=r&&r.st==='r'?'تم إصلاحها — تعود للرص الطبيعي (ECH)':(c.blk?('بلوك '+c.blk+' غير موجود في المخطط'):('موقع غير مفهوم: '+(c.loc||'-')+(isHold?' (Hold)':' (بدون Hold ولا تالفة)')));
+  aside.push(Object.assign({},c,{why,pre:'بدون موقع واضح',_isHold:isHold}));
  });
  S.mapB=B;
  const tOf=c=>c.sz>=40?2:c.sz>0?1:0,bsT={};Object.entries(B).forEach(([bk,b])=>{const o=bsT[bk]={n:0,t:0,n20:0,n40:0};Object.values(b.st).forEach(l=>l.forEach(c=>{o.n++;o.t+=tOf(c);if(tOf(c)>=2)o.n40++;else o.n20++}))});
  const mkY=(nm,l)=>{const o={nm,n:0,t:0,n20:0,n40:0,blocks:l};l.forEach(k=>{const b=bsT[k];if(b){o.n+=b.n;o.t+=b.t;o.n20+=b.n20;o.n40+=b.n40}});return o};
  const YS=[mkY('الساحة الرئيسية',['200','210','220','230','250','240','110','100']),mkY('الساحة الجديدة 1',['400','410','120','130'])];
  const sx=(nm,l)=>({nm,n:l.length,t:l.reduce((a,c)=>a+tOf(c),0),n20:l.filter(c=>tOf(c)<2).length,n40:l.filter(c=>tOf(c)>=2).length,blocks:[]});
- const YA={nm:'إجمالي الساحات (الرئيسية + الجديدة 1)',n:YS[0].n+YS[1].n,t:YS[0].t+YS[1].t,n20:YS[0].n20+YS[1].n20,n40:YS[0].n40+YS[1].n40,blocks:[]},YR0=[...YS,sx('رصة دامدج ويت (بدون لوكيشن طبيعي)',side),sx('رصة الورشة (Approve + Hold + بدون لوكيشن مفهوم)',ws),sx('بلوك مش في الرسمة / لوكيشن غير مقروء',aside)],YR=[YS[0],YS[1],YA,YR0[2],YR0[3],YR0[4]],YT=YR0.reduce((a,o)=>({n:a.n+o.n,t:a.t+o.t,n20:a.n20+o.n20,n40:a.n40+o.n40}),{n:0,t:0,n20:0,n40:0});
- const yardTable=`<div class="c sc" style="margin-bottom:12px"><h3>📊 عدد الحاويات والـ TEU في كل ساحة</h3><table><tr><th>الساحة</th><th>البلوكات</th><th>حاويات</th><th>20 قدم</th><th>40 قدم</th><th>TEU</th></tr>${YR.map(o=>`<tr${o===YA?' style="font-weight:700;background:rgba(251,146,60,.16)"':''}><td><b>${E(o.nm)}</b></td><td>${o.blocks.map(k=>k+(bsT[k]?` (${bsT[k].n} / ${bsT[k].t} TEU)`:'')).join('، ')||'-'}</td><td>${o.n}</td><td>${o.n20}</td><td>${o.n40}</td><td><b>${o.t}</b></td></tr>`).join('')}<tr style="font-weight:700;background:var(--ac2)"><td>الإجمالي الكلي (كل الحاويات اللي ليها لوكيشن)</td><td></td><td>${YT.n}</td><td>${YT.n20}</td><td>${YT.n40}</td><td>${YT.t}</td></tr></table></div>`;
+ const YA={nm:'إجمالي الساحات (الرئيسية + الجديدة 1)',n:YS[0].n+YS[1].n,t:YS[0].t+YS[1].t,n20:YS[0].n20+YS[1].n20,n40:YS[0].n40+YS[1].n40,blocks:[]},YR0=[...YS,sx('رصة تالفة ويت (بدون موقع طبيعي)',side),sx('رصة الورشة (Approve + Hold + بدون موقع واضح)',ws),sx('بلوك غير موجود في المخطط / موقع غير مقروء',aside)],YR=[YS[0],YS[1],YA,YR0[2],YR0[3],YR0[4]],YT=YR0.reduce((a,o)=>({n:a.n+o.n,t:a.t+o.t,n20:a.n20+o.n20,n40:a.n40+o.n40}),{n:0,t:0,n20:0,n40:0});
+ const yardTable=`<div class="c sc" style="margin-bottom:12px"><h3>📊 عدد الحاويات والـ TEU في كل ساحة</h3><table><tr><th>الساحة</th><th>البلوكات</th><th>حاويات</th><th>20 قدم</th><th>40 قدم</th><th>TEU</th></tr>${YR.map(o=>`<tr${o===YA?' style="font-weight:700;background:rgba(251,146,60,.16)"':''}><td><b>${E(o.nm)}</b></td><td>${o.blocks.map(k=>k+(bsT[k]?` (${bsT[k].n} / ${bsT[k].t} TEU)`:'')).join('، ')||'-'}</td><td>${o.n}</td><td>${o.n20}</td><td>${o.n40}</td><td><b>${o.t}</b></td></tr>`).join('')}<tr style="font-weight:700;background:var(--ac2)"><td>الإجمالي الكلي (كل الحاويات التي لها موقع)</td><td></td><td>${YT.n}</td><td>${YT.n20}</td><td>${YT.n40}</td><td>${YT.t}</td></tr></table></div>`;
  const lset=new Set(D0.map(c=>c.c.toUpperCase()));
  const xcount=Object.values(B).reduce((t,b)=>t+Object.values(b.st).reduce((u,st)=>u+(yfit(st[0])?st.length:0),0),0);
  const Y=k=>yblock(k,B,pass,q),wm=new Map([...side,...ws,...aside].map(c=>[c.c,c]));
  const zs={S:[20,18],M:[26,22],L:[32,26]}[lo.zoom||'S']||[20,18],zv=`--cw:${zs[0]}px;--lw:${zs[1]}px`;
- const dw240=[];['240','250'].forEach(bk=>{if(B[bk])Object.values(B[bk].st).forEach(st=>st.forEach(c=>{if(c._dw)dw240.push(Object.assign({},c,{why:'دامدج ويت — بلوك '+bk+' ('+c.loc+')',pre:'دامدج ويت'}))}))});
+ const dw240=[];['240','250'].forEach(bk=>{if(B[bk])Object.values(B[bk].st).forEach(st=>st.forEach(c=>{if(c._dw)dw240.push(Object.assign({},c,{why:'تالفة ويت — بلوك '+bk+' ('+c.loc+')',pre:'تالفة ويت'}))}))});
  const dzAll=[...side,...dw240];
  const dz={20:dzAll.filter(c=>realSz(c)===20&&pass(c)),40:dzAll.filter(c=>realSz(c)>=40&&pass(c))};S.dz=dz;
  const wsb={20:ws.filter(c=>realSz(c)===20&&pass(c)),40:ws.filter(c=>realSz(c)>=40&&pass(c))};S.ws=wsb;
@@ -10647,10 +10676,10 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
  </div></div>`;
  const sel=(k,a,all)=>`<select data-lo="${k}">${opt('',all,lo[k])}${a.map(x=>opt(x,x,lo[k])).join('')}</select>`;
  const hits=q?D0.filter(c=>c.c.includes(q)).slice(0,15):[];
- const leg=lo.mode==='days'?[['#43a047','1-7 أيام'],['#9ccc65','8-15'],['#fb8c00','16-30'],['#e53935','أكثر من 30']]:lo.mode==='size'?[['#1e88e5','20 قدم'],['#8e24aa','40 قدم']]:lo.mode==='dmg'?[['#e53935','دامدج (تقرير اللفت أوف)'],['#fb8c00','Op Hold'],['#3949ab','عادي']]:lo.mode==='hold'?[['#e53935','On Hold'],['#43a047','Free']]:grp(D.filter(pass),c=>c[lo.mode]).slice(0,14).map(([k])=>[`hsl(${hue(k)},62%,48%)`,k]);
- return `<h2>كروكي الساحة</h2>${up}<div class="kp"><div class="k">على الرسمة<b>${D.length-side.length-aside.length}</b></div><div class="k w">منها برا التخطيط<b>${xcount}</b></div><div class="k w">رصة الدامدج<b>${side.length}</b></div><div class="k w">دامدج ويت (إجمالي 20+40)<b>${dz[20].length+dz[40].length}</b></div><div class="k">رصة الورشة<b>${ws.length}</b></div><div class="k w">بلوك مش في الرسمة<b>${aside.length}</b></div><div class="k">إجمالي الحاويات<b>${D.length}</b></div><div class="k">خرجت واتشالت من الكروكي<b>${D0.length-D.length}</b></div><div class="k w">في الساحة ومفيش لها لوكيشن<b>${S.rows.length&&D0.length?S.rows.filter(x=>x.inD&&!lset.has(x.c.toUpperCase())).length:0}</b></div></div>
+ const leg=lo.mode==='days'?[['#43a047','1-7 أيام'],['#9ccc65','8-15'],['#fb8c00','16-30'],['#e53935','أكثر من 30']]:lo.mode==='size'?[['#1e88e5','20 قدم'],['#8e24aa','40 قدم']]:lo.mode==='dmg'?[['#e53935','تالفة (تقرير اللفت أوف)'],['#fb8c00','Op Hold'],['#3949ab','عادي']]:lo.mode==='hold'?[['#e53935','On Hold'],['#43a047','Free']]:grp(D.filter(pass),c=>c[lo.mode]).slice(0,14).map(([k])=>[`hsl(${hue(k)},62%,48%)`,k]);
+ return `<h2>مخطط الساحة</h2>${up}<div class="kp"><div class="k">على الرسمة<b>${D.length-side.length-aside.length}</b></div><div class="k w">منها خارج التخطيط<b>${xcount}</b></div><div class="k w">صف الحاويات التالفة<b>${side.length}</b></div><div class="k w">تالفة ويت (إجمالي 20+40)<b>${dz[20].length+dz[40].length}</b></div><div class="k">رصة الورشة<b>${ws.length}</b></div><div class="k w">بلوك غير موجود في المخطط<b>${aside.length}</b></div><div class="k">إجمالي الحاويات<b>${D.length}</b></div><div class="k">خرجت واتشالت من المخطط<b>${D0.length-D.length}</b></div><div class="k w">في الساحة وبدون موقع<b>${S.rows.length&&D0.length?S.rows.filter(x=>x.inD&&!lset.has(x.c.toUpperCase())).length:0}</b></div></div>
  ${yardTable}
- <div class="fl"><input id="lq" placeholder="ابحث برقم حاوية عشان تلاقي مكانها" value="${E(lo.q)}">${sel('ag',ags,'كل التوكيلات')}${sel('line',lns,'كل الاينات')}${sel('iso',isos,'كل الايزو')}<select data-lo="rp">${opt('','كل حالات الإصلاح',lo.rp||'')}${opt('a','✅ Approve إصلاح (في رصتها)',lo.rp||'')}${opt('w','⏳ Wait إصلاح (في رصتها)',lo.rp||'')}${opt('aw','🛠️ Approve + Wait',lo.rp||'')}</select><select data-lo="mode">${opt('line','تلوين حسب الاين',lo.mode)}${opt('agent','تلوين حسب التوكيل',lo.mode)}${opt('days','تلوين حسب مدة الإقامة',lo.mode)}${opt('size','تلوين حسب الحجم',lo.mode)}${opt('iso','تلوين حسب الايزو',lo.mode)}${opt('hold','تلوين حسب Hold',lo.mode)}${opt('dmg','تلوين حسب الدامدج / Hold',lo.mode)}</select><select data-lo="zoom">${opt('S','حجم الرسمة: صغير',lo.zoom||'S')}${opt('M','حجم الرسمة: وسط',lo.zoom||'S')}${opt('L','حجم الرسمة: كبير',lo.zoom||'S')}</select></div>
+ <div class="fl"><input id="lq" placeholder="ابحث برقم حاوية لـ تلاقي مكانها" value="${E(lo.q)}">${sel('ag',ags,'كل الوكالةات')}${sel('line',lns,'كل الخط الملاحيات')}${sel('iso',isos,'كل الايزو')}<select data-lo="rp">${opt('','كل حالات الإصلاح',lo.rp||'')}${opt('a','✅ Approve إصلاح (في رصتها)',lo.rp||'')}${opt('w','⏳ Wait إصلاح (في رصتها)',lo.rp||'')}${opt('aw','🛠️ Approve + Wait',lo.rp||'')}</select><select data-lo="mode">${opt('line','تلوين حسب الخط الملاحي',lo.mode)}${opt('agent','تلوين حسب الوكالة',lo.mode)}${opt('days','تلوين حسب مدة الإقامة',lo.mode)}${opt('size','تلوين حسب الحجم',lo.mode)}${opt('iso','تلوين حسب الايزو',lo.mode)}${opt('hold','تلوين حسب Hold',lo.mode)}${opt('dmg','تلوين حسب التالفة / Hold',lo.mode)}</select><select data-lo="zoom">${opt('S','حجم الرسمة: صغير',lo.zoom||'S')}${opt('M','حجم الرسمة: وسط',lo.zoom||'S')}${opt('L','حجم الرسمة: كبير',lo.zoom||'S')}</select></div>
  ${lo.rp?(()=>{
   const rpList=D.filter(c=>pass(c)&&(lo.rp==='aw'?(c._rpSt==='a'||c._rpSt==='w'):c._rpSt===lo.rp)).map(c=>{
    const w=wm.get(c.c),sh=(!w&&c.blk&&B[c.blk])?calcShifts(c,B):null;
@@ -10662,15 +10691,15 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
     <b>${rpTitle} (${rpList.length}) — مرتّبة بالأقل شيفتات</b>
     <span class="mu" style="font-size:12px">اضغط على رقم أي حاوية للقفز لمكانها الطبيعي في المخطط</span>
    </div>
-   <div class="sc" style="max-height:32vh"><table><tr><th>الحاوية</th><th>الحالة</th><th>الاين</th><th>ISO</th><th>المكان الطبيعي</th><th>عدد الشيفتات</th></tr>${rpList.map(({c,w,sh})=>{
+   <div class="sc" style="max-height:32vh"><table><tr><th>الحاوية</th><th>الحالة</th><th>الخط الملاحي</th><th>ISO</th><th>المكان الطبيعي</th><th>عدد الشيفتات</th></tr>${rpList.map(({c,w,sh})=>{
     const stB=c._rpSt==='a'?'<span class="tag" style="background:#2e7d32;color:#fff">Approve</span>':(c._rpSt==='w'?'<span class="tag" style="background:#ef6c00;color:#fff">Wait</span>':'<span class="tag" style="background:#607d8b;color:#fff">'+(c._rpSt||'-')+'</span>');
     const locB=w?`<span style="color:#c62828">${E(w.pre)} (${E(c.loc||'-')})</span>`:`بلوك <b>${E(c.blk)}</b> • باي <b>${pad(c.bay)}</b> • صف <b>${E(c.L)}</b> • طبقة <b>${c.tier}</b>`;
     const shB=sh?`<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:${sh.total===0?'#2e7d32':sh.total<=3?'#f59e0b':'#c62828'};color:#fff">${sh.total===0?'فوق (0 شيفت)':sh.total+' شيفت'}</span>`:'-';
     return `<tr><td><a href="#" data-mapjump="${E(c.c)}" style="font-weight:700;color:var(--ac)">${E(c.c)}</a></td><td>${stB}</td><td>${E(c.line)}</td><td>${E(c.iso)}</td><td>${locB}</td><td>${shB}</td></tr>`;
-   }).join('')||'<tr><td colspan="6">مفيش حاويات مطابقة للفلتر ده</td></tr>'}</table></div>
+   }).join('')||'<tr><td colspan="6">لا يوجد حاويات مطابقة للفلتر ده</td></tr>'}</table></div>
   </div>`;
  })():''}
- ${q?`<div class="c" style="margin-bottom:12px;border-color:#ffd600;border-width:2px">${hits.length?hits.map(c=>{const w=wm.get(c.c),isGone=gone.has(c.c.toUpperCase()),sh=(!isGone&&!w)?calcShifts(c,B):null;return `<div style="padding:6px 0;${hits.length>1?'border-bottom:1px solid var(--bd)':''}"><b>${E(c.c)}</b> — ${isGone?'خرجت من الساحة':w?E(w.pre)+': '+E(w.why):`بلوك <b>${E(c.blk)}</b> • باي <b>${pad(c.bay)}</b> • صف <b>${E(c.L)}</b> • طبقة <b>${c.tier}</b>${yfit(c)?' ⚠️ برا التخطيط ('+yfit(c)+')':''}`}${sh?` <span style="display:inline-block;margin-inline-start:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:${sh.total===0?'#2e7d32':sh.total<=3?'#f59e0b':'#e53935'};color:#fff">${sh.total===0?'✅ جاهزة (0 شيفت)':`🔄 ${sh.total} شيفت`}</span><div class="mu" style="margin-top:3px">أقرب طريق للخروج: <b>${E(sh.nearEdge)}</b> — فوقها <b>${sh.above}</b> + قدامها <b>${sh.front}</b> = <b>${sh.total} شيفت</b>${sh.oneWay?` <span style="opacity:.85">(خروج اتجاه واحد فقط — ${E(sh.altEdge)})</span>`:sh.altFront!=null?` <span style="opacity:.8">(ومن ${E(sh.altEdge)}: ${sh.above+sh.altFront} شيفت)</span>`:''}</div>`:''}${(!isGone&&!w)?` <button class="btn s" style="padding:2px 8px;font-size:11px;margin-top:4px" data-a="mapjump" data-c="${E(c.c)}">🎯 روح لمكانها</button>`:''}</div>`}).join(''):'مفيش حاوية بالرقم ده'}</div>`:''}
+ ${q?`<div class="c" style="margin-bottom:12px;border-color:#ffd600;border-width:2px">${hits.length?hits.map(c=>{const w=wm.get(c.c),isGone=gone.has(c.c.toUpperCase()),sh=(!isGone&&!w)?calcShifts(c,B):null;return `<div style="padding:6px 0;${hits.length>1?'border-bottom:1px solid var(--bd)':''}"><b>${E(c.c)}</b> — ${isGone?'خرجت من الساحة':w?E(w.pre)+': '+E(w.why):`بلوك <b>${E(c.blk)}</b> • باي <b>${pad(c.bay)}</b> • صف <b>${E(c.L)}</b> • طبقة <b>${c.tier}</b>${yfit(c)?' ⚠️ برا التخطيط ('+yfit(c)+')':''}`}${sh?` <span style="display:inline-block;margin-inline-start:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:${sh.total===0?'#2e7d32':sh.total<=3?'#f59e0b':'#e53935'};color:#fff">${sh.total===0?'✅ جاهزة (0 شيفت)':`🔄 ${sh.total} شيفت`}</span><div class="mu" style="margin-top:3px">أقرب طريق للخروج: <b>${E(sh.nearEdge)}</b> — فوقها <b>${sh.above}</b> + أمامها <b>${sh.front}</b> = <b>${sh.total} شيفت</b>${sh.oneWay?` <span style="opacity:.85">(خروج اتجاه واحد فقط — ${E(sh.altEdge)})</span>`:sh.altFront!=null?` <span style="opacity:.8">(ومن ${E(sh.altEdge)}: ${sh.above+sh.altFront} شيفت)</span>`:''}</div>`:''}${(!isGone&&!w)?` <button class="btn s" style="padding:2px 8px;font-size:11px;margin-top:4px" data-a="mapjump" data-c="${E(c.c)}">🎯 روح لمكانها</button>`:''}</div>`}).join(''):'لا يوجد حاوية بالرقم ده'}</div>`:''}
  ${(()=>{
   if(!lo.line)return '';
   const rMap=new Map(S.rows.filter(x=>x.inD).map(x=>[x.c.toUpperCase(),x]));
@@ -10685,16 +10714,16 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
   return `<div class="c" style="margin-bottom:12px;border:2px solid #1d6fb8;background:var(--ac2)">
    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
     <div>
-     <div style="font-weight:700;font-size:14px">⏳ أقدم حاوية للتحميل للاين <b>${E(lo.line)}</b>${ready.length?'':' <span style="color:#c2410c">(مفيش Free — دي الأقدم عامة)</span>'}</div>
+     <div style="font-weight:700;font-size:14px">⏳ أقدم حاوية للتحميل للاين <b>${E(lo.line)}</b>${ready.length?'':' <span style="color:#c2410c">(لا يوجد Free — دي الأقدم عامة)</span>'}</div>
      <div style="margin-top:4px;font-size:14px"><b>${E(best.c.c)}</b> — بلوك <b>${E(best.c.blk)}</b> • باي <b>${pad(best.c.bay)}</b> • صف <b>${E(best.c.L)}</b> • طبقة <b>${best.c.tier}</b> • إقامة <b>${best.dw} يوم</b></div>
-     ${best.sh?`<div class="mu" style="margin-top:3px">عليها <b style="color:${best.sh.total===0?'#2e7d32':best.sh.total<=3?'#b45309':'#c62828'}">${best.sh.total===0?'0 شيفت (جاهزة مباشرة ✅)':best.sh.total+' شيفت'}</b> من أقرب طريق (<b>${E(best.sh.nearEdge)}</b>: فوقها ${best.sh.above} + قدامها ${best.sh.front})</div>`:''}
+     ${best.sh?`<div class="mu" style="margin-top:3px">عليها <b style="color:${best.sh.total===0?'#2e7d32':best.sh.total<=3?'#b45309':'#c62828'}">${best.sh.total===0?'0 شيفت (جاهزة مباشرة ✅)':best.sh.total+' شيفت'}</b> من أقرب طريق (<b>${E(best.sh.nearEdge)}</b>: فوقها ${best.sh.above} + أمامها ${best.sh.front})</div>`:''}
     </div>
     <button class="btn" data-a="mapjump" data-c="${E(best.c.c)}">🎯 روح لمكانها على المخطط</button>
    </div>
    ${top3.length>1?`<div class="mu" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--bd);font-size:12px"><b>التاليين في الأقدمية:</b> ${top3.slice(1).map(o=>`<span style="display:inline-block;margin-inline-end:10px">${E(o.c.c)} (${o.dw} يوم • ${o.sh?o.sh.total+' شيفت':'-'} • ${E(o.c.blk)}-${pad(o.c.bay)}${E(o.c.L)}${o.c.tier}) <a href="#" style="color:var(--ac);font-weight:700" data-a="mapjump" data-c="${E(o.c.c)}" onclick="return false">روح</a></span>`).join('')}</div>`:''}
   </div>`;
  })()}
- <div class="fl mu">${leg.map(([c,t])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};margin:0 4px"></i>${E(t)}</span>`).join('')}<span>• الرقم جوه الخانة = عدد الطبقات</span><span>• إطار برتقالي = برا التخطيط</span><span>• نقطة صفراء = لوكيشن عليه علامة</span><span>• نقطة حمراء = تير مكرر / تداخل بايات</span><span>• إطار أزرق متقطع = لوكيشن متوقع ومعتمد</span><span>• <span class="mixl-legend-sw"></span>شريط بنفسجي متقطع = رصة فيها أكتر من لاين (✦)</span></div>
+ <div class="fl mu">${leg.map(([c,t])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};margin:0 4px"></i>${E(t)}</span>`).join('')}<span>• الرقم داخل الخانة = عدد الطبقات</span><span>• إطار برتقالي = برا التخطيط</span><span>• نقطة صفراء = موقع عليه علامة</span><span>• نقطة حمراء = تير مكرر / تداخل بايات</span><span>• إطار أزرق متقطع = موقع متوقع ومعتمد</span><span>• <span class="mixl-legend-sw"></span>شريط بنفسجي متقطع = رصة فيها أكثر من لاين (✦)</span></div>
  <h3 style="margin:0 0 8px">الساحة الرئيسية — ${YS[0].n} حاوية • ${YS[0].t} TEU</h3>${yard}${newYard}
  ${(()=>{
   const order=['200','210','220','230','250','240','400','410','110','100','120','130'];
@@ -10707,7 +10736,7 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
   if(!rows)return '';
   return '';
  })()}
- <div class="acc-list" style="margin-top:16px">${gpanel('رصة الويت / الدامدج',side.filter(pass),uiT('السبب','Reason'),{id:'map_wait',icon:'🔴',color:'#c62828',title:uiT('رصة الويت / الدامدج (Wait + On Hold)','Wait / Damage Stack (Wait + On Hold)'),desc:uiT('حاويات تالفة عليها Op Hold وحالتها Wait من غير لوكيشن طبيعي — متجمّعة هنا لحد ما تتعتمد أو يتحدد مكانها.','Damaged containers on Op Hold awaiting approval (Wait) without a yard slot — grouped here until approved.')})}${gpanel('رصة الأبروف / الورشة',ws.filter(pass),uiT('السبب','Reason'),{id:'map_ws',icon:'🔧',color:'#ef6c00',title:uiT('رصة الأبروف / الورشة (Approve + On Hold)','Approve / Workshop Stack (Approve + On Hold)'),desc:uiT('حاويات معتمدة للإصلاح (Approve) عليها Op Hold ومحتاجة دخول الورشة أو تحديد موقعها الفعلي.','Approved-for-repair containers on Op Hold routed to the workshop.')})}</div>
+ <div class="acc-list" style="margin-top:16px">${gpanel('رصة الويت / التالفة',side.filter(pass),uiT('السبب','Reason'),{id:'map_wait',icon:'🔴',color:'#c62828',title:uiT('رصة الويت / التالفة (Wait + On Hold)','Wait / Damage Stack (Wait + On Hold)'),desc:uiT('حاويات تالفة عليها Op Hold وحالتها Wait من غير موقع طبيعي — متجمّعة هنا لحد ما تتعتمد أو يتحدد مكانها.','Damaged containers on Op Hold awaiting approval (Wait) without a yard slot — grouped here until approved.')})}${gpanel('رصة الأبروف / الورشة',ws.filter(pass),uiT('السبب','Reason'),{id:'map_ws',icon:'🔧',color:'#ef6c00',title:uiT('رصة الأبروف / الورشة (Approve + On Hold)','Approve / Workshop Stack (Approve + On Hold)'),desc:uiT('حاويات معتمدة للإصلاح (Approve) عليها Op Hold وتحتاجة دخول الورشة أو تحديد موقعها الفعلي.','Approved-for-repair containers on Op Hold routed to the workshop.')})}</div>
  ${(()=>{
   const unl=aside.filter(pass).sort((a,b)=>(b._rpSt==='r'?1:0)-(a._rpSt==='r'?1:0));
   if(!unl.length)return '';
@@ -10735,13 +10764,13 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
    const exact=stacks.filter(s=>s.lnSet.has(ln)&&s.szSet.has(cSz)&&s.topTier<6).sort((a,b)=>(b.maxGi-a.maxGi)||(b.topTier-a.topTier));
    if(exact.length){
     const s=exact[0];
-    return{loc:`بلوك <b>${s.bk}</b> • باي <b>${pad(s.bay)}</b> • صف <b>${E(s.row)}</b> • طبقة <b>${s.topTier+1}</b>`,why:`نفس الاين (${E(ln)}) + ${cSz}' • أحدث دخول (رص ECH)`};
+    return{loc:`بلوك <b>${s.bk}</b> • باي <b>${pad(s.bay)}</b> • صف <b>${E(s.row)}</b> • طبقة <b>${s.topTier+1}</b>`,why:`نفس الخط الملاحي (${E(ln)}) + ${cSz}' • أحدث دخول (رص ECH)`};
    }
    // 2. Fallback: any stack of same LINE + same SIZE (suggest adjacent tier/row)
    const sameLnSz=stacks.filter(s=>s.lnSet.has(ln)&&s.szSet.has(cSz)).sort((a,b)=>b.maxGi-a.maxGi);
    if(sameLnSz.length){
     const s=sameLnSz[0];
-    return{loc:`بجانب بلوك <b>${s.bk}</b> • باي <b>${pad(s.bay)}</b> (صف مجاور من جهة الشارع)`,why:`نفس الاين (${E(ln)}) + ${cSz}' • الصف ممتلئ (${s.topTier} طبقات) — ECH`};
+    return{loc:`بجانب بلوك <b>${s.bk}</b> • باي <b>${pad(s.bay)}</b> (صف مجاور من جهة الشارع)`,why:`نفس الخط الملاحي (${E(ln)}) + ${cSz}' • الصف ممتلئ (${s.topTier} طبقات) — ECH`};
    }
    // 3. Fallback: same LINE (any size) -> nearest bay on that block
    const sameLn=stacks.filter(s=>s.lnSet.has(ln)).sort((a,b)=>b.maxGi-a.maxGi);
@@ -10765,8 +10794,8 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
     let stBadge=`<span style="font-size:11px;color:var(--mu)">${uiT('متاحة','Available')}</span>`;
     let locTxt=p.loc,whyTxt=p.why;
     if(c._rpSt==='r'){
-     stBadge=`<span style="background:#2e7d32;color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap">${uiT('🛠️ اتصلحت','🛠️ Repaired')}</span>`;
-     locTxt=`<span style="color:#2e7d32;font-weight:700">${uiT('اتصلحت — ترجع إلى:','Repaired — return to:')}</span> ${p.loc}`;
+     stBadge=`<span style="background:#2e7d32;color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap">${uiT('🛠️ تم إصلاحها','🛠️ Repaired')}</span>`;
+     locTxt=`<span style="color:#2e7d32;font-weight:700">${uiT('تم إصلاحها — ترجع إلى:','Repaired — return to:')}</span> ${p.loc}`;
      whyTxt=`${uiT('بعد الإصلاح (ECH):','Post-repair (ECH):')} ${p.why}`;
     }else if(c._rpSt==='a'){
      stBadge='<span style="background:#ef6c00;color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap">✅ Approve</span>';
@@ -10779,40 +10808,40 @@ V.map=()=>{const gone=goneSet(),D0=S.loc,D=D0.filter(c=>!gone.has(c.c.toUpperCas
    }).join('');
   return `<div style="margin-top:12px">`+accRow({
    id:'map_unl',icon:'🔮',color:'#ef6c00',
-   title:uiT('حاويات بدون لوكيشن مفهوم — التوجيه المتوقع (ECH)','Unlocated Containers — ECH Routing Prediction'),
-   badge:repCnt?`<span class="tag" style="background:#2e7d32;color:#fff">${uiT('منهم '+repCnt+' اتصلحت',repCnt+' repaired')}</span>`:'',
-   desc:uiT('إما حاويات اتصلحت ومحتاجة ترجع لرصّها الطبيعي، أو لوكيشن غير مقروء. التوقع مبني على معدة ECH: نفس الاين + المقاس + الأحدث.','Repaired containers ready to return to normal stacks, or unreadable locations. Predictions follow ECH access.'),
+   title:uiT('حاويات بدون موقع واضح — التوجيه المتوقع (ECH)','Unlocated Containers — ECH Routing Prediction'),
+   badge:repCnt?`<span class="tag" style="background:#2e7d32;color:#fff">${uiT('منهم '+repCnt+' تم إصلاحها',repCnt+' repaired')}</span>`:'',
+   desc:uiT('إما حاويات تم إصلاحها وتحتاج للعودة إلى الرص الطبيعي، أو موقع غير مقروء. التوقع مبني على معدة ECH: نفس الخط الملاحي + المقاس + الأحدث.','Repaired containers ready to return to normal stacks, or unreadable locations. Predictions follow ECH access.'),
    count:unl.length,unit:uiT('حاوية','ctrs'),
-   body:`<div class="sc" style="max-height:42vh"><table><tr><th>${uiT('الحاوية','Container')}</th><th>${uiT('الحالة','Status')}</th><th>${uiT('الاين','Line')}</th><th>ISO</th><th>${uiT('المقاس','Size')}</th><th>${uiT('اللوكيشن المسجّل','Recorded Loc')}</th><th>${uiT('اللوكيشن المتوقع / التوجيه (ECH)','Predicted / Routing (ECH)')}</th><th>${uiT('السبب','Reason')}</th></tr>${_unlRows}</table></div>`
+   body:`<div class="sc" style="max-height:42vh"><table><tr><th>${uiT('الحاوية','Container')}</th><th>${uiT('الحالة','Status')}</th><th>${uiT('الخط الملاحي','Line')}</th><th>ISO</th><th>${uiT('المقاس','Size')}</th><th>${uiT('الموقع المسجّل','Recorded Loc')}</th><th>${uiT('الموقع المتوقع / التوجيه (ECH)','Predicted / Routing (ECH)')}</th><th>${uiT('السبب','Reason')}</th></tr>${_unlRows}</table></div>`
   })+`</div>`;
- })()}${S.rows.length?'':'<div class="mu">عشان الدامدج وخروج الحاويات يتحدثوا في الكروكي لازم تحمّل تقرير السيستم (LIFT OFF) من لوحة التحكم.</div>'}`};
+ })()}${S.rows.length?'':'<div class="mu">لـ التالفة وخروج الحاويات يتحدثوا في المخطط يجب تقم بتحميل تقرير السيستم (LIFT OFF) من لوحة التحكم.</div>'}`};
 
 S.llog=ld('dp_llog')||[];
-ypListen('click',e=>{const a=e.target.closest('[data-a="dz"],[data-a="ws"]');if(!a)return;const isW=a.dataset.a==='ws',L=((isW?S.ws:S.dz)||{})[a.dataset.z]||[],d=document.getElementById('ypDlg');d.innerHTML=`<h3>${isW?'WORKSHOP (الورشة)':'DAMAGE (الدامدج)'} ${a.dataset.z} (${L.length})</h3><div class="sc"><table><tr><th>الحاوية</th><th>اللوكيشن</th><th>الاين</th><th>ملاحظة</th></tr>${L.map(c=>`<tr><td>${E(c.c)}</td><td>${E(c.loc)}</td><td>${E(c.line)}</td><td>${E(c.why)}</td></tr>`).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;d.showModal()});
-function goneSet(){const y=new Set(S.rows.filter(x=>x.inD).map(x=>x.c.toUpperCase()));return new Set(S.rows.filter(x=>!x.inD&&!y.has(x.c.toUpperCase())).map(x=>x.c.toUpperCase()))}
+ypListen('click',e=>{const a=e.target.closest('[data-a="dz"],[data-a="ws"]');if(!a)return;const isW=a.dataset.a==='ws',L=((isW?S.ws:S.dz)||{})[a.dataset.z]||[],d=document.getElementById('ypDlg');d.innerHTML=`<h3>${isW?'WORKSHOP (الورشة)':'DAMAGE (التالفة)'} ${a.dataset.z} (${L.length})</h3><div class="sc"><table><tr><th>الحاوية</th><th>الموقع</th><th>الخط الملاحي</th><th>ملاحظة</th></tr>${L.map(c=>`<tr><td>${E(c.c)}</td><td>${E(c.loc)}</td><td>${E(c.line)}</td><td>${E(c.why)}</td></tr>`).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;d.showModal()});
+function goneSet(){const U=t=>String(t||'').trim().toUpperCase(),y=new Set(S.rows.filter(x=>x.inD).map(x=>U(x.c)));return new Set(S.rows.filter(x=>!x.inD&&!y.has(U(x.c))).map(x=>U(x.c)))}
 function logDiff(ev,p,c,at){if(p.loc!==c.loc)ev.push({c:c.c,t:'moved',from:p.loc,to:c.loc,at,line:c.line});else if(p.hold!==c.hold)ev.push({c:c.c,t:'hold',from:p.hold,to:c.hold,at,line:c.line})}
 function addLog(ev){if(!ev.length)return;S.llog=[...ev,...S.llog].slice(0,1000);sv('dp_llog',S.llog)}
 ypListen('click',e=>{if(e.target.closest('[data-a="clearlog"]')){S.llog=[];sv('dp_llog',[]);draw()}});
 V.upd=()=>{
  const h0=V.map0(),up=h0.slice(h0.indexOf('<details'),h0.indexOf('</details>')+10),lo=S.lo;
- const U=t=>t.toUpperCase(),lset=new Set(S.loc.map(c=>U(c.c))),gone=goneSet();
- const pend=S.rows.filter(x=>x.inD&&!lset.has(U(x.c))).sort((a,b)=>(b.gi||0)-(a.gi||0)),stale=S.loc.filter(c=>gone.has(U(c.c))).length;
+ const U=t=>String(t||'').trim().toUpperCase(),lset=new Set(S.loc.map(c=>U(c.c))),gone=goneSet();
+ const pend=S.rows.filter(x=>x.inD&&!lset.has(U(x.c))).sort((a,b)=>(new Date(b.gi||0).getTime()||0)-(new Date(a.gi||0).getTime()||0)),stale=S.loc.filter(c=>gone.has(U(c.c))).length;
  const L=S.llog,cnt=t=>L.filter(e=>e.t===t).length,LF=L.filter(e=>!lo.uf||e.t===lo.uf);
  const P={};S.loc.filter(c=>c.ix).forEach(c=>{const pg=Math.ceil(c.ix/50),o=P[pg]=P[pg]||{n:0,at:0,old:Infinity};o.n++;if(c.at){o.at=Math.max(o.at,c.at);o.old=Math.min(o.old,c.at)}});
  const mp=Math.max(0,...Object.keys(P).map(Number)),miss=[];for(let i=1;i<=mp;i++)if(!P[i])miss.push(i);
- const ago=t=>{if(!t||t===Infinity)return 'مش معروف';const m=Math.round((Date.now()-t)/6e4);return m<60?m+' دقيقة':m<1440?Math.round(m/60)+' ساعة':Math.round(m/1440)+' يوم'};
- const TN={moved:'اتنقلت',new:'جديدة',hold:'Hold اتغير'};
+ const ago=t=>{if(!t||t===Infinity)return 'غير معروف';const m=Math.round((Date.now()-t)/6e4);return m<60?m+' دقيقة':m<1440?Math.round(m/60)+' ساعة':Math.round(m/1440)+' يوم'};
+ const TN={moved:'تم نقلها',new:'جديدة',hold:'تغيير Hold'};
  const KK={};S.loc.filter(c=>c.blk&&!gone.has(U(c.c))).forEach(c=>{const k=c.blk+'|'+c.bay+'|'+c.L+'|'+c.tier;(KK[k]=KK[k]||[]).push(c)});const dup=Object.entries(KK).filter(([,a])=>a.length>1);
  const mkd=S.loc.filter(c=>c.mk&&!gone.has(U(c.c))).map(c=>{const o=(KK[c.blk+'|'+c.bay+'|'+c.L+'|'+c.tier]||[]).filter(x=>x!==c);return{c,o,um:o.filter(x=>!x.mk)}}).sort((a,b)=>b.um.length-a.um.length||b.o.length-a.o.length);
- return `<h2>تحديث اللوكيشن</h2>${up}
- <div class="c" style="margin-bottom:12px">مش لازم تلصق الـ 54 صفحة كل مرة. اللصق بيحدّث بس الحاويات اللي فى الصفحات اللي تلصقها، والباقي بيفضل زي ما هو. وتقرير السيستم بيشيل الحاويات اللي خرجت لوحده. اللي مش بيعرفه هو لو حاوية اتنقلت من مكان لمكان جوه الساحة، وده بيظهر بس لما تلصق صفحتها تاني.</div>
- <div class="kp"><div class="k w">جديدة محتاجة لوكيشن<b>${S.rows.length&&S.loc.length?pend.length:0}</b>دخلت ومش في اللي لصقته</div><div class="k">اتنقلت (في السجل)<b>${cnt('moved')}</b></div><div class="k">جديدة اتلصقت<b>${cnt('new')}</b></div><div class="k">Hold اتغير<b>${cnt('hold')}</b></div><div class="k">خرجت وفاضل لوكيشنها<b>${stale}</b>بتتشال من الكروكي</div><div class="k w">صفحات ناقصة<b>${miss.length}</b>${miss.slice(0,12).join('، ')}</div><div class="k w">لوكيشن مكرر<b>${dup.length}</b>حاويتين على نفس المكان</div><div class="k">لوكيشن عليه علامات<b>${mkd.length}</b></div><div class="k w">علامة ومكرر مع لوكيشن من غير علامة<b>${mkd.filter(x=>x.um.length).length}</b></div></div>
+ return `<h2>تحديث المواقع</h2>${up}
+ <div class="c" style="margin-bottom:12px">مش يجب تلصق الـ 54 صفحة كل مرة. اللصق يحدّث بس الحاويات التي فى الصفحات التي تلصقها، والباقي بيفضل زي ما هو. وتقرير السيستم بيشيل الحاويات التي خرجت تلقائياً. التي مش بيعرفه هو لو حاوية تم نقلها من مكان لمكان داخل الساحة، وده يظهر بس لما تلصق صفحتها مرة أخرى.</div>
+ <div class="kp"><div class="k w">${uiT('حاويات جديدة بلا موقع','New — Needs Location')}<b>${S.rows.length?pend.length:0}</b>${uiT('دخلت الساحة وليست في المواقع المسجلة','In yard without a recorded location')}</div><div class="k">تم نقلها (في السجل)<b>${cnt('moved')}</b></div><div class="k">جديدة تمت إضافتها<b>${cnt('new')}</b></div><div class="k">تغيير Hold<b>${cnt('hold')}</b></div><div class="k">خرجت وفاضل موقعها<b>${stale}</b>تُزال تلقائياً من المخطط</div><div class="k w">صفحات ناقصة<b>${miss.length}</b>${miss.slice(0,12).join('، ')}</div><div class="k w">موقع مكرر<b>${dup.length}</b>حاويتين على نفس المكان</div><div class="k">مواقع تحمل علامات<b>${mkd.length}</b></div><div class="k w">علامة ومكرر مع موقع من غير علامة<b>${mkd.filter(x=>x.um.length).length}</b></div></div>
  <div class="acc-list">
- ${accRow({id:'upd_pend',icon:'🆕',color:'#0f62b5',title:uiT('حاويات في الساحة ومفيش لها لوكيشن','In Yard Without Location'),desc:uiT('الحاويات الجديدة اللي لسه محتاج تلصق صفحات اللوكيشن بتاعتها — الأحدث دخولاً في الأول.','Recently gated-in containers still missing a pasted location — newest first.'),count:S.rows.length&&S.loc.length?pend.length:0,unit:uiT('حاوية','ctrs'),body:`<div class="sc" style="max-height:50vh"><table><tr><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>النوع</th><th>دخلت</th><th>أيام</th></tr>${S.rows.length&&S.loc.length?pend.slice(0,150).map(x=>`<tr><td><b>${E(x.c)}</b></td><td>${E(x.agent)}</td><td>${E(x.line)}</td><td>${E(x.ty)}</td><td>${fd(x.gi)}</td><td>${x.dw}</td></tr>`).join(''):'<tr><td colspan="6">حمّل التقرير واللوكيشن الأول</td></tr>'}</table></div>`})}
- ${accRow({id:'upd_pg',icon:'📄',color:'#6366f1',title:uiT('حالة الصفحات (50 حاوية في الصفحة)','Pages Status (50 ctrs/page)'),desc:uiT('بيوضح كل صفحة آخر مرة اتلصقت إمتى — الأقدم بتظهر باللون البرتقالي عشان تحدّثها.','Shows when each system page was last pasted — older pages highlight orange.'),count:Object.keys(P).length,unit:uiT('صفحة','pages'),body:`<div class="sc" style="max-height:50vh"><table><tr><th>الصفحة</th><th>حاويات</th><th>آخر لصق</th></tr>${Object.keys(P).map(Number).sort((a,b)=>a-b).map(i=>{const o=P[i],old=o.at&&Date.now()-o.at>864e5;return `<tr><td>${i}</td><td>${o.n}</td><td${old?' style="color:var(--wr)"':''}>${ago(o.at)}</td></tr>`}).join('')||'<tr><td colspan="3">مفيش بيانات صفحات لسه (الصق اللوكيشن الأول)</td></tr>'}</table></div>`})}
- ${accRow({id:'upd_dup',icon:'⚠️',color:'#c62828',title:uiT('لوكيشن مكرر','Duplicate Locations'),desc:uiT('أكتر من حاوية مسجلة على نفس البلوك والباي والصف والطبقة — غالباً واحدة اتنقلت أو خرجت.','Multiple containers assigned to the exact same slot — paste the updated page to resolve.'),count:dup.length,unit:uiT('لوكيشن','slots'),body:`<div class="sc" style="max-height:40vh"><table><tr><th>اللوكيشن</th><th>الحاويات</th></tr>${dup.slice(0,100).map(([k,a])=>`<tr><td>${E(a[0].loc)}</td><td style="white-space:normal">${a.map(c=>E(c.c)+' ('+E(c.line)+')').join('، ')}</td></tr>`).join('')||'<tr><td colspan="2">مفيش تكرار</td></tr>'}</table></div>`})}
- ${accRow({id:'upd_mk',icon:'🏷️',color:'#d97706',title:uiT('بيان اللوكيشن اللي عليه علامات','Marked Locations'),desc:uiT('حاويات لوكيشنها كان فيه علامة (زي . أو ,) واتحطت في مكانها الصح بنقطة صفراء في الكروكي.','Containers whose raw location had punctuation marks — placed accurately with a yellow dot on the map.'),count:mkd.length,unit:uiT('حاوية','ctrs'),body:`<div class="sc" style="max-height:40vh"><table><tr><th>الحاوية</th><th>الاين</th><th>اللوكيشن</th><th>العلامة</th><th>التكرار</th></tr>${mkd.slice(0,200).map(x=>`<tr><td><b>${E(x.c.c)}</b></td><td>${E(x.c.line)}</td><td>${E(x.c.loc)}</td><td>${E(x.c.mk)}</td><td style="white-space:normal">${x.um.length?'<span class="tag o">مكرر مع لوكيشن من غير علامة</span> '+x.um.map(c=>E(c.c)).join('، '):x.o.length?'مكرر مع لوكيشن عليه علامة: '+x.o.map(c=>E(c.c)).join('، '):'مفيش تكرار'}</td></tr>`).join('')||'<tr><td colspan="5">مفيش لوكيشن عليه علامات</td></tr>'}</table></div>`})}
- ${accRow({id:'upd_log',icon:'📝',color:'#0d9488',title:uiT('سجل التغييرات','Change Log'),desc:uiT('كل الحركات اللي حصلت في اللوكيشن أو الـ Hold من آخر لصق مع إمكانية التصفية.','History of location moves, new entries, and Hold changes since your last reset.'),count:LF.length,unit:uiT('حدث','events'),body:`<div class="fl"><select data-lo="uf">${opt('','كل التغييرات',lo.uf||'')}${opt('moved','اتنقلت',lo.uf||'')}${opt('new','جديدة',lo.uf||'')}${opt('hold','Hold اتغير',lo.uf||'')}</select><button class="btn s" data-a="clearlog">ابدأ سجل جديد</button></div><div class="sc" style="max-height:50vh"><table><tr><th>الوقت</th><th>التغيير</th><th>الحاوية</th><th>الاين</th><th>من</th><th>إلى</th></tr>${LF.slice(0,200).map(e=>`<tr><td>${tm(new Date(e.at))}</td><td><span class="tag${e.t==='moved'?' o':''}">${TN[e.t]}</span></td><td>${E(e.c)}</td><td>${E(e.line)}</td><td>${E(e.from||'-')}</td><td>${E(e.to||'-')}</td></tr>`).join('')||'<tr><td colspan="6">مفيش تغييرات متسجلة</td></tr>'}</table></div>`})}
+ ${accRow({id:'upd_pend',icon:'🆕',color:'#0f62b5',title:uiT('حاويات في الساحة بدون موقع','In Yard Without Location'),desc:uiT('الحاويات الجديدة التي تحتاج إلى تحديث صفحات مواقعها — الأحدث دخولاً أولاً.','Recently gated-in containers still missing a pasted location — newest first.'),count:S.rows.length?pend.length:0,unit:uiT('حاوية','ctrs'),body:`<div class="sc" style="max-height:50vh"><table><tr><th>${uiT('الحاوية','Container')}</th><th>${uiT('الوكالة','Agency')}</th><th>${uiT('الخط الملاحي','Line')}</th><th>${uiT('النوع','Type')}</th><th>${uiT('تاريخ الدخول','Gate-In')}</th><th>${uiT('الأيام','Days')}</th></tr>${S.rows.length?(pend.length?pend.slice(0,150).map(x=>`<tr><td><b>${E(x.c)}</b></td><td>${E(x.agent)}</td><td>${E(x.line)}</td><td>${E(x.ty)}</td><td>${x.gi?fd(new Date(x.gi)):'-'}</td><td>${x.dw||0}</td></tr>`).join(''):`<tr><td colspan="6">${uiT('جميع الحاويات في الساحة لديها مواقع مسجلة','All containers in yard have locations')}</td></tr>`):`<tr><td colspan="6">${uiT('يرجى تحميل تقرير Lift-Off أولاً','Please upload the Lift-Off report first')}</td></tr>`}</table></div>`})}
+ ${accRow({id:'upd_pg',icon:'📄',color:'#6366f1',title:uiT('حالة الصفحات (50 حاوية في الصفحة)','Pages Status (50 ctrs/page)'),desc:uiT('يوضح كل صفحة آخر مرة تمت إضافتها متى — الأقدم تظهر باللون البرتقالي لتحديثها.','Shows when each system page was last pasted — older pages highlight orange.'),count:Object.keys(P).length,unit:uiT('صفحة','pages'),body:`<div class="sc" style="max-height:50vh"><table><tr><th>الصفحة</th><th>حاويات</th><th>آخر لصق</th></tr>${Object.keys(P).map(Number).sort((a,b)=>a-b).map(i=>{const o=P[i],old=o.at&&Date.now()-o.at>864e5;return `<tr><td>${i}</td><td>${o.n}</td><td${old?' style="color:var(--wr)"':''}>${ago(o.at)}</td></tr>`}).join('')||'<tr><td colspan="3">لا توجد بيانات صفحات بعد (يرجى إضافة بيانات المواقع أولاً)</td></tr>'}</table></div>`})}
+ ${accRow({id:'upd_dup',icon:'⚠️',color:'#c62828',title:uiT('موقع مكرر','Duplicate Locations'),desc:uiT('أكثر من حاوية مسجلة على نفس البلوك والباي والصف والطبقة — غالباً واحدة تم نقلها أو خرجت.','Multiple containers assigned to the exact same slot — paste the updated page to resolve.'),count:dup.length,unit:uiT('موقع','slots'),body:`<div class="sc" style="max-height:40vh"><table><tr><th>الموقع</th><th>الحاويات</th></tr>${dup.slice(0,100).map(([k,a])=>`<tr><td>${E(a[0].loc)}</td><td style="white-space:normal">${a.map(c=>E(c.c)+' ('+E(c.line)+')').join('، ')}</td></tr>`).join('')||'<tr><td colspan="2">لا يوجد تكرار</td></tr>'}</table></div>`})}
+ ${accRow({id:'upd_mk',icon:'🏷️',color:'#d97706',title:uiT('المواقع التي تحمل علامات','Marked Locations'),desc:uiT('حاويات موقعها كان فيه علامة (زي . أو ,) واتحطت في مكانها الصح بنقطة صفراء في المخطط.','Containers whose raw location had punctuation marks — placed accurately with a yellow dot on the map.'),count:mkd.length,unit:uiT('حاوية','ctrs'),body:`<div class="sc" style="max-height:40vh"><table><tr><th>الحاوية</th><th>الخط الملاحي</th><th>الموقع</th><th>العلامة</th><th>التكرار</th></tr>${mkd.slice(0,200).map(x=>`<tr><td><b>${E(x.c.c)}</b></td><td>${E(x.c.line)}</td><td>${E(x.c.loc)}</td><td>${E(x.c.mk)}</td><td style="white-space:normal">${x.um.length?'<span class="tag o">مكرر مع موقع من غير علامة</span> '+x.um.map(c=>E(c.c)).join('، '):x.o.length?'مكرر مع موقع عليه علامة: '+x.o.map(c=>E(c.c)).join('، '):'لا يوجد تكرار'}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد مواقع تحمل علامات</td></tr>'}</table></div>`})}
+ ${accRow({id:'upd_log',icon:'📝',color:'#0d9488',title:uiT('سجل التغييرات','Change Log'),desc:uiT('كل الحركات التي حصلت في الموقع أو الـ Hold من آخر لصق مع إمكانية التصفية.','History of location moves, new entries, and Hold changes since your last reset.'),count:LF.length,unit:uiT('حدث','events'),body:`<div class="fl"><select data-lo="uf">${opt('','كل التغييرات',lo.uf||'')}${opt('moved','تم نقلها',lo.uf||'')}${opt('new','جديدة',lo.uf||'')}${opt('hold','تغيير Hold',lo.uf||'')}</select><button class="btn s" data-a="clearlog">ابدأ سجل جديد</button></div><div class="sc" style="max-height:50vh"><table><tr><th>الوقت</th><th>التغيير</th><th>الحاوية</th><th>الخط الملاحي</th><th>من</th><th>إلى</th></tr>${LF.slice(0,200).map(e=>`<tr><td>${tm(new Date(e.at))}</td><td><span class="tag${e.t==='moved'?' o':''}">${TN[e.t]}</span></td><td>${E(e.c)}</td><td>${E(e.line)}</td><td>${E(e.from||'-')}</td><td>${E(e.to||'-')}</td></tr>`).join('')||'<tr><td colspan="6">لا توجد تغييرات مسجلة</td></tr>'}</table></div>`})}
  </div>`};
 function predCtx(){const U=t=>t.toUpperCase(),now=Date.now(),rep=new Map(),gone=goneSet(),stacks=new Map(),byLine={};let maxT=3;
  S.rows.filter(x=>x.inD).forEach(x=>rep.set(U(x.c),x));
@@ -10822,16 +10851,16 @@ function predCtx(){const U=t=>t.toUpperCase(),now=Date.now(),rep=new Map(),gone=
  stacks.forEach(st=>{st.items.sort((a,b)=>a.tier-b.tier);st.top=st.items[st.items.length-1];st.line=st.top.line;(byLine[st.line]=byLine[st.line]||new Set()).add(st)});
  const cm=new Map(allCells().map(c=>[c.k,c]));return{rep,stacks,byLine,maxT,cm}}
 function predictOne(p,ctx){
- if(p.dm)return{t:'dz',zone:p.sz>=40?40:20,why:'دامدج في اللفت أوف → رصة الدامدج',conf:'عالية'};
- const w40=p.sz>=40,L=ctx.byLine[p.line];if(!L||!L.size)return{t:'none',why:'مفيش حاويات من الاين ده على الكروكي',conf:''};
+ if(p.dm)return{t:'dz',zone:p.sz>=40?40:20,why:'تالفة في تقرير Lift-Off → صف الحاويات التالفة',conf:'عالية'};
+ const w40=p.sz>=40,L=ctx.byLine[p.line];if(!L||!L.size)return{t:'none',why:'لا توجد حاويات من هذا الخط الملاحي على المخطط',conf:''};
  let best=null;
  for(const st of L){if((st.bay%2===0)!==w40||st.items.length>=ctx.maxT)continue;if(p.gi&&st.top.gi&&st.top.gi>p.gi+864e5)continue;const sc=st.top.gi||0;if(!best||sc>best.sc)best={st,sc}}
  if(best){const st=best.st,gap=p.gi&&st.top.gi?Math.abs(p.gi-st.top.gi)/864e5:99;
-  return{t:'stack',blk:st.blk,bay:st.bay,L:st.L,tier:st.items.length+1,why:`فوق ${st.top.c} (نفس الاين، دخلت ${st.top.gi?fd(new Date(st.top.gi)):'-'})`,conf:gap<=3?'عالية':gap<=10?'متوسطة':'منخفضة'}}
+  return{t:'stack',blk:st.blk,bay:st.bay,L:st.L,tier:st.items.length+1,why:`فوق ${st.top.c} (نفس الخط الملاحي، دخلت ${st.top.gi?fd(new Date(st.top.gi)):'-'})`,conf:gap<=3?'عالية':gap<=10?'متوسطة':'منخفضة'}}
  let anc=null;for(const st of L)if((st.bay%2===0)===w40&&(!anc||(st.top.gi||0)>(anc.top.gi||0)))anc=st;if(!anc)for(const st of L)if(!anc||(st.top.gi||0)>(anc.top.gi||0))anc=st;
- const a=ctx.cm.get(anc.k);if(!a)return{t:'none',why:'مش قادر أحدد مكان',conf:''};let bc=null,bd=1e9;
+ const a=ctx.cm.get(anc.k);if(!a)return{t:'none',why:'تعذّر تحديد موقع',conf:''};let bc=null,bd=1e9;
  for(const c of allCells()){if((c.bay%2===0)!==w40||ctx.stacks.has(c.k))continue;const d=Math.abs(c.r-a.r)+Math.abs(c.c-a.c)*.7+(c.blk!==a.blk?500:0);if(d<bd){bd=d;bc=c}}
- return bc?{t:'slot',blk:bc.blk,bay:bc.bay,L:bc.L,tier:1,why:`خانة فاضية جنب آخر رصة للاين (${anc.k.replace(/\|/g,'-')})`,conf:'منخفضة'}:{t:'none',why:'مفيش خانة فاضية',conf:''}}
+ return bc?{t:'slot',blk:bc.blk,bay:bc.bay,L:bc.L,tier:1,why:`خانة فاضية جنب آخر رصة للاين (${anc.k.replace(/\|/g,'-')})`,conf:'منخفضة'}:{t:'none',why:'لا توجد خانة شاغرة',conf:''}}
 function predApply(p,r,ctx){if(r.t!=='stack'&&r.t!=='slot')return;const k=r.blk+'|'+r.bay+'|'+r.L;let st=ctx.stacks.get(k);
  if(!st){st={k,blk:r.blk,bay:r.bay,L:r.L,items:[],line:p.line};ctx.stacks.set(k,st);(ctx.byLine[p.line]=ctx.byLine[p.line]||new Set()).add(st)}
  const it={c:p.c,tier:r.tier,line:p.line,sz:p.sz,gi:p.gi};st.items.push(it);st.top=it}
@@ -10848,7 +10877,7 @@ function predRun(){const ctx=predCtx(),U=t=>t.toUpperCase(),lset=new Set(S.loc.f
  return{preds,test:predBacktest(300),maxT:ctx.maxT}}
 function prApprove(list){const now=Date.now(),U=t=>t.toUpperCase(),mg=new Map(S.loc.map(c=>[U(c.c),c]));
  list.forEach(({p,r})=>{const b={c:p.c,agent:p.agent,line:p.line,iso:p.iso||'',sz:p.sz,hold:'',days:p.dw,ix:0,at:now,mk:'',pred:1};
-  if(r.t==='dz')mg.set(U(p.c),Object.assign(b,{loc:'رصة الدامدج',dz:1}));
+  if(r.t==='dz')mg.set(U(p.c),Object.assign(b,{loc:'صف الحاويات التالفة',dz:1}));
   else if(r.t==='stack'||r.t==='slot')mg.set(U(p.c),Object.assign(b,{loc:r.blk+String(r.bay).padStart(2,'0')+r.L+r.tier,blk:r.blk,bay:r.bay,L:r.L,tier:r.tier}))});
  S.loc=[...mg.values()];S.locBad=S.loc.filter(c=>!c.blk&&!c.dz).length;S.locAt=new Date().toLocaleString('en-GB');sv('dp_loc',{at:S.locAt,rows:S.loc,bad:S.locBad});cloudSoon('loc');S.pr.sel={};draw()}
 S.pr={run:null,sel:{},f:{line:'',ag:'',conf:''}};
@@ -10916,7 +10945,7 @@ function mcntData(){
  return { pairs: result, allLines, totalAll: D.length };
 }
 V.mapcnt = () => {
- if(!S.loc.length) return `<h2>كروكي الجرد</h2><div class="c">لازم تحمّل بيانات اللوكيشن الأول من صفحة كروكي الساحة.</div>`;
+ if(!S.loc.length) return `<h2>مخطط الجرد</h2><div class="c">يجب تحميل بيانات المواقع أولاً من صفحة مخطط الساحة.</div>`;
  const st = S.mcnt;
  const gone = goneSet();
  const D = S.loc.filter(c => !gone.has(c.c.toUpperCase()) && c.blk && ydOf(c.blk));
@@ -10988,7 +11017,7 @@ V.mapcnt = () => {
     rowHasMix = true;
     rowTot += items.length;
     rowItems.push(...items);
-    const cid = regClick(`${bk} • باي ${pad(bay)} • صف ${lt} (أكتر من لاين)`, items);
+    const cid = regClick(`${bk} • باي ${pad(bay)} • صف ${lt} (أكثر من لاين)`, items);
     const hit = q && (items.some(c => c.c.toUpperCase().includes(q)) || (bk+pad(bay)).includes(q) || uLines.some(l=>l.toUpperCase().includes(q)));
     const tip = `${bk}${pad(bay)}${lt}: ${items.length} حاوية — ` + uLines.map(ln => `${ln}: ${items.filter(x=>(x.line||'—').trim()===ln).length}`).join(' | ');
     htmlRuns += `<div class="gm-run mix${hit?' hit':''}" style="grid-column:${colOffset + i}" data-a="gmclick" data-k="${cid}" title="${E(tip)}">${items.length}✦</div>`;
@@ -11223,7 +11252,7 @@ V.mapcnt = () => {
   <div class="wlh" style="grid-area:6/5/7/6"></div>
  </div></div>`;
 
- return `<h2>📋 كروكي الجرد — الروز (20 و 40)</h2>
+ return `<h2>📋 مخطط الجرد — الروز (20 و 40)</h2>
  <div class="c" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
   <select data-mc="yard">
    <option value="all"${st.yard==='all'?' selected':''}>كل الساحات</option>
@@ -11231,21 +11260,21 @@ V.mapcnt = () => {
    <option value="new1"${st.yard==='new1'?' selected':''}>الساحة الجديدة 1</option>
   </select>
   <select data-mc="line">
-   <option value="">كل الاينات</option>
+   <option value="">كل الخط الملاحيات</option>
    ${allLines.map(ln => `<option value="${E(ln)}"${st.line===ln?' selected':''}>${E(ln)}</option>`).join('')}
   </select>
   <input id="mcQ" placeholder="بحث برقم رو (38) أو لاين أو حاوية..." value="${E(st.q)}" style="min-width:210px">
   <label style="display:flex;gap:5px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" data-mc="hideEmpty"${st.hideEmpty?' checked':''}> إخفاء الروز الفاضية</label>
-  <button class="btn s" data-a="xmapcnt" style="margin-inline-start:auto">📥 تصدير كروكي الجرد Excel</button>
+  <button class="btn s" data-a="xmapcnt" style="margin-inline-start:auto">📥 تصدير مخطط الجرد Excel</button>
  </div>
  <div class="kp" style="margin-bottom:10px">
   <div class="k">إجمالي الحاويات<b>${kpiCtrs}</b></div>
   <div class="k">عدد الروز (20 + 40)<b>${kpiRows}</b></div>
-  <div class="k w">روز فيها أكتر من لاين<b>${kpiMix}</b></div>
+  <div class="k w">روز فيها أكثر من لاين<b>${kpiMix}</b></div>
  </div>
  <div class="fl mu" style="margin-bottom:8px;font-size:12px">
   <span>• <b style="color:#0284c7">أزرق</b> = باي 20 قدم • <b style="color:#7c3aed">بنفسجي</b> = باي 40 قدم</span>
-  <span>• <span class="mixl-legend-sw"></span>سلوت فيه أكتر من لاين (✦)</span>
+  <span>• <span class="mixl-legend-sw"></span>سلوت فيه أكثر من لاين (✦)</span>
   <span>• العمود الأزرق في النص = <b>إجمالي البلوكين مع بعض</b></span>
   <span>• اضغط على أي لاين أو إجمالي لعرض الحاويات</span>
  </div>
@@ -11269,9 +11298,9 @@ ypListen('click', e => {
   if(!rec || !rec.items.length) return;
   const lineCnt = {}; rec.items.forEach(c => { const ln=(c.line||'—').trim()||'—'; lineCnt[ln]=(lineCnt[ln]||0)+1; });
   const uL = Object.entries(lineCnt).sort((a,b)=>b[1]-a[1]);
-  const mixB = uL.length > 1 ? `<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ فيه أكتر من لاين (${uL.length}):</b> ${uL.map(([ln,cnt])=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${cnt})</span>`}).join(' ')}</div>` : '';
+  const mixB = uL.length > 1 ? `<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ فيه أكثر من لاين (${uL.length}):</b> ${uL.map(([ln,cnt])=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${cnt})</span>`}).join(' ')}</div>` : '';
   const d = document.getElementById('ypDlg');
-  d.innerHTML = `<h3>📋 ${E(rec.title)} <span class="mu" style="font-size:13px">(${rec.items.length} حاوية)</span></h3>${mixB}<div class="sc"><table><tr><th>البلوك</th><th>الباي</th><th>الصف</th><th>الطبقة</th><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>الايزو</th><th>الأيام</th><th>Hold</th></tr>${[...rec.items].sort((a,b)=>(a.blk.localeCompare(b.blk))||(a.bay-b.bay)||(a.L.localeCompare(b.L))||(b.tier-a.tier)).map(c=>{const lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td><b>${E(c.blk)}</b></td><td>${pad(c.bay)}</td><td>${E(c.L)}</td><td>${c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${c.days}</td><td>${E(c.hold)}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
+  d.innerHTML = `<h3>📋 ${E(rec.title)} <span class="mu" style="font-size:13px">(${rec.items.length} حاوية)</span></h3>${mixB}<div class="sc"><table><tr><th>البلوك</th><th>الباي</th><th>الصف</th><th>الطبقة</th><th>الحاوية</th><th>الوكالة</th><th>الخط الملاحي</th><th>الايزو</th><th>الأيام</th><th>Hold</th></tr>${[...rec.items].sort((a,b)=>(a.blk.localeCompare(b.blk))||(a.bay-b.bay)||(a.L.localeCompare(b.L))||(b.tier-a.tier)).map(c=>{const lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td><b>${E(c.blk)}</b></td><td>${pad(c.bay)}</td><td>${E(c.L)}</td><td>${c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${(()=>{const _r=S.rows.find(x=>String(x.c||'').trim().toUpperCase()===String(c.c||'').trim().toUpperCase()&&x.inD);return _r&&_r.dw?_r.dw:c.days})()}</td><td>${E(c.hold)}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
   if(S.lang==='en' && typeof applyLangDOM==='function') void 0;
   d.showModal();
   return;
@@ -11285,9 +11314,9 @@ ypListen('click', e => {
   if(!r) return;
   const bStr = String(bay).padStart(2,'0');
   const titleCode = blks.length === 2 ? `${blks[0]}${bStr} + ${blks[1]}${bStr}` : `${blks[0]}${bStr}`;
-  const mixBanner = r.isMix ? `<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ رو فيه أكتر من لاين (${r.lineEntries.length}):</b> ${r.lineEntries.map(([ln,cnt])=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${cnt})</span>`}).join(' ')}</div>` : '';
+  const mixBanner = r.isMix ? `<div style="margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:rgba(162,28,175,.14);border:1.5px solid #c026d3;font-size:13px"><b>✦ رو فيه أكثر من لاين (${r.lineEntries.length}):</b> ${r.lineEntries.map(([ln,cnt])=>{const lc=colOf({line:ln},'line')||'#64748b';return `<span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;margin:2px 3px">${E(ln)} (${cnt})</span>`}).join(' ')}</div>` : '';
   const d = document.getElementById('ypDlg');
-  d.innerHTML = `<h3>📋 كروكي الجرد • ${titleCode} <span class="mu" style="font-size:13px">(${r.items.length} حاوية)</span></h3>${mixBanner}<div class="sc"><table><tr><th>البلوك</th><th>الباي</th><th>الصف</th><th>الطبقة</th><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>الايزو</th><th>الأيام</th><th>Hold</th></tr>${[...r.items].sort((a,b)=>(a.blk.localeCompare(b.blk))||(a.bay-b.bay)||(a.L.localeCompare(b.L))||(b.tier-a.tier)).map(c=>{const lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td><b>${E(c.blk)}</b></td><td>${pad(c.bay)}</td><td>${E(c.L)}</td><td>${c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${c.days}</td><td>${E(c.hold)}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
+  d.innerHTML = `<h3>📋 مخطط الجرد • ${titleCode} <span class="mu" style="font-size:13px">(${r.items.length} حاوية)</span></h3>${mixBanner}<div class="sc"><table><tr><th>البلوك</th><th>الباي</th><th>الصف</th><th>الطبقة</th><th>الحاوية</th><th>الوكالة</th><th>الخط الملاحي</th><th>الايزو</th><th>الأيام</th><th>Hold</th></tr>${[...r.items].sort((a,b)=>(a.blk.localeCompare(b.blk))||(a.bay-b.bay)||(a.L.localeCompare(b.L))||(b.tier-a.tier)).map(c=>{const lc=colOf(c,'line')||'#64748b',bg=lc.length===7&&lc[0]==='#'?lc+'26':'rgba(100,116,139,.14)';return `<tr style="background:${bg};border-inline-start:5px solid ${lc}"><td><b>${E(c.blk)}</b></td><td>${pad(c.bay)}</td><td>${E(c.L)}</td><td>${c.tier}</td><td><b>${E(c.c)}</b></td><td>${E(c.agent)}</td><td><span class="chip" style="background:${lc};color:#fff;font-size:11px;padding:2px 8px;white-space:nowrap">${E(c.line||'—')}</span></td><td>${E(c.iso)}</td><td>${(()=>{const _r=S.rows.find(x=>String(x.c||'').trim().toUpperCase()===String(c.c||'').trim().toUpperCase()&&x.inD);return _r&&_r.dw?_r.dw:c.days})()}</td><td>${E(c.hold)}</td></tr>`}).join('')}</table></div><div class="fl" style="margin-top:10px"><button class="btn s" data-a="close">إغلاق</button></div>`;
   if(S.lang==='en' && typeof applyLangDOM==='function') void 0;
   d.showModal();
   return;
@@ -11295,8 +11324,8 @@ ypListen('click', e => {
  if(e.target.closest('[data-a="xmapcnt"]')){
   const { pairs } = mcntData();
   S.mcnt.grp = 'exact'; const modeLbl = 'All Bays 20ft & 40ft';
-  const hdr = ['الساحة','البلوكات','كود الرو','رقم الباي','عدد بلوك 1','عدد بلوك 2','إجمالي الحاويات','عدد اللاينات','مختلط (>1 لاين)','تفصيل اللاينات'];
-  const aoa = [['كروكي الجرد — تجميع البلوكات في ضهر بعض (' + modeLbl + ')'], hdr];
+  const hdr = ['الساحة','البلوكات','كود الرو','رقم الباي','عدد بلوك 1','عدد بلوك 2','إجمالي الحاويات','عدد الخط الملاحيات','مختلط (>1 لاين)','تفصيل الخط الملاحيات'];
+  const aoa = [['مخطط الجرد — تجميع البلوكات في ضهر بعض (' + modeLbl + ')'], hdr];
   pairs.forEach(pr => {
    if(S.mcnt.yard!=='all' && pr.yard!==S.mcnt.yard) return;
    pr.rows.forEach(r => {
@@ -11326,29 +11355,312 @@ ypListen('click', e => {
  }
 });
 
+
+// --- Batch Shifts Calculator (Synced from Yard Map reference) ---
+S.bsh = S.bsh || { txt:'', res:null };
+function calcBatchShifts(rawTxt){
+ const tokens = [...new Set(String(rawTxt||'').toUpperCase().split(/[\s,;\t\r\n]+/).map(s=>s.trim()).filter(s=>/^[A-Z]{4}\d{6,7}$/.test(s) || s.length>=6))];
+ if(!tokens.length) return { err:'اكتب أو الصق أرقام الحاويات (حاوية في كل سطر أو بمسافة/فاصلة).' };
+ const gone = goneSet();
+ const D = S.loc.filter(c => !gone.has(String(c.c||'').trim().toUpperCase()));
+ const locMap = new Map(D.map(c => [String(c.c||'').trim().toUpperCase(), c]));
+ const B = {};
+ D.forEach(c => {
+  if(c.blk && ydOf(c.blk)){
+   const b = B[c.blk] = B[c.blk] || { st:{}, n:0 };
+   const k = c.bay + '|' + c.L;
+   (b.st[k] = b.st[k] || []).push(c);
+   b.n++;
+  }
+ });
+
+ const found = [], missing = [], exited = [], noMap = [];
+ const targetSet = new Set();
+ tokens.forEach(id => {
+  const c = locMap.get(id);
+  if(!c){
+   if(gone.has(id)) exited.push(id);
+   else missing.push(id);
+   return;
+  }
+  if(!c.blk || !ydOf(c.blk) || !B[c.blk]){ noMap.push(c); return; }
+  found.push(c);
+  targetSet.add(id);
+ });
+
+ // Check unique lines warning (do not block, just warn clearly)
+ const linesUsed = [...new Set(found.map(c => (c.line||'—').trim()||'—'))];
+
+ // Group target containers by physical lane group + overlapping bay cluster
+ const laneClusters = [];
+ const placed = new Set();
+ found.forEach(c => {
+  if(placed.has(c.c.toUpperCase())) return;
+  const grp = EXIT_GROUPS.find(g => g.blocks.includes(c.blk));
+  if(!grp) return;
+  // Collect all target containers in this SAME exit group with overlapping bays
+  const cluster = [c];
+  placed.add(c.c.toUpperCase());
+  let changed = true;
+  while(changed){
+   changed = false;
+   found.forEach(o => {
+    const oid = o.c.toUpperCase();
+    if(placed.has(oid)) return;
+    const ogrp = EXIT_GROUPS.find(g => g.blocks.includes(o.blk));
+    if(ogrp !== grp) return;
+    if(cluster.some(x => bayOverlap(x.bay, o.bay))){
+     cluster.push(o);
+     placed.add(oid);
+     changed = true;
+    }
+   });
+  }
+  laneClusters.push({ grp, targets: cluster });
+ });
+
+ // Helper: compute ordered physical chain of slots for a cluster (from Side 1 -> Side 2)
+ const buildChain = (grp, refBay) => {
+  const chain = [];
+  grp.blocks.forEach((bk, idx) => {
+   const spec = ydOf(bk);
+   const lettersSet = new Set(spec ? spec.L.split('') : []);
+   const itemsByRow = {};
+   Object.entries((B[bk] && B[bk].st) || {}).forEach(([k, st]) => {
+    const [bStr, row] = k.split('|'), bay = +bStr;
+    if(bayOverlap(bay, refBay)){
+     lettersSet.add(row);
+     (itemsByRow[row] = itemsByRow[row] || []).push(...st);
+    }
+   });
+   const wantDesc = (idx === 0 && grp.desc0 !== false);
+   const sorted = [...lettersSet].sort((a,b) => wantDesc ? b.localeCompare(a) : a.localeCompare(b));
+   sorted.forEach(row => {
+    const arr = (itemsByRow[row] || []).sort((a,b) => a.tier - b.tier);
+    chain.push({ blk:bk, row, items:arr });
+   });
+  });
+  return chain;
+ };
+
+ // Simulate clearing along ONE direction (ordered from exit edge inward)
+ const simDir = (orderedChain, tSet) => {
+  const targetIdx = [];
+  orderedChain.forEach((sl, i) => {
+   if(sl.items.some(x => tSet.has(x.c.toUpperCase()))) targetIdx.push(i);
+  });
+  if(!targetIdx.length) return { total:0, steps:[], perTarget:[] };
+  const maxP = targetIdx[targetIdx.length - 1];
+  let total = 0;
+  const steps = [];
+  const perTarget = [];
+  // Track which non-target containers were ALREADY shifted so we NEVER double count!
+  const shiftedSet = new Set();
+  const markShift = (c, reason) => {
+   const id = c.c.toUpperCase();
+   if(tSet.has(id) || shiftedSet.has(id)) return 0;
+   shiftedSet.add(id);
+   total++;
+   return 1;
+  };
+  // Process each target slot in order from exit edge inward (0 -> maxP)
+  orderedChain.forEach((sl, i) => {
+   if(i > maxP) return;
+   const tInSlot = sl.items.filter(x => tSet.has(x.c.toUpperCase())).sort((a,b) => b.tier - a.tier);
+   if(!tInSlot.length) return;
+   const isLast = (i === maxP);
+   // 1) Clear ALL unshifted non-target containers in slots BEFORE i
+   let frontNew = 0;
+   for(let j = 0; j < i; j++){
+    orderedChain[j].items.forEach(x => { frontNew += markShift(x, 'front'); });
+   }
+   // 2) Clear unshifted non-target containers in THIS slot i
+   //    - If another target lies deeper (i < maxP): must shift non-targets BELOW too when passing through
+   //    - We attribute shifts above each target to that target, and shifts below to the next deeper target
+   const minTier = Math.min(...tInSlot.map(x => x.tier));
+   tInSlot.forEach((tc, ti) => {
+    let aboveNew = 0;
+    sl.items.forEach(x => { if(x.tier > tc.tier) aboveNew += markShift(x, 'above'); });
+    // First target in this slot also inherits any newly cleared front shifts
+    const myFront = ti === 0 ? frontNew : 0;
+    const myTotal = myFront + aboveNew;
+    perTarget.push({ c:tc, blk:sl.blk, row:sl.row, frontNew:myFront, aboveNew, total:myTotal });
+   });
+   if(!isLast){
+    // Remaining non-target containers below minTier in slot i will be shifted on the way to the next slot!
+    // (They get picked up by frontNew when processing the next target slot)
+   }
+   steps.push({ blk:sl.blk, row:sl.row, totalInSlot:sl.items.length, targets:tInSlot.map(x=>x.c), frontNew });
+  });
+  return { total, steps, perTarget, maxP };
+ };
+
+ const laneResults = laneClusters.map(({ grp, targets }) => {
+  const bays = [...new Set(targets.map(c => c.bay))].sort((a,b)=>a-b);
+  const refBay = bays[0];
+  const tSet = new Set(targets.map(c => c.c.toUpperCase()));
+  const chain = buildChain(grp, refBay);
+  const e1 = chain[0], e2 = chain[chain.length - 1];
+  const name1 = grp.lbl1 + (e1 ? ' (صف ' + e1.row + ')' : '');
+  const name2 = grp.lbl2 + (e2 ? ' (صف ' + e2.row + ')' : '');
+  const sim1 = simDir(chain, tSet);
+  const sim2 = simDir([...chain].reverse(), tSet);
+  let near, far, oneWay = false;
+  if(grp.open1 && grp.open2){
+   if(sim1.total <= sim2.total){
+    near = { edge:name1, sim:sim1 };
+    far  = { edge:name2, sim:sim2 };
+   } else {
+    near = { edge:name2, sim:sim2 };
+    far  = { edge:name1, sim:sim1 };
+   }
+  } else if(grp.open1){
+   oneWay = true;
+   near = { edge:name1, sim:sim1 };
+   far  = { edge:grp.lbl2 + ' (مسدود)', sim:sim1 };
+  } else {
+   oneWay = true;
+   near = { edge:name2, sim:sim2 };
+   far  = { edge:grp.lbl1 + ' (مسدود)', sim:sim2 };
+  }
+  return { grp, bays, targets, near, far, oneWay, chainLen:chain.length };
+ });
+
+ const grandNear = laneResults.reduce((s,r) => s + r.near.sim.total, 0);
+ const grandFar  = laneResults.reduce((s,r) => s + r.far.sim.total, 0);
+ return { tokens, found, missing, exited, noMap, linesUsed, laneResults, grandNear, grandFar };
+}
+
+V.bshift = () => {
+ if(!S.loc.length) return `<h2>🔢 حاسبة الحركات المجمّعة</h2><div class="c">يجب تيرجى تحميل بيانات المواقع أولاً من صفحة مخطط الساحة.</div>`;
+ const r = S.bsh.res;
+ let body = '';
+ if(r && r.err){
+  body = `<div class="c" style="border-inline-start:4px solid #ef4444;color:#b91c1c">${E(r.err)}</div>`;
+ } else if(r){
+  const warnLine = r.linesUsed.length > 1
+   ? `<div class="c" style="margin-bottom:10px;border-inline-start:4px solid #f59e0b;font-size:13px"><b>⚠️ تنبيه:</b> الحاويات دي من أكثر من لاين (${r.linesUsed.map(E).join('، ')}). الحساب بعد شغّال عادي بس للتأكيد.</div>` : '';
+  const missBox = (r.missing.length || r.exited.length || r.noMap.length)
+   ? `<div class="c" style="margin-bottom:10px;font-size:12.5px;border-inline-start:4px solid #ef4444">
+     ${r.missing.length?`<div><b>غير موجودة في الموقع (${r.missing.length}):</b> ${r.missing.map(E).join('، ')}</div>`:''}
+     ${r.exited.length?`<div><b>خرجت بالفعل حسب اللفت أوف (${r.exited.length}):</b> ${r.exited.map(E).join('، ')}</div>`:''}
+     ${r.noMap.length?`<div><b>خارج الرسمة / تالفة ويت (${r.noMap.length}):</b> ${r.noMap.map(x=>E(x.c)+' ('+E(x.loc||'-')+')').join('، ')}</div>`:''}
+    </div>` : '';
+  const cards = r.laneResults.map(lr => {
+   const mkRows = arr => arr.map((pt, idx) => {
+    const lc = colOf(pt.c,'line') || '#64748b';
+    return `<tr style="background:${lc.length===7&&lc[0]==='#'?lc+'1a':'transparent'};border-inline-start:4px solid ${lc}">
+     <td>${idx+1}</td>
+     <td><b>${E(pt.c.c)}</b></td>
+     <td>${E(pt.c.line)}</td>
+     <td>${E(pt.blk)}</td>
+     <td>${pad(pt.c.bay)}</td>
+     <td>${E(pt.row)}</td>
+     <td>${pt.c.tier}</td>
+     <td>${pt.frontNew}</td>
+     <td>${pt.aboveNew}</td>
+     <td><b>${pt.total}</b></td>
+    </tr>`;
+   }).join('');
+   const rowsHtml = mkRows(lr.near.sim.perTarget);
+   const hdrTxt = `بلوك ${lr.grp.blocks.join(' / ')} — باي ${lr.bays.map(pad).join(' + ')} (${lr.targets.length} حاوية)`;
+   const nearBox = `<div class="c" style="margin-bottom:10px;border-inline-start:4px solid #16a34a">
+    <h3 style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+     <span>${hdrTxt}</span>
+     <b style="color:#16a34a;font-size:13.5px">🟢 أقرب طريق: ${lr.near.sim.total} شيفت (${E(lr.near.edge)})</b>
+    </h3>
+    <div class="sc"><table>
+     <tr><th>#</th><th>الحاوية</th><th>الخط الملاحي</th><th>البلوك</th><th>الباي</th><th>الصف</th><th>التير</th><th>أمامها (جديد)</th><th>فوقها (جديد)</th><th>إضافة شيفت</th></tr>
+     ${rowsHtml}
+     <tr style="font-weight:800;background:rgba(22,163,74,.14)"><td colspan="9">إجمالي الشيفتات (بدون أي تكرار) من أقرب طريق</td><td><b>${lr.near.sim.total}</b></td></tr>
+    </table></div>
+   </div>`;
+   const farBox = !lr.oneWay ? `<div class="c" style="margin-bottom:14px;border-inline-start:4px solid #dc2626">
+    <h3 style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+     <span>${hdrTxt}</span>
+     <b style="color:#dc2626;font-size:13.5px">🔴 أبعد طريق: ${lr.far.sim.total} شيفت (${E(lr.far.edge)})</b>
+    </h3>
+    <div class="sc"><table>
+     <tr><th>#</th><th>الحاوية</th><th>الخط الملاحي</th><th>البلوك</th><th>الباي</th><th>الصف</th><th>التير</th><th>أمامها (جديد)</th><th>فوقها (جديد)</th><th>إضافة شيفت</th></tr>
+     ${mkRows(lr.far.sim.perTarget)}
+     <tr style="font-weight:800;background:rgba(220,38,38,.12)"><td colspan="9">إجمالي الشيفتات (بدون أي تكرار) من أبعد طريق</td><td><b>${lr.far.sim.total}</b></td></tr>
+    </table></div>
+   </div>` : '';
+   return nearBox + farBox;
+  }).join('');
+  body = `${warnLine}${missBox}
+   <div class="kp" style="margin-bottom:12px">
+    <div class="k">حاويات اتعرفت<b>${r.found.length}</b></div>
+    <div class="k" style="border-top-color:#16a34a">إجمالي أقرب طريق<b>${r.grandNear} شيفت</b></div>
+    <div class="k w">إجمالي أبعد طريق<b>${r.grandFar} شيفت</b></div>
+    <div class="k">عدد الممرات (Lanes)<b>${r.laneResults.length}</b></div>
+   </div>
+   ${cards}
+   <div class="fl"><button class="btn s" data-a="xbshift">📥 تصدير خطة الشيفتات Excel</button></div>`;
+ }
+ return `<h2>🔢 حاسبة الحركات المجمّعة (خروج مع بعض)</h2>
+ <div class="c" style="margin-bottom:12px">
+  <div class="mu" style="margin-bottom:8px;font-size:12.5px">الصق أرقام الحاويات التي هتخرج مع بعض (حاوية في كل سطر أو مفصولة بمسافة/فاصلة). الحساب بيمنع تكرار أي شيفت اتحسب قبل بذلك (السلوتات التي في الأول أو التي فوق حاوية خرجت بالفعل) وبيحسبلك <b>أقرب طريق</b> و<b>أبعد طريق</b> لكل ممر والإجمالي الكلي.</div>
+  <textarea id="bshTxt" rows="5" placeholder="مثال:&#10;MSCU1234567&#10;MSCU7654321&#10;..." style="width:100%;font-family:monospace;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);direction:ltr">${E(S.bsh.txt)}</textarea>
+  <div class="fl" style="margin-top:8px">
+   <button class="btn" data-a="bshcalc">⚡ احسب الحركات المجمّعة</button>
+   <button class="btn s" data-a="bshclr">✕ مسح</button>
+  </div>
+ </div>
+ ${body}`;
+};
+ypListen('click', e => {
+ if(e.target.closest('[data-a="bshcalc"]')){
+  const txt = ($('#bshTxt') || {}).value || '';
+  S.bsh.txt = txt;
+  S.bsh.res = calcBatchShifts(txt);
+  draw();
+  return;
+ }
+ if(e.target.closest('[data-a="bshclr"]')){
+  S.bsh.txt = ''; S.bsh.res = null; draw(); return;
+ }
+ if(e.target.closest('[data-a="xbshift"]')){
+  const r = S.bsh.res; if(!r || !r.laneResults) return;
+  const aoa = [['خطة الحركات المجمّعة (بدون تكرار)'],['إجمالي أقرب طريق', r.grandNear, 'إجمالي أبعد طريق', r.grandFar],[],
+   ['البلوك','الباي','الصف','التير','الحاوية','الخط الملاحي','أقرب طريق','شيفت أمامها (جديد)','شيفت فوقها (جديد)','إضافة شيفت']];
+  r.laneResults.forEach(lr => {
+   lr.near.sim.perTarget.forEach(pt => {
+    aoa.push([pt.blk, pt.c.bay, pt.row, pt.c.tier, pt.c.c, pt.c.line, lr.near.edge, pt.frontNew, pt.aboveNew, pt.total]);
+   });
+  });
+  if(typeof XLSX !== 'undefined'){
+   const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa);
+   ws['!cols'] = [{wch:10},{wch:8},{wch:8},{wch:8},{wch:16},{wch:10},{wch:22},{wch:16},{wch:16},{wch:12}];
+   XLSX.utils.book_append_sheet(wb, ws, 'Batch Shifts');
+   XLSX.writeFile(wb, 'Batch-Shifts-Plan.xlsx');
+  }
+ }
+});
+
 V.pred=()=>{
- if(!S.rows.length||!S.loc.length)return `<h2>توقع اللوكيشن</h2><div class="c">لازم تحمّل تقرير اللفت أوف وبيانات اللوكيشن الأول.</div>`;
+ if(!S.rows.length||!S.loc.length)return `<h2>توقع المواقع</h2><div class="c">يجب تحميل تقرير Lift-Off وبيانات المواقع أولاً.</div>`;
  const sig=S.rows.length+'|'+S.loc.length+'|'+S.locAt;if(!S.pr.run||S.pr.run.sig!==sig){S.pr.run=predRun();S.pr.run.sig=sig}
  const R=S.pr.run,f=S.pr.f,all=R.preds,lines=[...new Set(all.map(x=>x.p.line))].sort(),ags=[...new Set(all.map(x=>x.p.agent))].sort();
  const L=all.filter(({p,r})=>(!f.line||p.line===f.line)&&(!f.ag||p.agent===f.ag)&&(!f.conf||r.conf===f.conf)),T=R.test;
  const cnt=t=>all.filter(x=>x.r.t===t).length,appr=S.loc.filter(c=>c.pred),selN=L.filter(x=>S.pr.sel[x.p.c]).length;
  const pct=v=>T.n?Math.round(v/T.n*100):0,cc={'عالية':'#2e7d32','متوسطة':'#f9a825','منخفضة':'#ef6c00'};
- const row=({p,r})=>`<tr><td><input type="checkbox" data-pc="${E(p.c)}"${S.pr.sel[p.c]?' checked':''}></td><td>${E(p.c)}</td><td>${E(p.agent)}</td><td>${E(p.line)}</td><td>${p.sz>=40?'40':'20'}</td><td>${p.gd?fd(p.gd):'-'}</td><td><b>${r.t==='dz'?'رصة الدامدج '+r.zone:r.t==='none'?'—':E(r.blk+'-'+String(r.bay).padStart(2,'0')+'-'+r.L+'-'+r.tier)}</b></td><td style="white-space:normal">${E(r.why)}</td><td style="color:${cc[r.conf]||'inherit'};font-weight:700">${r.conf||'-'}</td></tr>`;
- return `<h2>توقع اللوكيشن</h2>
- <div class="c" style="margin-bottom:12px;line-height:1.9">الحاويات اللي في الساحة (حسب اللفت أوف) ومالهاش لوكيشن. التوقع بيتبع نظام الرص عندك: <b>الرص حسب الاين، والأقدم تحت والأحدث فوق، والدامدج في رصة الدامدج</b>. راجع التوقعات واعتمد الصح، والمعتمد بيظهر في الكروكي بإطار أزرق متقطع، وأول ما تلصق اللوكيشن الحقيقي بيحل محله.</div>
- <div class="kp"><div class="k">مالهاش لوكيشن<b>${all.length}</b></div><div class="k">متوقع فوق رصة<b>${cnt('stack')}</b></div><div class="k">متوقع في خانة فاضية<b>${cnt('slot')}</b></div><div class="k w">→ رصة الدامدج<b>${cnt('dz')}</b></div><div class="k w">مفيش توقع<b>${cnt('none')}</b></div><div class="k">معتمد<b>${appr.length}</b></div></div>
- <div class="c" style="margin-bottom:12px"><h3>🎯 دقة التوقع (اختبار على ${T.n} حاوية معروفة مكانها)</h3>اخفيت مكان كل حاوية منهم وخلّيت البرنامج يتوقعه: <b>${pct(T.ex)}%</b> في نفس الخانة بالظبط، و<b>${pct(T.bk)}%</b> في نفس البلوك${T.none?`، و${T.none} مقدرتش أتوقعها`:''}. كل ما بيانات اللوكيشن أكمل، التوقع بيبقى أدق.</div>
- <div class="fl"><select data-pf="line">${opt('','كل الاينات',f.line)}${lines.map(a=>opt(a,a,f.line)).join('')}</select><select data-pf="ag">${opt('','كل التوكيلات',f.ag)}${ags.map(a=>opt(a,a,f.ag)).join('')}</select><select data-pf="conf">${opt('','كل مستويات الثقة',f.conf)}${['عالية','متوسطة','منخفضة'].map(a=>opt(a,a,f.conf)).join('')}</select>
+ const row=({p,r})=>`<tr><td><input type="checkbox" data-pc="${E(p.c)}"${S.pr.sel[p.c]?' checked':''}></td><td>${E(p.c)}</td><td>${E(p.agent)}</td><td>${E(p.line)}</td><td>${p.sz>=40?'40':'20'}</td><td>${p.gd?fd(p.gd):'-'}</td><td><b>${r.t==='dz'?'صف الحاويات التالفة '+r.zone:r.t==='none'?'—':E(r.blk+'-'+String(r.bay).padStart(2,'0')+'-'+r.L+'-'+r.tier)}</b></td><td style="white-space:normal">${E(r.why)}</td><td style="color:${cc[r.conf]||'inherit'};font-weight:700">${r.conf||'-'}</td></tr>`;
+ return `<h2>توقع المواقع</h2>
+ <div class="c" style="margin-bottom:12px;line-height:1.9">الحاويات التي في الساحة (حسب اللفت أوف) وليس لها موقع. التوقع يتبع نظام الرص عندك: <b>الرص حسب الخط الملاحي، والأقدم تحت والأحدث فوق، والتالفة في صف الحاويات التالفة</b>. راجع التوقعات واعتمد الصح، والمعتمد يظهر في المخطط بإطار أزرق متقطع، وأول ما تلصق الموقع الحقيقي بيحل محله.</div>
+ <div class="kp"><div class="k">ليس لها موقع<b>${all.length}</b></div><div class="k">متوقع فوق رصة<b>${cnt('stack')}</b></div><div class="k">متوقع في خانة فاضية<b>${cnt('slot')}</b></div><div class="k w">→ صف الحاويات التالفة<b>${cnt('dz')}</b></div><div class="k w">لا يوجد توقع<b>${cnt('none')}</b></div><div class="k">معتمد<b>${appr.length}</b></div></div>
+ <div class="c" style="margin-bottom:12px"><h3>🎯 دقة التوقع (اختبار على ${T.n} حاوية معروفة مكانها)</h3>تم إخفاء موقع كل حاوية منها واختبار توقع النظام لها: <b>${pct(T.ex)}%</b> في نفس الخانة تماماً، و<b>${pct(T.bk)}%</b> في نفس البلوك${T.none?`، و${T.none} مقدرتش أتوقعها`:''}. كل ما بيانات المواقع أكمل، التوقع بيبقى أدق.</div>
+ <div class="fl"><select data-pf="line">${opt('','كل الخط الملاحيات',f.line)}${lines.map(a=>opt(a,a,f.line)).join('')}</select><select data-pf="ag">${opt('','كل الوكالةات',f.ag)}${ags.map(a=>opt(a,a,f.ag)).join('')}</select><select data-pf="conf">${opt('','كل مستويات الثقة',f.conf)}${['عالية','متوسطة','منخفضة'].map(a=>opt(a,a,f.conf)).join('')}</select>
  <button class="btn s" data-a="prsel" data-m="high">حدد عالية الثقة</button><button class="btn s" data-a="prsel" data-m="all">حدد الكل (${L.length})</button><button class="btn s" data-a="prsel" data-m="none">إلغاء التحديد</button><button class="btn" data-a="prok">اعتمد المحدد (${selN})</button></div>
- <div class="c sc" style="max-height:55vh"><table><tr><th></th><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>الحجم</th><th>دخلت</th><th>اللوكيشن المتوقع</th><th>السبب</th><th>الثقة</th></tr>${L.slice(0,300).map(row).join('')||'<tr><td colspan="9">مفيش حاويات بالفلاتر دي</td></tr>'}</table></div>${L.length>300?`<div class="mu">أول 300 من ${L.length}، والتحديد بيشمل الكل.</div>`:''}
- <div class="c" style="margin-top:12px"><h3>✅ بيان اللوكيشن المتوقع والمعتمد (${appr.length})</h3><div class="fl"><button class="btn" data-a="prx">تصدير Excel</button><button class="btn s" data-a="prundo">إلغاء اعتماد الكل</button></div><div class="sc" style="max-height:40vh"><table><tr><th>الحاوية</th><th>التوكيل</th><th>الاين</th><th>الحجم</th><th>اللوكيشن المعتمد</th></tr>${appr.slice(0,300).map(c=>`<tr><td>${E(c.c)}</td><td>${E(c.agent)}</td><td>${E(c.line)}</td><td>${c.sz>=40?'40':'20'}</td><td>${E(c.loc)}</td></tr>`).join('')||'<tr><td colspan="5">لسه مفيش معتمد</td></tr>'}</table></div></div>`};
+ <div class="c sc" style="max-height:55vh"><table><tr><th></th><th>الحاوية</th><th>الوكالة</th><th>الخط الملاحي</th><th>الحجم</th><th>دخلت</th><th>الموقع المتوقع</th><th>السبب</th><th>الثقة</th></tr>${L.slice(0,300).map(row).join('')||'<tr><td colspan="9">لا يوجد حاويات بالفلاتر دي</td></tr>'}</table></div>${L.length>300?`<div class="mu">أول 300 من ${L.length}، والتحديد بيشمل الكل.</div>`:''}
+ <div class="c" style="margin-top:12px"><h3>✅ بيان الموقع المتوقع والمعتمد (${appr.length})</h3><div class="fl"><button class="btn" data-a="prx">تصدير Excel</button><button class="btn s" data-a="prundo">إلغاء اعتماد الكل</button></div><div class="sc" style="max-height:40vh"><table><tr><th>الحاوية</th><th>الوكالة</th><th>الخط الملاحي</th><th>الحجم</th><th>الموقع المعتمد</th></tr>${appr.slice(0,300).map(c=>`<tr><td>${E(c.c)}</td><td>${E(c.agent)}</td><td>${E(c.line)}</td><td>${c.sz>=40?'40':'20'}</td><td>${E(c.loc)}</td></tr>`).join('')||'<tr><td colspan="5">بعد لا يوجد معتمد</td></tr>'}</table></div></div>`};
 ypListen('change',e=>{const t=e.target;if(t.dataset.pf){S.pr.f[t.dataset.pf]=t.value;draw()}if(t.dataset.pc!==undefined&&t.type==='checkbox'){S.pr.sel[t.dataset.pc]=t.checked;draw()}});
 ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run)return;const R=S.pr.run,f=S.pr.f,L=R.preds.filter(({p,r})=>(!f.line||p.line===f.line)&&(!f.ag||p.agent===f.ag)&&(!f.conf||r.conf===f.conf)),k=a.dataset.a;
  if(k==='prsel'){const m=a.dataset.m;if(m==='none')S.pr.sel={};else L.forEach(x=>{if(x.r.t!=='none'&&(m==='all'||x.r.conf==='عالية'))S.pr.sel[x.p.c]=true});draw()}
  if(k==='prok'){const l=L.filter(x=>S.pr.sel[x.p.c]&&x.r.t!=='none');if(l.length)prApprove(l)}
- if(k==='prundo'){if(confirm('تلغي اعتماد كل اللوكيشن المتوقع؟')){S.loc=S.loc.filter(c=>!c.pred);S.locBad=S.loc.filter(c=>!c.blk&&!c.dz).length;sv('dp_loc',{at:S.locAt,rows:S.loc,bad:S.locBad});cloudSoon('loc');draw()}}
- if(k==='prx'){const wb=XLSX.utils.book_new(),fx=({p,r})=>({'الحاوية':p.c,'التوكيل':p.agent,'الاين':p.line,'الحجم':p.sz>=40?40:20,'دخلت':p.gd?fd(p.gd):'','اللوكيشن المتوقع':r.t==='dz'?'رصة الدامدج '+r.zone:r.t==='none'?'':r.blk+String(r.bay).padStart(2,'0')+r.L+r.tier,'السبب':r.why,'الثقة':r.conf});
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.loc.filter(c=>c.pred).map(c=>({'الحاوية':c.c,'التوكيل':c.agent,'الاين':c.line,'الحجم':c.sz,'اللوكيشن المعتمد':c.loc}))),'المعتمد');
+ if(k==='prundo'){if(confirm('هل تريد إلغاء اعتماد جميع المواقع المتوقعة؟')){S.loc=S.loc.filter(c=>!c.pred);S.locBad=S.loc.filter(c=>!c.blk&&!c.dz).length;sv('dp_loc',{at:S.locAt,rows:S.loc,bad:S.locBad});cloudSoon('loc');draw()}}
+ if(k==='prx'){const wb=XLSX.utils.book_new(),fx=({p,r})=>({'الحاوية':p.c,'الوكالة':p.agent,'الخط الملاحي':p.line,'الحجم':p.sz>=40?40:20,'دخلت':p.gd?fd(p.gd):'','الموقع المتوقع':r.t==='dz'?'صف الحاويات التالفة '+r.zone:r.t==='none'?'':r.blk+String(r.bay).padStart(2,'0')+r.L+r.tier,'السبب':r.why,'الثقة':r.conf});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.loc.filter(c=>c.pred).map(c=>({'الحاوية':c.c,'الوكالة':c.agent,'الخط الملاحي':c.line,'الحجم':c.sz,'الموقع المعتمد':c.loc}))),'المعتمد');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.preds.map(fx)),'كل التوقعات');xlsxSave(wb,'location-predictions.xlsx')}});
       // === END PORTED FRIEND CODE ===
 
@@ -12474,7 +12786,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
 
       // ONLY what matters for exported Excel (all 100% English + DP World Logo):
       const _rpLnFilter = ((typeof rpF !== "undefined" && rpF.ln) || (document.getElementById("rpLine") && document.getElementById("rpLine").value) || "");
-      const _rpIsLine = Boolean(_rpLnFilter && _rpLnFilter !== "ALL");
+      const _rpIsLine = Boolean((typeof monthlyViewMode !== "undefined" && monthlyViewMode === "line") || (_rpLnFilter && _rpLnFilter !== "ALL"));
       const _rpKeyFn = _rpIsLine
         ? (x => typeof _dpwQualifyLineKey === "function" ? _dpwQualifyLineKey(x.ag, x.ln) : (x.ln || "-"))
         : (x => x.ag || "-");
@@ -12557,7 +12869,7 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
       if (!window.YP) return;
       if (typeof YP.setLiftOffRows === "function") YP.setLiftOffRows(dpxLoRows);
       if (typeof YP.setRepairData === "function") YP.setRepairData(typeof rpRows !== "undefined" ? rpRows : [], typeof rpCleanRows !== "undefined" ? rpCleanRows : []);
-      const ymPage = document.getElementById("yardmap");
+      const ymPage = document.getElementById("yard_map");
       if (ymPage && ymPage.classList.contains("active") && typeof YP.render === "function") YP.render();
       const d3Page = document.getElementById("dmg3d");
       if (d3Page && d3Page.classList.contains("active") && window.DP3D && typeof DP3D.render === "function") DP3D.render();
@@ -12655,7 +12967,7 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
   if(hi<0)continue;const H=rows[hi].map(c=>String(c).trim());
   for(const r of rows.slice(hi+1)){const o={};H.forEach((h,i)=>{if(h)o[h]=r[i]});if(String(o.Container||'').trim()){o['Change Requested At']=pdx(o['Change Requested At']);out.push(o)}}
   break}
- if(!out.length)throw new Error('مش لاقي في الملف أعمدة Container و To Shipping Line. تأكد إنه شيت طلبات تغيير الاين.');
+ if(!out.length)throw new Error('مش لاقي في الملف أعمدة Container و To Shipping Line. تأكد إنه شيت طلبات تغيير الخط الملاحي.');
  S.lc=out;sv('dp_lcfile',out);S.msg='';apply();cloudSoon('lc');draw();
 }catch(err){S.msg=err.message;draw()}};rd.readAsArrayBuffer(file)}
       return { norm, parseRaw };
@@ -12769,7 +13081,7 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
               const r = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" });
               if (r.some(x => String(x[0]).trim() === "Line Operator")) { raw = r; break; }
             }
-            if (!raw) throw new Error(lang === "en" ? "Unrecognized file format (expected LIFT OFF, Repair, or Reefer)." : "صيغة الملف مش معروفة (لازم LIFT OFF أو Repair أو Reefer).");
+            if (!raw) throw new Error(lang === "en" ? "Unrecognized file format (expected LIFT OFF, Repair, or Reefer)." : "صيغة الملف غير معروفة (يجب LIFT OFF أو Repair أو Reefer).");
             dpxLoRows = parseRaw(raw).filter(x => x && x.c);
             dpxLoInfo = { file: file.name, at: new Date().toLocaleString("en-GB"), sheet: "LIFT OFF", n: dpxLoRows.length };
           }
@@ -12814,13 +13126,13 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
       const canDel = hasDeleteAccess();
       el.innerHTML = `
         <div class="dpx-grid">
-          <div class="dpx-stat"><span class="dpx-sl">${isEn ? "LIFT OFF (In Yard)" : "اللفت أوف (جوه الساحة)"}</span><span class="dpx-sv">${inYard}</span><span style="font-size:11px;color:var(--muted);">${isEn ? `Total: ${dpxLoRows.length}` : `الإجمالي: ${dpxLoRows.length}`}</span></div>
-          <div class="dpx-stat"><span class="dpx-sl">${isEn ? "Yard Map Locations" : "كروكي الساحة"}</span><span class="dpx-sv">${locCnt}</span><span style="font-size:11px;color:var(--muted);">${isEn ? "Containers mapped" : "حاوية على الكروكي"}</span></div>
+          <div class="dpx-stat"><span class="dpx-sl">${isEn ? "LIFT OFF (In Yard)" : "اللفت أوف (داخل الساحة)"}</span><span class="dpx-sv">${inYard}</span><span style="font-size:11px;color:var(--muted);">${isEn ? `Total: ${dpxLoRows.length}` : `الإجمالي: ${dpxLoRows.length}`}</span></div>
+          <div class="dpx-stat"><span class="dpx-sl">${isEn ? "Yard Map Locations" : "مخطط الساحة"}</span><span class="dpx-sv">${locCnt}</span><span style="font-size:11px;color:var(--muted);">${isEn ? "Containers mapped" : "حاوية على المخطط"}</span></div>
           <div class="dpx-stat w"><span class="dpx-sl">${isEn ? "Repair / Cleaning" : "الإصلاح والغسيل"}</span><span class="dpx-sv">${rpCnt}</span><span style="font-size:11px;color:var(--muted);">${isEn ? `Cleaning: ${clnCnt}` : `غسيل: ${clnCnt}`}</span></div>
           <div class="dpx-stat g"><span class="dpx-sl">${isEn ? "Reefer Stock" : "الريفر (المخزون)"}</span><span class="dpx-sv">${dpxRf.stock.length}</span><span style="font-size:11px;color:var(--muted);">IN: ${dpxRf.inn.length} | OUT: ${dpxRf.out.length}</span></div>
         </div>
         <div style="border:1.5px dashed var(--dp-blue);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px;background:rgba(2,132,199,.04);">
-          <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">${isEn ? "Smart Upload (Auto-detects File Type)" : "رفع ملف ذكي (بيتعرف على نوع الشيت لوحده)"}</div>
+          <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;">${isEn ? "Smart Upload (Auto-detects File Type)" : "رفع ملف ذكي (بيتعرف على نوع الشيت تلقائياً)"}</div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">${isEn ? "Upload LIFT OFF Report, Repair/Cleaning Excel, or Reefer Stock Excel." : "ارفع تقرير LIFT OFF أو ملف Repair/Cleaning أو ملف Reefer stock — السيستم هيقراه ويوزّعه على كل الصفحات تلقائياً."}</div>
           <label class="btn btn-primary" style="cursor:pointer;">
             <i class="fa-solid fa-cloud-arrow-up"></i> ${isEn ? "Choose Excel File" : "اختيار ملف Excel"}
@@ -12833,13 +13145,13 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
           <button type="button" class="btn btn-sm btn-ghost" onclick="openPage('reconcile')">🔗 ${isEn ? "Reconciliation" : "ربط ومطابقة البيانات"}</button>
           <button type="button" class="btn btn-sm btn-ghost" onclick="openPage('reefer')">❄️ ${isEn ? "Reefer" : "الريفر"}</button>
           <button type="button" class="btn btn-sm btn-ghost" onclick="openPage('repair')">🛠️ ${isEn ? "Damage & Repair" : "الدامج والإصلاح"}</button>
-          <button type="button" class="btn btn-sm btn-ghost" onclick="openPage('dmg3d')">🧊 ${isEn ? "3D Damage" : "مجسم الدامدج 4D"}</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="openPage('dmg3d')">🧊 ${isEn ? "3D Damage" : "مجسم التالفة 4D"}</button>
         </div>
         ${canDel ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-danger" onclick="dpxClearDataset('lo')">${isEn ? "Clear LIFT OFF" : "مسح اللفت أوف"}</button>
           <button type="button" class="btn btn-sm btn-danger" onclick="dpxClearDataset('rp')">${isEn ? "Clear Repair" : "مسح الدامج"}</button>
           <button type="button" class="btn btn-sm btn-danger" onclick="dpxClearDataset('rf')">${isEn ? "Clear Reefer" : "مسح الريفر"}</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="dpxClearDataset('loc')">${isEn ? "Clear Yard Map" : "مسح الكروكي"}</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="dpxClearDataset('loc')">${isEn ? "Clear Yard Map" : "مسح المخطط"}</button>
         </div>` : ""}
       `;
     }
@@ -13034,8 +13346,8 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
           <select onchange="dpxAgingState.ag=this.value;dpxAgingState.ln='';renderAgingPage()"><option value="">${isEn?'All Agencies':'كل الوكالات'}</option>${ags.map(a=>`<option value="${escHtml(a)}"${a===s.ag?' selected':''}>${escHtml(a)}</option>`).join("")}</select>
           <select onchange="dpxAgingState.ln=this.value;renderAgingPage()"><option value="">${isEn?'All Lines':'كل الخطوط'}</option>${lns.map(l=>`<option value="${escHtml(l)}"${l===s.ln?' selected':''}>${escHtml(l)}</option>`).join("")}</select>
           <select onchange="dpxAgingState.sz=this.value;renderAgingPage()"><option value="">${isEn?'All Sizes':'كل المقاسات'}</option><option value="20"${s.sz==='20'?' selected':''}>20'</option><option value="40"${s.sz==='40'?' selected':''}>40'</option></select>
-          <select onchange="dpxAgingState.loc=this.value;renderAgingPage()"><option value="">${isEn?'All Locations':'كل اللوكيشنات'}</option><option value="has"${s.loc==='has'?' selected':''}>${isEn?'With Location':'ليها لوكيشن'}</option><option value="no"${s.loc==='no'?' selected':''}>${isEn?'No Location':'بدون لوكيشن'}</option></select>
-          <select onchange="dpxAgingState.st=this.value;renderAgingPage()"><option value="">${isEn?'All Status':'كل الحالات'}</option><option value="avail"${s.st==='avail'?' selected':''}>${isEn?'Available':'متاحة'}</option><option value="hold"${s.st==='hold'?' selected':''}>Op Hold</option><option value="dm"${s.st==='dm'?' selected':''}>${isEn?'Damaged':'دامدج'}</option></select>
+          <select onchange="dpxAgingState.loc=this.value;renderAgingPage()"><option value="">${isEn?'All Locations':'جميع المواقع'}</option><option value="has"${s.loc==='has'?' selected':''}>${isEn?'With Location':'لها موقع'}</option><option value="no"${s.loc==='no'?' selected':''}>${isEn?'No Location':'بدون موقع'}</option></select>
+          <select onchange="dpxAgingState.st=this.value;renderAgingPage()"><option value="">${isEn?'All Status':'كل الحالات'}</option><option value="avail"${s.st==='avail'?' selected':''}>${isEn?'Available':'متاحة'}</option><option value="hold"${s.st==='hold'?' selected':''}>Op Hold</option><option value="dm"${s.st==='dm'?' selected':''}>${isEn?'Damaged':'تالفة'}</option></select>
         </div>
         <div class="dpx-grid">
           <div class="dpx-stat r"><span class="dpx-sl">${isEn?'Containers':'عدد الحاويات'}</span><span class="dpx-sv">${R.length}</span></div>
@@ -13048,7 +13360,7 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
           </tbody></table>
         </div>
         <div style="overflow:auto;max-height:55vh;">
-          <table class="std"><thead><tr><th>#</th><th>${isEn?'Container':'الحاوية'}</th><th>${isEn?'Agency':'الوكالة'}</th><th>${isEn?'Line':'الخط'}</th><th>ISO</th><th>${isEn?'Days':'الأيام'}</th><th>${isEn?'Location':'اللوكيشن'}</th><th>${isEn?'Gate In':'الدخول'}</th></tr></thead><tbody>
+          <table class="std"><thead><tr><th>#</th><th>${isEn?'Container':'الحاوية'}</th><th>${isEn?'Agency':'الوكالة'}</th><th>${isEn?'Line':'الخط'}</th><th>ISO</th><th>${isEn?'Days':'الأيام'}</th><th>${isEn?'Location':'الموقع'}</th><th>${isEn?'Gate In':'الدخول'}</th></tr></thead><tbody>
           ${R.slice(0, 500).map((x,i)=>{ const l=lm.get(String(x.c||'').toUpperCase()); return `<tr><td>${i+1}</td><td><strong>${escHtml(x.c)}</strong></td><td>${escHtml(x.agent)}</td><td>${escHtml(x.line)}</td><td>${escHtml(x.iso||'-')}</td><td><strong>${x.dw}</strong></td><td>${l?escHtml(l.loc):'-'}</td><td>${_rpFmtDate(x.gi)}</td></tr>`; }).join("")}
           </tbody></table>
         </div>
@@ -13069,7 +13381,7 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
     // --- 4. Reconciliation (reconcile) ---
     function dpxSetRecTab(t) { dpxRecTab = t; renderReconcilePage(); }
     function _dpxComputeReconcile() {
-      const U = t => String(t || "").toUpperCase();
+      const U = t => String(t || "").trim().toUpperCase();
       const locList = (window.YP && typeof YP.getLocList === "function") ? YP.getLocList() : [];
       const inYard = dpxLoRows.filter(x => x.inD);
       const inSet = new Set(inYard.map(x => U(x.c)));
@@ -13093,18 +13405,18 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
       const active = lists[dpxRecTab] || noLoc;
       el.innerHTML = `
         <div class="dpx-grid">
-          <div class="dpx-stat w"><span class="dpx-sl">${isEn?'In Yard, No Location':'في الساحة بدون لوكيشن'}</span><span class="dpx-sv">${noLoc.length}</span></div>
-          <div class="dpx-stat r"><span class="dpx-sl">${isEn?'Stale on Map':'خرجت ومازالت بالكروكي'}</span><span class="dpx-sv">${staleLoc.length}</span></div>
-          <div class="dpx-stat w"><span class="dpx-sl">${isEn?'Damaged, Not in Repair':'دامدج مش في الإصلاح'}</span><span class="dpx-sv">${dmgNoRp.length}</span></div>
+          <div class="dpx-stat w"><span class="dpx-sl">${isEn?'In Yard, No Location':'في الساحة بدون موقع'}</span><span class="dpx-sv">${noLoc.length}</span></div>
+          <div class="dpx-stat r"><span class="dpx-sl">${isEn?'Stale on Map':'خرجت ومازالت بالمخطط'}</span><span class="dpx-sv">${staleLoc.length}</span></div>
+          <div class="dpx-stat w"><span class="dpx-sl">${isEn?'Damaged, Not in Repair':'تالفة وغير مسجلة بالإصلاح'}</span><span class="dpx-sv">${dmgNoRp.length}</span></div>
           <div class="dpx-stat"><span class="dpx-sl">${isEn?'Reefers Missing in Sheet':'ريفر ناقص من الشيت'}</span><span class="dpx-sv">${rfDiff.length}</span></div>
         </div>
         <div class="rp-subtabs no-print">
-          <button type="button" class="rp-subtab ${dpxRecTab==='noloc'?'active':''}" onclick="dpxSetRecTab('noloc')">${isEn?'No Location':'بدون لوكيشن'} (${noLoc.length})</button>
-          <button type="button" class="rp-subtab ${dpxRecTab==='staleloc'?'active':''}" onclick="dpxSetRecTab('staleloc')">${isEn?'Stale on Map':'باقية على الكروكي'} (${staleLoc.length})</button>
-          <button type="button" class="rp-subtab ${dpxRecTab==='dmgnorp'?'active':''}" onclick="dpxSetRecTab('dmgnorp')">${isEn?'Dmg No Repair':'دامدج بدون إصلاح'} (${dmgNoRp.length})</button>
+          <button type="button" class="rp-subtab ${dpxRecTab==='noloc'?'active':''}" onclick="dpxSetRecTab('noloc')">${isEn?'No Location':'بدون موقع'} (${noLoc.length})</button>
+          <button type="button" class="rp-subtab ${dpxRecTab==='staleloc'?'active':''}" onclick="dpxSetRecTab('staleloc')">${isEn?'Stale on Map':'باقية على المخطط'} (${staleLoc.length})</button>
+          <button type="button" class="rp-subtab ${dpxRecTab==='dmgnorp'?'active':''}" onclick="dpxSetRecTab('dmgnorp')">${isEn?'Dmg No Repair':'تالفة بدون إصلاح'} (${dmgNoRp.length})</button>
           <button type="button" class="rp-subtab ${dpxRecTab==='rfdiff'?'active':''}" onclick="dpxSetRecTab('rfdiff')">${isEn?'Reefer Diff':'فرق الريفر'} (${rfDiff.length})</button>
         </div>
-        <div style="overflow:auto;max-height:58vh;"><table class="std"><thead><tr><th>#</th><th>${isEn?'Container':'الحاوية'}</th><th>${isEn?'Agency':'الوكالة'}</th><th>${isEn?'Line':'الخط'}</th><th>ISO</th><th>${isEn?'Location':'اللوكيشن'}</th></tr></thead><tbody>
+        <div style="overflow:auto;max-height:58vh;"><table class="std"><thead><tr><th>#</th><th>${isEn?'Container':'الحاوية'}</th><th>${isEn?'Agency':'الوكالة'}</th><th>${isEn?'Line':'الخط'}</th><th>ISO</th><th>${isEn?'Location':'الموقع'}</th></tr></thead><tbody>
         ${active.length ? active.slice(0, 500).map((x, i) => `<tr><td>${i+1}</td><td><strong>${escHtml(x.c)}</strong></td><td>${escHtml(x.agent||'-')}</td><td>${escHtml(x.line||'-')}</td><td>${escHtml(x.iso||'-')}</td><td>${escHtml(x.loc||'-')}</td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">${isEn?'No mismatches found':'لا توجد فروقات'}</td></tr>`}
         </tbody></table></div>
       `;
@@ -14286,9 +14598,9 @@ V.dmg3d=()=>{
 
  const refChips=(D3_IICL_REF[selIt?selIt.z:D3.zone]||[]).map(([c,n])=>`<span data-d3ic="${c}" title="اضغط للبحث بالكود"><b style="color:#1A237E">${c}</b> ${n}</span>`).join('');
  const dmgList=(S.rows||[]).filter(x=>x.inD&&x.dmf).slice(0,200);
- const stLbl=st=>st==='w'?'⏳ Wait':(st==='a'?'✅ Approve':'🛠️ اتصلحت');
+ const stLbl=st=>st==='w'?'⏳ Wait':(st==='a'?'✅ Approve':'🛠️ تم إصلاحها');
 
- return `<h2>🧊 مجسم الدامدج التفاعلي 3D/4D — معاينة الشيت والتسعير</h2>
+ return `<h2>🧊 مجسم التالفة التفاعلي 3D/4D — معاينة الشيت والتسعير</h2>
  <div class="d3-mode-tabs">
   <button class="view${isView?' on':''}" data-d3tab="view">📋 معاينة الشيت (للقراءة فقط)</button>
   <button class="quote${!isView?' on':''}" data-d3tab="quote">🧮 مقايسة وتسعير جديد${D3.cart.length?` <span style="background:#FFC107;color:#0d1b2a;font-size:10.5px;padding:1px 7px;border-radius:99px">${D3.cart.reduce((a,c)=>a+c.qty,0)}</span>`:''}</button>
@@ -14297,14 +14609,14 @@ V.dmg3d=()=>{
   <div class="d3-wa-tabs">
    <button class="w${D3.waSt==='w'?' on':''}" data-d3wast="w">⏳ Wait (${waW.length})</button>
    <button class="a${D3.waSt==='a'?' on':''}" data-d3wast="a">✅ Approve (${waA.length})</button>
-   <button class="r${D3.waSt==='r'?' on':''}" data-d3wast="r">🛠️ اتصلحت (${waR.length})</button>
+   <button class="r${D3.waSt==='r'?' on':''}" data-d3wast="r">🛠️ تم إصلاحها (${waR.length})</button>
    <button class="all${D3.waSt==='all'?' on':''}" data-d3wast="all">الكل (${rpAll.length})</button>
-   ${rpAll.length?`<input id="d3waq" placeholder="بحث برقم الحاوية..." value="${E(D3.waQ||'')}" style="margin-right:auto;min-width:150px;padding:3px 8px;font-size:11.5px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx)">`:'<span class="mu" style="font-size:11px;align-self:center;margin-right:auto">حمّل ملف الإصلاح (Repair) لعرض حاويات Wait و Approve واللي اتصلحت</span>'}
+   ${rpAll.length?`<input id="d3waq" placeholder="بحث برقم الحاوية..." value="${E(D3.waQ||'')}" style="margin-right:auto;min-width:150px;padding:3px 8px;font-size:11.5px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx)">`:'<span class="mu" style="font-size:11px;align-self:center;margin-right:auto">قم بتحميل ملف الإصلاح (Repair) لعرض حاويات Wait و Approve والتي تم إصلاحها</span>'}
   </div>
   ${waShow.length?`<div class="d3-wa-list">${waShow.map(x=>{const szN=szOf(x),nIt=(D3.carts[x.c]||[]).reduce((a,c)=>a+c.qty,0);return`<div class="d3-wa-card ${x.st}${D3.ctr===x.c?' act':''}" data-d3pick="${E(x.c)}" data-d3psz="${szN}" data-d3piso="${E(x.iso)}" data-d3pst="${x.st}">
    <div style="font-weight:700;font-size:12px;direction:ltr;text-align:right">${E(x.c)}${(!isView&&nIt)?` <span style="background:#FFC107;color:#0d1b2a;font-size:9.5px;padding:0 5px;border-radius:99px">${nIt} بند</span>`:''}</div>
    <div class="mu" style="font-size:10.5px">${stLbl(x.st)} • ${szN}' • ${E(x.ln)}</div>
-   <div class="mu" style="font-size:10px">${x.loc?E(x.loc):'بدون لوكيشن'}${x.age?` • ${x.age} يوم`:''}</div>
+   <div class="mu" style="font-size:10px">${x.loc?E(x.loc):'بدون موقع'}${x.age?` • ${x.age} يوم`:''}</div>
   </div>`}).join('')}</div>`:'<div class="mu" style="font-size:11.5px;padding:4px">لا توجد حاويات مطابقة للبحث</div>'}
  </div>`:''}
  <div class="c">
@@ -14364,7 +14676,7 @@ V.dmg3d=()=>{
     </div>
     ${(isView&&actCtrObj)?`<div class="d3-eorbox${actCtrObj.st==='a'?' app':(actCtrObj.st==='r'?' rep':'')}">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <b>${stLbl(actCtrObj.st)} — تفاصيل الدامدج (<span style="direction:ltr;display:inline-block">${eorLbl}</span>${eorFallback?` <span style="font-size:10.5px;color:#c62828;font-weight:600">(لا يوجد ${actCtrObj.st==='a'||actCtrObj.st==='r'?'Final EOR':'Intial EOR'})</span>`:''}) للحاوية <span style="direction:ltr;display:inline-block">${E(actCtrObj.c)}</span></b>
+      <b>${stLbl(actCtrObj.st)} — تفاصيل التالفة (<span style="direction:ltr;display:inline-block">${eorLbl}</span>${eorFallback?` <span style="font-size:10.5px;color:#c62828;font-weight:600">(لا يوجد ${actCtrObj.st==='a'||actCtrObj.st==='r'?'Final EOR':'Intial EOR'})</span>`:''}) للحاوية <span style="direction:ltr;display:inline-block">${E(actCtrObj.c)}</span></b>
       ${eorInfo.matched.length?`<button class="bt" style="padding:4px 10px;font-size:11.5px" data-d3applyeor="${eorInfo.matched.join(',')}">📥 انسخ بنودها للمقايسة (${eorInfo.matched.length})</button>`:''}
      </div>
      <div style="margin-top:5px;font-size:11.5px;direction:${D3.lang==='en'?'ltr':'rtl'};text-align:${D3.lang==='en'?'left':'right'}">${eorSrc?[...new Map(d3SplitEOR(eorSrc).map(s=>[s.toUpperCase(),s])).values()].map(pt=>`<div style="padding:2px 0;border-bottom:1px dashed rgba(128,128,128,.2)">• ${E(D3.lang==='en'?pt:d3TrItem(pt))}</div>`).join(''):(D3.lang==='en'?`No text in ${eorLbl} column for this container`:`لا يوجد نص في عمود ${eorLbl} لهذه الحاوية`)}</div>
@@ -14380,7 +14692,7 @@ V.dmg3d=()=>{
        ${selIt.d?`<span class="d3-dimtag">📏 ${d3DimTxt(selIt)}</span>`:''}
        <button class="bt" style="margin-right:auto;padding:4px 10px;font-size:12px" data-d3add="${D3.sel}">+ إضافة لعرض السعر</button>
       </div>`:`<div style="font-weight:700;font-size:13.5px">${zInfo.ar} <span class="mu" style="font-weight:400">(${zInfo.en})</span></div>
-      <div class="mu" style="font-size:12px;margin-top:3px">${isView?`${zInfo.desc} — وضع معاينة الشيت فقط (بدون أي إضافات أو تداخل من المقايسة).`:`${zInfo.desc} — اضغط على أي جزء في المجسم 3D أو أي بند لرؤية السهم والمقاس عليه مباشرة.`}</div>`}
+      <div class="mu" style="font-size:12px;margin-top:3px">${isView?`${zInfo.desc} — وضع معاينة الشيت فقط (بدون أي إضافات أو تداخل من المقايسة).`:`${zInfo.desc} — اضغط على أي جزء في المجسم 3D أو أي بند لرؤية ابعدم والمقاس عليه مباشرة.`}</div>`}
      ${(!isView&&refChips)?`<div class="d3-ref">${refChips}</div>`:""}
     </div>
    </div>
