@@ -1027,7 +1027,24 @@ body.dark-mode #d3Root {
 .dpx-stat.r .dpx-sv { color: #dc2626; }
 .dpx-stat.g .dpx-sv { color: #16a34a; }
 
-/* Interactive 360° 3D/4D Canvas Container Damage Explorer */
+/* Interactive 360° 3D/4D Canvas Container Damage Explorer (Exact Match) */
+#d3Root .d3-ic{display:inline-block;background:#1A237E;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;letter-spacing:.4px;font-family:monospace}
+#d3Root .d3-wa-box{border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:8px 10px;margin-bottom:10px}
+#d3Root .d3-wa-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+#d3Root .d3-wa-tabs button{padding:4px 10px;font-size:11.5px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;font-weight:700;font-family:inherit}
+#d3Root .d3-wa-tabs button.on.w{background:#c62828;color:#fff;border-color:#c62828}
+#d3Root .d3-wa-tabs button.on.a{background:#2e7d32;color:#fff;border-color:#2e7d32}
+#d3Root .d3-wa-tabs button.on.all{background:var(--ac);color:#fff;border-color:var(--ac)}
+#d3Root .d3-wa-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+#d3Root .d3-wa-card{flex:0 0 auto;min-width:142px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;cursor:pointer;transition:.15s;text-align:right}
+#d3Root .d3-wa-card:hover,#d3Root .d3-wa-card.act{border-color:#FFC107;box-shadow:0 0 0 2px rgba(255,193,7,.4)}
+#d3Root .d3-wa-card.w{border-right:4px solid #c62828}
+#d3Root .d3-wa-card.a{border-right:4px solid #2e7d32}
+#d3Root .d3-ref{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#d3Root .d3-ref span{font-size:11px;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:2px 7px;cursor:pointer}
+#d3Root .d3-ref span:hover{border-color:var(--ac);background:var(--ac2)}
+html[dir="ltr"] #d3Root .d3-lbl{direction:ltr}
+@media(max-width:720px){#d3Root .d3-stage:not(.fs){height:330px}#d3Root .d3-pill{font-size:9.5px!important;padding:2px 7px!important}#d3Root .d3-hud-top{padding-right:96px!important;top:6px!important;left:6px!important;right:6px!important;gap:4px!important;flex-wrap:nowrap!important}#d3Root .d3-hud-top .d3-pill:nth-child(2){display:none!important}#d3Root .d3-hud-bot{bottom:6px!important;left:6px!important;right:6px!important}#d3Root .d3-stage.fs .d3-hud-bot{bottom:48px!important}#d3Root .d3-fs-btn{font-size:11px!important;padding:4px 8px!important;top:6px!important;right:6px!important}#d3Root .d3-fs-bar{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;padding:4px 8px!important;white-space:nowrap!important}}
 #d3Root .d3-mode-tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px}
 #d3Root .d3-mode-tabs button{flex:1;min-width:190px;padding:9px 14px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--tx);cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px}
 #d3Root .d3-mode-tabs button:hover{background:var(--ac2)}
@@ -1064,8 +1081,8 @@ body.dark-mode #d3Root {
 #d3Root .d3-item.act{background:rgba(255,193,7,.2);border-right:4px solid #FFC107}
 #d3Root .d3-price{font-weight:700;color:var(--ac);white-space:nowrap;font-size:13px}
 #d3Root .d3-dimtag{display:inline-block;background:rgba(255,193,7,.22);color:#92400e;border:1px solid rgba(255,193,7,.5);font-size:10.5px;padding:1px 6px;border-radius:5px;margin-top:2px;font-weight:700}
-:root[data-theme="dark"] .d3-dimtag #d3Root{color:#fde68a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .d3-dimtag #d3Root{color:#fde68a}}
+body.dark-mode #d3Root .d3-dimtag{color:#fde68a}
+:root[data-theme="dark"] #d3Root .d3-dimtag{color:#fde68a}
 #d3Root .d3-est{border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-top:10px}
 #d3Root .d3-est-hdr{background:#12304d;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 #d3Root .d3-tot{font-size:18px;font-weight:700;color:#FFC107}
@@ -7814,7 +7831,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               if (val.at) rpUpdatedAt = val.at;
               try { localStorage.setItem("dp_rp_data", JSON.stringify(val)); } catch (e) {}
               if (window.YP && typeof YP.setRepairData === "function") YP.setRepairData(rpRows, rpCleanRows);
-              const rpPage = document.getElementById("page-repair");
+              const rpPage = document.getElementById("repair") || document.getElementById("page-repair");
               if (rpPage && rpPage.classList.contains("active") && typeof renderRepairPage === "function") renderRepairPage();
               const pptModal = document.getElementById("pptWizardModal");
               if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
@@ -7843,7 +7860,7 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
                 mac: rev(val.mac, ["rd"])
               };
               try { localStorage.setItem("dp_rf_data", JSON.stringify(val)); } catch (e) {}
-              const rfPage = document.getElementById("page-reefer");
+              const rfPage = document.getElementById("reefer") || document.getElementById("page-reefer");
               if (rfPage && rfPage.classList.contains("active") && typeof renderReeferPage === "function") renderReeferPage();
               const pptModal = document.getElementById("pptWizardModal");
               if (pptModal && pptModal.classList.contains("open") && typeof _pptSyncAutoCounts === "function") _pptSyncAutoCounts();
@@ -7863,11 +7880,46 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
               if (val.info) dpxLoInfo = val.info;
               try { localStorage.setItem("dp_lo_rows", JSON.stringify({ rows: val.rows, info: val.info || dpxLoInfo })); } catch (e) {}
               if (typeof _dpxSyncYP === "function") _dpxSyncYP();
-              const agPage = document.getElementById("page-aging");
+              const agPage = document.getElementById("aging") || document.getElementById("page-aging");
               if (agPage && agPage.classList.contains("active") && typeof renderAgingPage === "function") renderAgingPage();
-              const recPage = document.getElementById("page-reconcile");
+              const recPage = document.getElementById("reconcile") || document.getElementById("page-reconcile");
               if (recPage && recPage.classList.contains("active") && typeof renderReconcilePage === "function") renderReconcilePage();
             } catch (e) { console.warn("liftoff sync load skipped:", e); }
+          }, 0);
+        });
+
+        db.ref("movements_yard_loc").on("value", snap => {
+          const val = snap.val();
+          if (val === null) {
+            if (window._dpwLastYardLocSyncToken && String(window._dpwLastYardLocSyncToken).startsWith("CLR_")) return;
+            setTimeout(() => {
+              try {
+                if (window.YP && typeof window.YP.applyRemoteLoc === "function") window.YP.applyRemoteLoc(null);
+                if (typeof renderCtlPage === "function") {
+                  const ctlP = document.getElementById("ctl");
+                  if (ctlP && ctlP.classList.contains("active")) renderCtlPage();
+                }
+              } catch (e) { console.warn("yard_loc remote clear skipped:", e); }
+            }, 0);
+            return;
+          }
+          if (typeof val !== "object") return;
+          if (val.syncToken && window._dpwLastYardLocSyncToken === val.syncToken) return;
+          if (val.syncToken) window._dpwLastYardLocSyncToken = val.syncToken;
+          setTimeout(() => {
+            try {
+              if (window.YP && typeof window.YP.applyRemoteLoc === "function") {
+                window.YP.applyRemoteLoc(val);
+              }
+              const agPage = document.getElementById("aging");
+              if (agPage && agPage.classList.contains("active") && typeof renderAgingPage === "function") renderAgingPage();
+              const recPage = document.getElementById("reconcile");
+              if (recPage && recPage.classList.contains("active") && typeof renderReconcilePage === "function") renderReconcilePage();
+              const d3Page = document.getElementById("dmg3d");
+              if (d3Page && d3Page.classList.contains("active") && typeof renderDmg3dPage === "function") renderDmg3dPage();
+              const ctlPage = document.getElementById("ctl");
+              if (ctlPage && ctlPage.classList.contains("active") && typeof renderCtlPage === "function") renderCtlPage();
+            } catch (e) { console.warn("yard_loc sync load skipped:", e); }
           }, 0);
         });
 
@@ -8625,354 +8677,574 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       try {
         const okLib = await ensurePptxGenLoaded();
         if (!okLib) {
-          const msg = "مكتبة PowerPoint مش متحملة — اتأكد من الإنترنت وجرب مرة أخرى";
+          const msg = "مكتبة PowerPoint غير محملة — تأكد من الاتصال بالإنترنت وجرب مرة أخرى";
           if (stMsg) { stMsg.style.color = "#b91c1c"; stMsg.textContent = msg; }
           showToast(msg, "error", 5000);
           return;
         }
-      const cfg = ensurePptConfig();
-      cfg.repairs = Number(document.getElementById("pptRepairs").value) || 0;
-      cfg.washing = Number(document.getElementById("pptWashing").value) || 0;
-      cfg.pti = Number(document.getElementById("pptPti").value) || 0;
-      cfg.onTime = Number(document.getElementById("pptOnTime").value) || 0;
-      cfg.correctOrder = Number(document.getElementById("pptCorrectOrder").value) || 0;
-      cfg.locAcc = Number(document.getElementById("pptLocAcc").value) || 0;
-      cfg.sopDev = Number(document.getElementById("pptSopDev").value) || 0;
-      cfg.complaints = Number(document.getElementById("pptComplaints").value) || 0;
-      cfg.itConst1 = document.getElementById("pptItConst1").value.trim();
-      cfg.itConst2 = document.getElementById("pptItConst2").value.trim();
-      cfg.itReq1 = document.getElementById("pptItReq1").value.trim();
-      cfg.itReq2 = document.getElementById("pptItReq2").value.trim();
-      cfg.sup1Title = document.getElementById("pptSup1Title").value.trim();
-      cfg.sup1Body = document.getElementById("pptSup1Body").value.trim();
-      cfg.sup2Title = document.getElementById("pptSup2Title").value.trim();
-      cfg.sup2Body = document.getElementById("pptSup2Body").value.trim();
-      cfg.sup3Title = document.getElementById("pptSup3Title").value.trim();
-      cfg.sup3Body = document.getElementById("pptSup3Body").value.trim();
-      cfg.sup4Title = document.getElementById("pptSup4Title").value.trim();
-      cfg.sup4Body = document.getElementById("pptSup4Body").value.trim();
-      cfg.hrBody = document.getElementById("pptHrBody").value.trim();
-      cfg.hseObs1 = document.getElementById("pptHseObs1").value.trim();
-      cfg.hseObs2 = document.getElementById("pptHseObs2").value.trim();
-      cfg.hseAct = document.getElementById("pptHseAct").value.trim();
-      cfg.projStatus = document.getElementById("pptProjStatus").value.trim();
-      cfg.projActions = document.getElementById("pptProjActions").value.trim();
-      persistMeta();
+        const cfg = ensurePptConfig();
+        cfg.repairs = Number(document.getElementById("pptRepairs").value) || 0;
+        cfg.washing = Number(document.getElementById("pptWashing").value) || 0;
+        cfg.pti = Number(document.getElementById("pptPti").value) || 0;
+        cfg.onTime = Number(document.getElementById("pptOnTime").value) || 0;
+        cfg.correctOrder = Number(document.getElementById("pptCorrectOrder").value) || 0;
+        cfg.locAcc = Number(document.getElementById("pptLocAcc").value) || 0;
+        cfg.sopDev = Number(document.getElementById("pptSopDev").value) || 0;
+        cfg.complaints = Number(document.getElementById("pptComplaints").value) || 0;
+        cfg.itConst1 = document.getElementById("pptItConst1").value.trim();
+        cfg.itConst2 = document.getElementById("pptItConst2").value.trim();
+        cfg.itReq1 = document.getElementById("pptItReq1").value.trim();
+        cfg.itReq2 = document.getElementById("pptItReq2").value.trim();
+        cfg.sup1Title = document.getElementById("pptSup1Title").value.trim();
+        cfg.sup1Body = document.getElementById("pptSup1Body").value.trim();
+        cfg.sup2Title = document.getElementById("pptSup2Title").value.trim();
+        cfg.sup2Body = document.getElementById("pptSup2Body").value.trim();
+        cfg.sup3Title = document.getElementById("pptSup3Title").value.trim();
+        cfg.sup3Body = document.getElementById("pptSup3Body").value.trim();
+        cfg.sup4Title = document.getElementById("pptSup4Title").value.trim();
+        cfg.sup4Body = document.getElementById("pptSup4Body").value.trim();
+        cfg.hrBody = document.getElementById("pptHrBody").value.trim();
+        cfg.hseObs1 = document.getElementById("pptHseObs1").value.trim();
+        cfg.hseObs2 = document.getElementById("pptHseObs2").value.trim();
+        cfg.hseAct = document.getElementById("pptHseAct").value.trim();
+        cfg.projStatus = document.getElementById("pptProjStatus").value.trim();
+        cfg.projActions = document.getElementById("pptProjActions").value.trim();
+        persistMeta();
 
-      const m = computePptMetricsFromSystem();
-      const periodLbl = (document.getElementById("pptSubtitleInput").value || "").trim() || (m.mode === "overall" ? "OVERALL" : m.ym);
-      const reportKind = m.mode === "overall" ? "OVERALL OPERATIONS REPORT" : "MONTHLY OPERATIONS REPORT";
+        const m = computePptMetricsFromSystem();
+        const periodLbl = (document.getElementById("pptSubtitleInput").value || "").trim() || (m.mode === "overall" ? "OVERALL" : m.ym);
+        const reportKind = m.mode === "overall" ? "OVERALL OPERATIONS REPORT" : "MONTHLY OPERATIONS REPORT";
 
-      const NAVY = "1B287E";
-      const GOLD = "FFC107";
-      const SLATE = "334155";
-      const LIGHT = "F3F4F6";
-      const GREEN = "15803D";
-      const ORANGE = "EA580C";
+        // Authentic DP World Master Presentation Template Assets (extracted from company PPTX)
+        const DPW_TPL_DARK_BG = "data:image/jpeg;base64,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";
+        const DPW_TPL_PANEL_BG = "data:image/jpeg;base64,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";
+        const DPW_TPL_LOGO_WHITE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATIAAAC9CAYAAAAwV/F8AAAzAElEQVR42u2deZicVZX/P+e+Vd2dPYEkZANCSEBBFgUV9wUBcWecMC4jgvrTx33EBXVkJs7ijLKNOKg44z6igiOODA4OIuigjsqmDiIICZCQlexLd1fVe8/vj3ur++1KddVb1dVL0uf7PJWqVL/1Lve99/ue873nnCsYDCOAssqxZGc37JqCaA+J78JRJE0LFAtCOVGc94j3pGmFbimRahmd0k9pWonls8rctioVUGtNQ7sQawJDbtJ6/qoC6x6ZA34+yDzUzQFmAN2oT8JGzoN6xKc4qVAmxWkFkQpeUpyv4F2FhDKalsD1A3043UdF9lIo76O71Me915WN3AxGZIbOkNcxb51LpbIUJ0dR8QtJmIFqAZGUVCuIKyO+ApQRSfFSwZHifYpIBZUU8RWcpHhSRCt4Upyr4NMUR0oqg++JllFXAukj8fvYXdnHpr4+4brU7obBiMyQn7yWnr8AlxyPpMehshCkGyHFaz+iFVQq8T1FCC/VSntE5iqkpCS+EogsqVAppSSSUu5JKeyp4KeXqPSVqGifkZqhHgrWBAYAXfTWqUwtnYjK01CWge8BV0K0hFIGUgQPMjrunnpBRdAuQQsypGtWfAJdUygwhcOLXv15/UjvPtYd3y+s8nb3DGaRTXYCW37BPLw+B5Vn4JiHkgL9A1aXkA5YXqoVIEWjZdWWRZampIkP//eV4EpKCfX9UOjHuxJpqUSxq0L/3pSu7gpur8Ic8CXBTxHSvY40cSSpNyvNYBbZZHcfE/diVJ+FyEyUPqAEpB23ulQcXkGdQqEPdDcFv5N9fje4vUAfD/eW4TrfisCvrHJwm4N5dkPNIjNMKgJb8uZD6PYvBz0ddTOAPsSXgwUWrS1k0Opq1yJLVRH14PoRtqGVzajbTGXvTtZd12czkgazyAytE9gpby2yrfRi8K9GmQfSh2p/0L06dRAVlAKKR3QruEcpVdbx2LLtpmUZjMgMI+OX5W88nu3lNyNyAmg/SD90ksCcIL6A6h7Q1RTdA9y/Z5PpVgYjMsPI+WXp+T2Ivh5N/hS0C7QXkbRjTp3icDi8bsXrvbiu++ThL+w8uBoRQcwNNiIzjM/4O/rNy9H0/eBORNmHSqmDGr4gUsS5baTpXfRWfiebvr73oGzIh1d1o1SQVRXrVUZkhrEksWVvfCmavgeRGSi9oNqxeR2RAvi9qN5BUX4l939l90HdmLN6utmUJIARmRGZYUwI7JS3FtleeSfo64IVQamDLpZDpIDyezy3yMNf3TgpGnVb0s1UKQJ7rYcZkRlGm8SWnj+b7aW/Bjkd1b2IdFJoL6J+K6I/ZPVX75pUoRM93V30qLMeZkRmGG0SO/ZNiyjrJcDJoHs6F9CqgkoR4R5Kyfdl3Re3Tb7G7ZtCX9HGiRGZYVTH2RFvWkZZPw0sB9nbQWMpQaQEciMPHfGTSRsHJslUyqmNEyMyw6iR2LLzV4B+FuQI0H2dG7wUUd2El3+TNV+6f1I3sqTTKSQWfjHBYb7/gUpiR77lKOBzwNIQ5NoxdIE+SMKVk57EFMH7mTgpWo8zi8zQcRL784W49HMgRwP7OrjrLlR+xd7yVw7auLBWsO7yHiSdgWjJep1ZZIZOktixb5pBUrwS4Xigr4N77sLLTzmk8AUjsYgemQ0yBa8FVK3Agllkhs54OisTyv4fQJ4NdC4Q1UsXwg9Zs/trssbyIwdQ8gsQLeApwMcFq9hhFpmhA1g27b0gK9EOu5NObmH1nq9ZkvcQCM4vInGK+MTGihGZoRPW2FFvOhPkwo66kyLdoD/j8CO+bCRWg61XzsAzHxUlceZWGpEZRkxiR19wOKKfApKOuTdCF/AbSnuvltssIXo/lCtHgpuKqOBtnBiRGUZGYqxMUD4RYsUod2i3BVTX0lX5jKy7rtdaubbRVfB6DABeXXh+HGf6mBGZoW0sm34e8HJEO0M4iosa26flD1/bag1cB1suOQz8YhweREi8ct111i5GZIa2OGfp+UuBj3TQEiO4p/pFWf2VP1oLD4MKJyKuC1QAR0WVlddaqW4jMkObd+djKIuADgnx0g36Q1nzlZutcYfBQ/84C+eeiOLx6hAcjgoi5loakRlatsaWvfF0kD9F6IxLKVpAeBhX/rK1bgN0F0+lojNjowWLTJOyNYwRmaFVElv+7m5wHyUELHfCEhBUPSpXy4Pf2GUtPAzWXDEb0VNwksZCkoJXR5paipIRmaFl+D1/AjwT6FQyeDfi/ktWf+kOa9wG6Co9F5FgjTkv4INrWUj2WeMYkRlascaWvG+Kon+hnVquTUkQ3UhX5evWug3w2GWHI8lT0TQNLmX1pYKVuTYiM7RqFex4FciTgZJGv1JH4l+KFCC5xkItGpH9tQmiL0W1JwwJjQQmYfli9XuskYzIDHnH0ylvLSr6doaxxrTBaxhrrAj8AZn6X9a6DbDh0Weh+kREKohIjLULbqVQIXW7rZGMyAx5sb3yPODpoKVWbbB6xKaCQPpNefAz/da4w2DLFQsRXoZIikjQxapupfcJIn0s2WUWmRGZIS88/gKGlFbKbXvVI7aiwr3M6f6ptewwuHdVFxX/emDGAPUjAj68i3Oo7EZW2aylEZkhF/EsPX8pyJkK/Y2pK59z6cE54Tty5xcsBmo4zJ5xDuhxeILA79UNFfk1IXFbrKGMyAw5UYZXiepcFF/LUXWpS/cnOMXjAS9aEPQh+vaYNTYc1l/6bJyejdcKEIhLIoFJVR9TQdON1lgTH1YhdiJYY6xMKqLnpBmRf0gBLJWBlSoVT4w4l+AJEao1IIIgKCJQVJWbrLLFcCT2ySeiXIAA4giupAsupThBfbV0Ty9a2mQNZhaZIQdKR0w/FvQpmkkOH7S+VPyQl0jGfRSvMoTzBJyKbE9SsXzKenjsssPBvRfH1GD7xoeA4oa4lyIJItv5+d07rNGMyAw5IC49I0Gmg3qNvqWiEl6Ddlh9RHcSjw+/LQr8WtZ+ab21bA02/dNhwIdA5qGkCFk9LPNZBCRBWMu5w1fOVVWnqlOtYY3IDECKnlmOZDVohYXPnqq/OWij+QGyq8ppOiD3exSv+iNr1RpsvGQ+Pv0Y6FKUygBpSZW4MjqZegceCvJQU1UA5lrjGpFNeujyC+YpPCX1PvXqxauKRhZTVfAKGogqjaSWFf0DcSHBzdREkE1705LlVGax5YqFePk4qisQKQdLLEtgEghNcaCCE4e6nfTJ2oaWdCjtM1tVu62Rxxcm9o8z9vr+kwQ5DAn6mGYe9lnxS6pTlSJokPgHXhJ/qI6iKvfMfvSa7dayEY9+6mjKlb9CZDGe3mCBESdGat3K6iSKFnGymsUX5pksmQLMAjZbYxuRTV63MuW0bhEpaXAgpUplISx/4DOiIlIlL8/Ax4yPIx5RTX9hrRqx/vJTIf0o4g5BfW8Ir8gEvKISnhfV76qfUQrJb3MepQgcYkRmRDap4dWfWhYhpTr9KFlrbEC7kSqxaYiv8FV9R6tWmTiEPQnuHmtVYP2lr0L8u1GKqPbH8JTwVFCR+Cxw8YkRrTMEoYDXdcydsroFeeYQa3AjskkLXXp+z1btfYL6dMCllGymJKqCC3ZCEPSjVSZDYy4CtRVEWTtt7vR1PDKZCezqqeiudyO8GpUSUB4gKvUyYJVJNQiPjE7mg1spejfytrwZEQkwVVUTEbG1QY3IJh926t6FqWexRzzRHIhsliEqL1K1FoaSnaCICtFa04IKf5jUKUnrr3gi7P4ITk7Csw/RECfmZXB20iODOpnW6GTOoX43vtDKZEmRoJP1YHXLjMgmI/ZU0qUF56anaCqDRCZoqOY3yF0a/6ZVN7LKedG1VIkh6vdOyoa84+oii/e8HvzbUKaj1XUO4gPAVb11lf11Mu8CmYkg2oXKXRx+4bZcFrVqAeiKr2lGZEZkkxLeyVEOoaxppDEdYKsBwqr+BS9VtV9RkSBShxEaasuXE5HJt8Tbuk+dTLL7QjzPwNELUgqpRhlLSyUQ/mAuZUYnGxD9E5R9pOlPWhw/3dG9nI4J/kZkkxGp+iM9kKqSDbeQ6DzGf4VIYgM5ldGEqGo7ouqAnf2UHps0jbflioWU/FsRPRelJ642pYPPgdikzg1IjdGNhGzsWJXURLoQvY3FF7WSEdETiUwAi/A3IpucqPh0cVmgoumgPkYQvRRENKPqqwgaXKPoVQYDTeMisrDdFw7ZdtA32rpPHIoUXke5ch7IoujOlQaIazCEIpJXtMqG08lCWyaI7qK3/6YWz2ZadCsrRmRGZJPXIsPPK6uQasitHHQpqzGv1cEpEkciqr7qcopUozKUgsCWox/+St/Ba4F9chHlwrmgrwOOBOlDNBuwWvW7ydTbj65jDIDNWmJDdbJuVG5m2V+2WuliVnQrU4LgbzAim0BQFW77eMKMhcIpG0ImkKzyHScy1TllUiqD8fyBxHRgRIqoikbjq6qhqaoEw8xXAzoT4OAsALj+iqcg6Wso68tAFyDSh9IH6gctqvg+YJHF0jwyJHI/zpnoUJ1MKYI8AjNuauPsDo3WsETLzGBENtZktcqxsetQpGcB3i9C5DBUD0V1Fusvm8KK6d0kexLWTxdEUh67rIT4XsTtQnUHidtKWnkc3BakaysLFuxEzs1dEnkVuIr6aYqQxik1JRurL4NsplWtLJMf6MlE+uOArQfRvSmwfvoLcLwJTV+IMhWlN4j56odUa5MhM7eRoGp0Msm6mpJN73J4PI5vsOhtLa1dqeEYh2aItBgfMGq0YkQ2uth81XRKe5fj3PFslOWoLkB1OkoXqBtaJVRCR3fiUE1AE6h+JiH1LvyECq5/H+sf3cn6yzYBa0EfhuRhEnmM3+/YygtWVWpPZeXxKwt9j++aUiUyGHSMguXlVKMKTXzXmBAYpDMVvLgYseEUdh7w92fjJfPx8go28HqEU0JbSy+wDxEdtLh0kIwGkyBkeJ0supsDOhkxy0t7SNz3Wfj+O9s426nAnLh3F8eSi26mwYhsFNzELZcsR93TKPc+CefmxjQUcCheK4j4sHqOc4g6VJIwSNQBDsGjkgayiwX4IBn4vzIDkdkIR6MUUHVIpUIqezhm+ibWX74GSR/Au/vpcmuYu3jzcXKu/HbmCwtSSKg4xbtMvCsoeNHBZEAQFdVssnh0LYN0JqJ6YK70o1cX2bDzNMStxPNS4HCUCkI/SDkzy6iDFtZ+e8nOlAwK/I11siLCavYUv9Hmmc8jiP39GatYjFKMyDqLa1cmPPOpJ7Dpsufgk+XguwnLrZZRlyKaDHa+GvlLhxkuYazoANk4iaXA1MdaOx6o4KoVR3U6wmzwJ4BzOE0ppbvZ8MhjPWs/9dB7P3mfO/53O3sXPravMHNH2RVLqUPFpwURn4gGCadawTQkVmomMHZgUCri1R84S77ptQlbHjuBSvoyNu5+OepOJIQx9AG9mTytrKFKtLB0MNE7O/NY1ck0O2cynE6WoPQi6VWseM+uNq9iSRw/pdiPrCSWEVmHse6yYxDOQPzyULoYxbl+Uk0QDUXzcIGEggdXXeYjW6Mw/H//7WSQ0DSS3n7fVz970AqojwzkEKaj8qT+hJM/9TcnluhPH5m3ub/rqId2dx37+13dx/5+Z3Hpg7sL8zb0uhm7Sy6p4NWp+CSR1Il4F4a5xoBZjcnjwgTP89t81XS0dBLen8GmdWeiehLOTcX7FKEE7IuMNZjOMMBiA7qW1lhgDXSyIX+VGm2sSKKfYcGH28qE0GCpH5lxKzN9xmBENlJsvXImpdKZqJ6CUMRTCSqJODyCk1BUVdBIZuGt1vYaeOpn4KvjKUavBksoM/Ai6Q3OoEWrrkqSA2UtglWIVOirOBC2LJhS3rJkSuVXL1zQi1dX3F1O5m/sLRy1ek/h6Pt2FZbfv9MdsWaPzN3YJ9N3lyUpeUSRNBEhEUmdiDqdWG7N2sunUEyPBvc0lOeR9p2GcjQFl1BJQaSM95lwEYmWsWiNKTaUwLT6/9w6WcZA8wLSg+NbLPjgDSO4ukOB+Qx0ojYWHjUYkdXF+kufQKn0UjzzEU3RpAw+GWJZ4ffvaK46y+Wq1REy5CY6QFyDJJghrgHSG0poQ/6fdUm1Sn6a0X2E1AeJWLygUO5y+tjS6ZXHls9Ibz97cYlUXWFP2c3d0ucWPbrPHfnQbjli9W5ZsmaPm7++lznb+tz0XZXxI7I1q3rombUAl64AOQnlVLw/CS9L6Up6QKGcAqRU0nKged3Pb8xUo8jqYRnSiiQ31OLaXycboiNqtWSPgExB+RFb91w9witeQYjq783oY6mIeKOU8cGBL07qKsfGac8F9zxUC/EZWRXpHSkJDodQAIpxJkxBUkQriKRUNOgmIl2gPYj04OkCkhCSpEQic6g6nMiALhJUG5fp0NXvZfB7DRMJYXIgKwy7TMK3xH1VB6DLDMZwBU5CGeYkukklL1P2VGT24/1Jqcf9ceu8KXeDX4uXdTi/gUJxM5V0O760B+3Zx5Jd/S3Hw+kqx7qZ3SR+GomfhcpcfLII9EiEo4HloEcBi3BuBl1JaK+Kj7lXqjWuV+3nqoWb2VY1uOUDyxZEHdIFLVLisgXBda8ua5DWf9cUJAUpIvoLkikfZv47254Y0TBr/cZokfUTovo9sEZEfmCUYkTWjmjcxYZHX4LIyaAer4FYcHE20ReBLoQKuG2IrkN0LZpsosIOZvTso6Rl/D7FTRW6dhUpuymUu2YhOh/1S6IWcmTouDI1pAlVZwdEYjhGLNI3MKMZZz+zRDaE/GSYv2XfJbO/sN2AFjTw2yBmOyegRVLtyvy+ElxYeqP+tBfYi8ge0H1AL6olVMph9pZqaZsCSA8wJUxWyHRUZyJuJsoM0Kl0FyBxkWY8pBre/X7LBmuD93pLpe+/JMH+7z4SWXgYBbLyGXJL4/9TlBQ0RelC3K9J5UN5K1s0ILIjgTfEti3Hdga4V0RuMUox17J1DWb9I6/EuRWoLyPOBatJNVhXJIh7HO9/j+P/OGz3Y8iqPAGr24H1wH1DjkVlCU6OA56M8kRgLs45RP3gpKfqgC7jM84Rsr+ILaIxCVyH6EED3+/HB7X7qGpGkHrigEqHulY4VGeAzIpEm6CRSCWU3xrYY0GGendVThowqmTQM++vjMaDVAeys4aK+i3oZJniIYM62VREfoHvv4jDP9qJXNQnM5hfmZ2ttMWQzSJrg8Rc+kpElqGaIpJEtaqIUEBkPVr5JWnxXg6/sPMdbN0nDoXiSSTybJQnA3OjpZZmROZgkWl0bAesK611Q4daYQPuJUNdyyFWWpasMq5pw9dAuEKNjjTk/+R4b2q0NPmsw7uYWfdyiHWWcS+lapUpqn7QKqu+hnzXhcjNdJf/kkM+POKAYVWdA7wjGgC1FtktIvJboxQjspy96eoiG3a/HNEVcW1ah0iC0k3CNkrpzzi89x5kVWVMzmfjJfOBp+N5ISonIMyIjppvSyerWkz1dLKBUIIsmWWXNRuwDuoRGzWxV60SWd7+kse9zKGT1XMt1UcL1jfRyRSlQMK3KLtPdOphpqpnAadHN72SeXngehF52CjFiCxPTxI2XHEGWjkRccESCzoYiNyD6E9Z8MHxq9K59vLlJPoCVF+IyLL45K7EcTmohblIRiPTybIkKM0tsv2CSIcjsbEgsgY6mfihZDbw/9o1izOfowUWVgR1KCXg0yx8/9V0KPdRVWcCfxG0Q0o1RNYHfENEthmlGJE1x4ZLn4rKs4KyLAmObjw7KLgfMf/CByeU65v4pwJnA6ehHBLdTj9AUsKgBVZroUnt9xkCGnQ9pYYEWyWy4VzM4QhttIhsOPfSD2OZ1X4efCldOFmL179i8Qdu7uwzVF8CnFXHGkuBbcBXRaRklGJE1hjrLz0SkZeAT6I1043oavb23DyCNJMxOO9/PAJNzkDkxcAKkIyVllcna/i5RZ0MRuBedlona+Ze5tDJSOP1F0B+hLiLWfi+hztMYnOBDxBE/qw1Vl3o5QERuc7oxIismQ41jTLnUEhm4tMQE5bq3SxZejty7oFRbWDNl3voefw0VF4BPJNQOSHqKwNaWD2yMp2ssU7WhbId/KdZNOsLLSzj1gqRvSHes3011lgltsdtIvJTo5Pxw4EQfiFU3GkUmAGqOPE4uZVF7//NAdXSR13QB9wG3MYj/7CMrq6zQc/Gs4KwuG4F6mUEMEwe5zB5h/uHKzR7cNXLbxyrh6jWfKK6rPqQRPHB69ZMnbZCmBiRW3Dytyz4wO9GR5bVJ0QSy4ZbZC1pBTYYlZhF1hiPXLEMVzkdweGcp5DexvwPHRyrBW28ZBpeno3IK1F9BjAHoRJnPTNWl2SEfSSWGqq1qnK4lgeFTkZ08R4ELuf+Pd+sV++tQyTWDXwYOJwg6Ffq6GO7gatFZLfRiRFZffzxym5mll9GyiGoryDyYxZ94OBcR3vz5cup+JcSJgiOAS2GelxDSGUy62QC2gVuM+q/TMJnWfDBUV1+TVVXAq+s41Jm48fuF5GvGZUYkQ2Pxy57Momegqcfn97KkovWHfR3ZP2qqbhpp+HdK0GfAyyIS/bGgTMSnUyrq8gdSDpZqIcvbEX5NgV/1VhY5Kp6PHBRJNJyHWusqo/dKCL/Y1RiRFYfWz45g1LyMkQSuou3ceh71k26u/PoJxdRKLwQ0ZeinAIyO+R5ahqH/0EUT6ZkEsVBSYAiwnqQ68B9gUXvu28sml1VZwMfBw7LuJRpDaGlhBnMz4qIaWRGZMNgw+VPQ/2xUPkJiz786KS/U+suO4ZEX4TKmYieiDI71jzLThIc2DqZ4BAp4DUF7sfrt0gKX+90OEUTEkuADwKnMRgzltaxxhRYDXzOyvcYkdXH1itn0tt3FmnxTo5832q7TUPoQNhw6bHA84EXopyMMI+QEJ4OVuY4EHQyATShkEDqFViDciue79G7+6esWDXm8YEx1OI1kcTSYVzK6gzm90TkVuuURmTD6ESXngLJvrFyJQ5sS+2TS3DJqcBzgaciLAOZFcsLDeYe7kdQNe6lDHFVR0snExIHSfxpye8D/gD8lIL8kN7+X3LkR7aP2zMi5FK+l/1TkCp1LLNe4DIR2WKd0Ihsf2y8ZBquaxHz3/tHuz0t4t5VXcyechRJ4WS8Ph2Rk1F/NCqHItodLbGYbD1Y+Z9O62QSCu6GwkExg6qcQqq7EF2NchciP0PllyyY9sBoBLG2QWKnARfH6yo3ILCqyH+HiHzROt3EwMQLiO3dm7J070N2a9rA8atKwP3x9e1Y3XUhBZaDPx44DtUViDscdB7IdES6Q3HGrGJVjXbQwUnOIXQWiUpk6N99LGmd+j5StuJ1HRX/AMi9JPpbRP/AupnrOHX8iauGxJ4MfIywklM/Q0NcHIPFz6vfKfBL63BmkRnGE5uvmk5amov4BXhdhMhC8IehMg9hDspMkKmgPaBFlALiJNR+IwX6EXpRdiPsAH0c3KZQBy5dT8Gtp+A2M+d9OyZ6U6jqScAngBmEGcqU4QX+lEGR/1MiUrHOZERmmPCjHIFrHfxeuHOhcMocDyt9p0rjTAASOxX4e2AmQ8Msaoks+9kB/yoit1sHMdfScGA85hQOkKT81kns+YRYsamRxIab5c26lgVgLXCHdQ4jMoNhvElsJSFq3xFmKGtJq/ZdMkT2IxHps1Y0IjMYxovACoTwirdEAivXsbqGe3UBDwE/t5Y0IjMYxovE5gN/w2CVV23iSmbfq3O63xORfmvNiQdnTTBhB56oatFaoiNt+Uzg28BLCXoYwxDYcNZYN3A38GtrTbPIDC1ARFRVi6o6RUR2WYu0RWDdhOXb3hVdwz5y5aIOscaUUMbnGsupNIvM0B56gR5Vnaeqdq9aI7GTgWsJga5dDOphzQis9rue6FI+bK1qFpmhfatsO7AoEtoWmzFrSmAzgXcCbwemx4eB5rTE6rmUvwW+Zy1rFplhZGRWBrZGq2KJqs5VVQtkrk9irwT+O1phUxkaWpHXAqt+V4gu5Wft4WEWmaEzZLZHVacQVl6aB8xU1U0istdaZ0DM/yBwZrS+slYYbVhi1ZnKL4mIFS8wIjN0ENsIes1UwmrXy1R1J7BpsoYEqOopwLuBc2Kb9DIYD6Y5SaxeDNkU4AbgP6zbHSAPe2uCA2rgdgNLopuZxHcPPA5sniwrXavqs4D/RwinmBldyNq1MGtfKYP12arvlcx79e8J8DvgvTZbbERmGL1BPB1YHK3p6qsYB+OWaKH1HYTXPRM4A/hz4NnU18Bg6IK+voa40hpSy/6/mhC+EXiHiKyx3mZEZhjdQX0IsDAOvEK0IorxlRImBzaIyM4D/DoFeBLwcuBlwDHxmisM1bIcQxcZ9g2ssnrWWbU8z95oiVngqxGZYYwG+XzCKj9JfNUSmhAWj90Y3c59B8h1OeBowpoEZwInR/exSjb1VvvOphE1cy9riaxaU6wEfFhEfmi9y4jMMLaDfmEks6xlln0vZtzOHcCm6H7ulglUUyy6jccSVi56JnAcMDv+OY39NKlDYrWE1o57WT3GxSLy79arjMgM40MCi4EFDMY+VUms9nMxvntgD2GCYAuwHdgjIukYnW8CHAIcGQnrJOCJhKDfKRkCypJXLYkldVzLdtxLIslfLCLXWm8yIjOML5ktikSQ1LHKkmFIrRgHf0oIW9gVSW1H/LyXkJtYbjXHMJJVDyGyfg4wHzg8kteR8VznROKSDHHVklYyDImN1L1M47Z9wEdF5DvWi4zIDBODzA6LJFHIuJqFJsRW64IWM2TgCfmJpcyrnLFoyBynK5LS1EheM+NrBjAtklp23wxDVkkdKyxpQmKtuJdVIksiaV8oIjdZ7znwYQGxB8sTSWSTqlaAZZE4tM6rts5W9fs0Y8lkyW0KQ8M8CsOQYTKM9VQ9Rn904bLbVR+kmvNFjm1ql6vTOg/tKYQCie8SkV9ZzzEiM0w8Mtuqqv3ACmBWA+KqR271AkrTOq5a1aKpNCCzdgiLFv5W1ygdhsyyVto04DbgPVbN4uCCJY0ffGS2B/g/wgylDENc2fd6fxvu75185SEu2txf1gKTjNv8eeC1RmJmkRkODDIrA/ep6i5gebzPjUigkcXWzHJzjC7htUKAtZpvtZ7YWoKof531DrPIDAceoT0G3EkIs6gNTZgIVtlISayea1l9FSKJfQ84y0jMiMxw4LuadxEKBO5j/xCFVkjLt/m7kVhbtEhqQpg9XUtYLem1IrLaeoK5loYDn8wUWKuqWwjpP8uiZsQIXM2x0smG08Dqbd9DiIG7GrhcRDba3TciMxx8hNYH3KuqawkJ2Ec2IbSR6GdjRX7V+mH7gGuAT4vI7+xuT7K+bU0weaGqswmhGkcRglez0fW1oRWFYT4nOb5v9HIN/l8vur/6uRrnthv4IfAFEbnT7qoRmWHyEtq06HIuB+YSIvWlhkhGi8gakVktkVUF/ARYB/wA+LaI3Gd30YjMYKgSWkLIg1wOHEHIh6ymFklO0mqFzKrk1Mgqy5LXLsJCuTcCPxaRbXbXDEZkhkak1hNJ7ShCwvdcwmxggaFJ2iO1ympJqxgtwiJBe9sK/B64Hfi5iDxid8dgRGZo11I7JBLb4YTqtIcSEsO7I+nU07GGs9jq5W5CyMncQQiduI8QMnK/WV4GIzLDaBCbEPIWZ0dCOzQS3RwGK15MyVhWBYZWpSgTSujsJqwOtQVYD2zgAKpmazAiMxzcRJetWFvV17JJ55VWa5wZDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMhokEUdUZQLFD+1OgDPSLSLlTJ6mqBWDmKFy/j+faOxqNq6pTgZ4mm+0eSVup6hxA8lyriOwYwXGKwIwmm/W205aqKsB8YCFwGDALmBLvzz5gG7AR2DCSa6g5ZjcwbZTGlQdKIrJvhOc4JbZDI+wSkcpYkIWqunhvpEO7TGM7jXj8FYAvAc/u4A0sA7tVdSNwP3AH8L8i8ocR7PcE4AejcG9SoFdVNwH3Aj8FbhWR9R3a/3OBr0SCHw7/BHyyzY51CvAfQJJj84qqvkJE7m7zWj4IvLvRQxF4A3BzznOfDTwHOBN4OnAUMKfBtfQDW1T1fuB/gP8G7hjBQ+DlwGdGacynQL+qPg48APwCuEVE7m9xP+8CLmxiOJwN/GaMDJ/DgJ/keKDlRSWOv63AI/E6/he4U0R2tToYbtXRxz5VvU1V3xotiFbP8ek6dtisqp9X1Sd24Ak2X1Ufb3K8e6K1087+L2nx2tolzC5V/W2OdpubY1/LVfWTqrpmhPcpVdVfqeo7Iim2ek3n6dhij6per6rPbeEc/zbHfp86Vu6bqi6J1zHaWK2qV6rqU1o5uVvG+IY+oKpvi+5i3nN8mo49tqvqRa2c5zDnfl2T41RU9Wlt7He6qj7YRttPbeNYp8XzbIRvNbPAVPXvVHXbKNyr+1T1z1u8pjfo+KCsqv+sqjNznOPHm+zLq+qpY0xkO8ewrXpV9auqekyzc3PjoMutAD4P3KiqKyawfjgb+EfgG1FHbBffb/L3BHhVG/t9HnB0G23/vDaOdU4O9/WGRkQI3Ar8ZXQfO40nAF9X1W+q6vwJrksXgHfG/r/YZPqG6AHOA25X1bdMNCKr4kzgFlV93gRvzHOBf4vCazu4FdjZZJtXRPG5FbyuzfN5bYtP4Z6oJzXC9nid9X6/ErgJOHkM7tVrgP9W1SccAIP02cB32pFaJiHmAf+iqv80nIfkxvkEDwe+p6ovnOAN+QrgE+38UETWAT9vstkTgVNbIJeFwFltXsvZqnpYC9s/FTi2yTY/rzdBoqrnAl8nzHSNFU4CblDV5QfAAD2NNid6JineC3xOVZOJRmRVF+4aVT1ugjfiu0dAuDfkcPHPaWF/LwUObfNc5sbf58Wf5OgnN9QhsWcA/wp0j8O9Wg58q51JgHHAm1T1OcZRufEW4OP1/PU82EeYUm5qgMSO2+os3GHAF1X19BHE3mwCNrf4m2nA4pyDLQH+SlV/IiJpi8e5ObZhI6H9Zap6cbOYmhhz9doRdobXquqXRUSbHGsq8LIm+9pLTchFdJf+lfan6athPAJ0tbmPU6K187YRtNP6eH2twMX7PJ98YTEJ8B5CSMnBgDLQl3PbAs3j5Orhw6r6SxG5oRUiq0Rr4f6cRDYNWAo8K7pkx7dgZv9Fuy4c8AXgb1r8TXc81/NiZ2oWvPqceJ4/a/E4q4E74++HwzGEeKrbmuzrOOCZI+xsz4ruYrPYvmfQfELh18Camu8uiueZF/3R/f4xIZbosUgg1QDMpcDTgBcRYgrz4s2qeq2I3NJmO72ToO+1SmQ9hLi418R9NBusL1LVxSLy2EFAZNcSJnXyoEjQv04CXkzQzfMQWwJcrqo/E5Ft1afnLTmmi9ty+1R1qqq+SVXX5pxufVxVj6iznzzhF6tG0vqq+vKcMTKXtLn/D+XY95U59vPXOabkb89xrI/lONZVOfbz/prfLFPVHS3Egn1VVZ+csw174n26vYUp/J/U01Ryhl+cPdJRrarnqGpfjmO9ss5vD8Twi6tGsP+TVfW7Ldzbi1vVyJJ2TkxE9onIl4AXxCd3MxwK/L/xeIxEMzUPST0runet4iag1Ez7UtXpDW50N/CnTfaxmRCB38zNXqmqXQ2ONQN4SZN9lIAf1tEw8oj7jwMrReSNebMNRKQv3qcXAX9H44yJrBXdrgYlHehX1wPfybHpkw4S19KNoK3uAV4NfCznvX2bqh4yooO2eIIPEkTjB3Js/rpGg3mU8S+EvL5GWEqYoGgVvwd+12SbZU3cxmfkcNVvjsRwS46Bc1oT93Npk338BrgvQ37TgJU52mI7cI6IfLfN/tQnIhcDH8pJRn8+zoP7hhzbLMKAiKiI/H18UDXDYmJokBvDE1wHvCOKgc0G8zPGqRHXR8JphJm0EU4QE3v/K8emr27wt9fmsBK+WfPe6Mn5mjbPo4of1Ex8PIV8QbrvE5HbO3C/LgX+Lcemp4/jwxFCwnszdGPI4m8JeZ25xosbY6K4JefTaTzjyrblIIB2q4XcSPPZ3xfXS1+JJnSzGcSHMjf/VvYX4WvxinohCqo6iyC+NkLK/on8z8lBtLcSYss6hYujhdcIRxBi9cYLeR58ezFkuaJMCLNoNl6eqqqHjEcc2b/k2OaUcWzDQ3MM4HYrLtyTw70+gvqazpk53I/rRWRv7Ah7gOtzmOZn1vn+ecCSJr/9A/tXXTg5Rxt8XkR8Bzv8w8D3cjx8ThjHPvWCHNs8avS1H34KNNNPDwOOGQ8i+2UOU/uoEaQEtQ1VXUJzDWoXsKPNQdfH/uJ4PdQT9JulJFWAb9d8d238nibuajtu5U0i0p9pO6G5prYtds5O48Yc2xw9HiMxzvi/IcemvzXe2m+8pDQvCyXA0W4cTm478GCTzeYwOoUUm+EdNBfyH6Z57mQj/CfNZ2TOzObgqepROZ7qd9V5et0ZrcCGbryqLq1xYc9sNj7jdWTRAxySo+02j8J9u4/mM8IL2thvX7snpKoSM0G+m8PK3xjvn6G+F9MMKwrjdHLNOnM3zYNT6w2ukTw5Xwu8L8emtzeLiG+CXxGKyDWyXhYBz8+4hucAzcTqb9dmHIhIRVW/TeM8zpnAK4FPV4ktx6Bfw/7hNHnu2eOddCsz2E7QmBplAbRTDfbtqnpmi7/xBE3sZEKAc57QpRtFZKtxVltcAfCu8SKyPJ251RienjbK7fQQStucB7yZ5pkOPoce08wi3a2qt8TjNcKrgetjtv+fNdm2kR52PbCqyUB+jar+cyTCPG7lj6pa3Cjc97aeQyN9kLXg4nca/cBVGEbSZ6aPF5E1qyRaije4pacn8PoWf9NNSJHIS5r/Ey2qkeL7OYjsjDh7uYIQ1tAIt4nImmGI8yFV/QmNg1tPAU5Q1YeB03Ocf72Z53KOe3aIqsoILdrhrMpmBSN7J+hA/fwIyo9PBuQpjnDVmBNZtJqaCa87CaJ6K5jF6JaLSYG/aSNhvK57GnWRRi7cfELN/6fnsBSvafL3bzYhsiKhuOPdkdgbYT31c017aT4JciRBR+u0G7U8h1u7ZQIO0l8Af2Vc1RB5Zpt/Mx6zlk8hTPs3wiNtui6jiatE5Med2FFMdM0T7PeuHO7NBprPhN5EqA7SCCsJCc7NcFucsKm9Jg+sbfLb+YTk704jj461eoL1p18Df9byIhuTCHEm/EU5Nl0zHkR2Ps0DcSeaqX0T8JEO7/P7ObY5i1DGuRFuHKgAMDxxPk7zEIXjgDPadCuraBZCIIRczE529rk5yF6B/5sgfamfUOLobBFZi4EmksfTm2zzOHD/mBJZzNQ/N8emP55AjXkD8LqRrlFYz7KheUQ6OQboN3Nu+y1GLohvo3GZoTzljV6uqmd1sB0vymHhb6R56tlYYRfwEZulzIWLaV6P7i4R2TxmRBZTYT5Lc1F2HUFDGm/0EhJXV9ZzpTrgXq6neQnsZrivhX3cTr6acg33ISKNgpl/Ragl1ghFQrniozvQp84llD9uhv9pZrWOIeYRat8ZGt/bdxHqGTbD9ZC/QuxIT+pQ4GuE+u/NcG2nVpNuE3ujG3apiPx6lI/1fVorO12Lf4/ZAnmIs1dVvwt8dITWaaNjbFfV7xNmkBvhKEJd/fNE5I42+9T5wD+TL+/1mjav928JQcWtYDpwJY2Dg9+uql+IhRQM+9/bC4BLc2y6hWo4VM7Cik8awUmdERehzYOd9RaNyFlYsRwXAm7ltUdVt6rq/ar6fVW9sBML87bQNstGsOBpn6qe0OLxTlbV/jaPtzubAdDkGH0597lDVf+ylcVQVPVJqvr1Fs77N3ElqNr95Cms+KI27+unO1GgM2dhxZPHsL/mKaz42RHsf2FsuzTnvf2H6m/zWmTdOZcrq5b5XRhFunMJM0p5XdjPxtpl7eBzwGda/E0lupA78lo2HUY1Qv75bfz2l8C9Lf7mt/F4z2rzeI/ksPzuUdVrgAty7HNWdN/frqo3Aj+KWtYWQnpQtf79YuDJhBCSF9FalP4nRnBv210v4CrgTTTOxniLqn52uPi/FvAEVU1HsY8+0uLMaiEnV0jkn9mECa2XRL7Iu9bnOgazUXIRWUKocNmfc9tphCC2VjvB7wgL4raLx0XkjweSCS0iqqr/2SaRfavVdB8R8XFF8HaI7D9bCGT9a8KMa95igYuBt8ZXiSCI90YimxYJr51qrTeQrzprp+/rA6r6HcIM/XCYDVxIqObb9qEI9dh0FC/n1eSbYa9iJSH+Mc+5d8d2aCf+86KsXlvIecClo3zvdwJvFpGRJGM7DkzcBPw9rRXW20G+um7D6XJ/12Ln6Sdf1Y7qQF6rqu8mVN9otUx6F80zP3JZEsC7OhTA3A4+Tags0ui+vlFVPyMiD4zgOMkoX0erD5DZtFdBuSWLV0SumWiDvxe4YAyE9YmKP9B6CZeb2xWKReRRmpfBrsXd5CtTnj3Od4EPj1ObbgNeH691vKzte9i/QkgtZgAfxNAK/h34wESzYrbHDnf9ZL0r0WL4QYs/++YID9vq73/QjmUTS1FfxOgli9fDRuBPReRnE+D2/hPNK5y+biSTaZMM3wDOq6d5jieR3QWcNZlJLEsU5FsAGUIl0VtGeLwfEcTSPKi0QbRZMvsUoSjkxjFox/8FzhCRWyfIff1Zjns1NZK9obHX9jHgjcMFpo8HkW0lLKT7gknsTtbiNzRfLLeK/xhpfl6M08sr4N5H89Wfmh3v2wQB+NpRss62xz51hohMlFQk4uTIFTQX41eq6lNsGAz70D1dRP6+kVfg6MDafTnxR4Ko/TQR+etRSJaVA/VOxZLReVa09uxfzrpd5E1Z+i8RKXXgGv8oIn9GyOf8HtCJlK8NBFH9tNin9kzQgfiLJtt0Uz9QeSL26bE4p13AfxAW2zlLRJq1HwVCHalyB0+iGpu1lVBx4A5Cft4vRWR3m/vUHOdY4cDGDYRqF42s5LvpTD00CHFhdwEnNtgmpblg3Sqh/Rj4cQw8fkkkthMJi0g08xD6CRU2fh3d3ZtFZFObp+Jz9CntwPVWVPUKQpXeRiRwtqo+o2bQVjo8Ntttp2x7lDp4Thrv6S5Ceaj/I6TS/UREHmqpnWO09rQOXng/oWLpThHpSDG7uBDJsiabbRGRzRygiJVgVzQZzNtjjmanjrmYxlPlHvhjXJNzNK/9UEKIz1GE2LMXERZe7SVUiriXoOmtBh7tRImnmPubp5zUng4cKwGOaXJvBdic7cOqOp/m9eFGG49WDRBVLRJqv3VKkkrjPd4Z+aLtB8f/B1rFV3UHMXxKAAAAAElFTkSuQmCC";
+        const DPW_TPL_ARCS_DARK = "data:image/png;base64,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";
+        const DPW_TPL_ARCS_LIGHT = "data:image/png;base64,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";
+        const DPW_TPL_RAIL = "data:image/jpeg;base64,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";
 
-      const pptx = new PptxGenJS();
-      pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
-      pptx.author = "DP World Sokhna Operations";
-      pptx.title = `DPW Sokhna - ${reportKind} (${periodLbl})`;
+        // Exact DP World Master Presentation Template (theme1.xml) Palette
+        const NAVY = "1E1450";       // accent1: Deep DP World Indigo-Navy
+        const BLUE = "3230BE";       // accent5: Electric DP World Indigo-Blue
+        const PINK = "FF2261";       // accent2: Signature DP World Magenta/Pink
+        const REDORANGE = "FF3C14";  // accent3: Red-Orange
+        const GOLD = "FFBD00";       // accent4: Amber Gold
+        const MINT = "00E68C";       // accent6: Bright Mint Green
+        const GREEN = "059669";      // Readable Emerald on white
+        const SLATE = "2B2E4A";
+        const MUTED = "64748B";
+        const LIGHT = "F4F5FA";
+        const BORDER = "E2E4EC";
+        const DARK_LINE = "3E3A75";
+        const FONT_H = "Calibri";
+        const FONT_B = "Calibri";
 
-      const addHeader = (slide, title, subtitle) => {
-        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.12, fill: { color: GOLD } });
-        slide.addText(title, { x: 0.6, y: 0.45, w: 12.1, h: 0.6, fontSize: 28, bold: true, color: NAVY, fontFace: "Calibri" });
-        if (subtitle) {
-          slide.addText(subtitle, { x: 0.6, y: 1.0, w: 12.1, h: 0.35, fontSize: 13, color: SLATE, bold: true, fontFace: "Calibri" });
-        }
-        slide.addShape(pptx.ShapeType.rect, { x: 0.6, y: subtitle ? 1.42 : 1.15, w: 12.1, h: 0.05, fill: { color: NAVY } });
-      };
+        const pptx = new PptxGenJS();
+        pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
+        pptx.author = "DP World Sokhna Operations";
+        pptx.title = `DPW Sokhna - ${reportKind} (${periodLbl})`;
 
-      // Slide 1: Cover
-      const s1 = pptx.addSlide();
-      s1.background = { color: NAVY };
-      s1.addShape(pptx.ShapeType.ellipse, { x: 10.2, y: -1.4, w: 4.5, h: 4.5, fill: { color: "283691" } });
-      s1.addShape(pptx.ShapeType.ellipse, { x: -1.2, y: 5.5, w: 3.5, h: 3.5, fill: { color: "2D3B8E" } });
-      s1.addShape(pptx.ShapeType.rect, { x: 0, y: 7.25, w: 13.333, h: 0.25, fill: { color: GOLD } });
-      s1.addShape(pptx.ShapeType.rect, { x: 5.15, y: 2.0, w: 3.03, h: 0.78, fill: { color: "FFFFFF" } });
-      s1.addImage({ data: DPW_LOGO_DATA_URI, x: 5.25, y: 2.08, w: 2.83, h: 0.62 });
-      s1.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 3.25, w: 11.7, h: 0.8, fontSize: 38, bold: true, color: "FFFFFF", align: "center", fontFace: "Calibri" });
-      s1.addText(reportKind, { x: 0.8, y: 4.05, w: 11.7, h: 0.5, fontSize: 18, bold: true, color: GOLD, align: "center", fontFace: "Calibri" });
-      s1.addText(periodLbl, { x: 0.8, y: 5.9, w: 11.7, h: 0.4, fontSize: 16, color: "FFFFFF", align: "center", fontFace: "Calibri" });
-      s1.addText("Prepared by: Operations Department", { x: 0.8, y: 6.35, w: 11.7, h: 0.35, fontSize: 12, color: "E2E8F0", align: "center", fontFace: "Calibri" });
-
-      // Slide 2: Agenda
-      const s2 = pptx.addSlide();
-      addHeader(s2, "MEETING AGENDA", "");
-      s2.addText("FIXED AGENDA", { x: 0.6, y: 1.55, w: 5, h: 0.35, fontSize: 16, bold: true, color: NAVY });
-      s2.addText("HIGHLIGHTS", { x: 6.9, y: 1.55, w: 5, h: 0.35, fontSize: 16, bold: true, color: GOLD });
-      const agendaLeft = [
-        ["01", "Primary Activities &\nOperational Updates", 0.6, 2.05],
-        ["02", "Operational KPIs\nOverview", 3.65, 2.05],
-        ["03", "On Time Shipment &\nCorrect Order Dispatch", 0.6, 3.55],
-        ["04", "Challenges &\nRequired Support", 3.65, 3.55],
-        ["05", "HSE Update", 0.6, 5.05]
-      ];
-      agendaLeft.forEach(([n, txt, x, y]) => {
-        s2.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 1.2, fill: { color: LIGHT } });
-        s2.addShape(pptx.ShapeType.rect, { x, y, w: 0.08, h: 1.2, fill: { color: NAVY } });
-        s2.addShape(pptx.ShapeType.rect, { x: x + 0.2, y: y + 0.32, w: 0.52, h: 0.52, fill: { color: NAVY } });
-        s2.addText(n, { x: x + 0.2, y: y + 0.32, w: 0.52, h: 0.52, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-        s2.addText(txt, { x: x + 0.85, y: y + 0.2, w: 1.85, h: 0.8, fontSize: 12.5, bold: true, color: SLATE, valign: "middle" });
-      });
-      [["06", "Strategic Projects & Critical Actions", 2.05], ["07", "Individual Updates", 3.15]].forEach(([n, txt, y]) => {
-        s2.addShape(pptx.ShapeType.rect, { x: 6.9, y, w: 5.8, h: 0.88, fill: { color: LIGHT } });
-        s2.addShape(pptx.ShapeType.rect, { x: 6.9, y, w: 0.08, h: 0.88, fill: { color: GOLD } });
-        s2.addShape(pptx.ShapeType.rect, { x: 7.12, y: y + 0.19, w: 0.5, h: 0.5, fill: { color: GOLD } });
-        s2.addText(n, { x: 7.12, y: y + 0.19, w: 0.5, h: 0.5, fontSize: 13, bold: true, color: NAVY, align: "center", valign: "middle" });
-        s2.addText(txt, { x: 7.78, y: y + 0.15, w: 4.7, h: 0.58, fontSize: 13, bold: true, color: SLATE, valign: "middle" });
-      });
-
-      // Slide 3: KPIs Overview
-      const s3 = pptx.addSlide();
-      addHeader(s3, m.mode === "overall" ? "OVERALL OPERATIONAL KPIS OVERVIEW" : "MONTHLY OPERATIONAL KPIS OVERVIEW", `${periodLbl} | DPW Sokhna Logistics Park`);
-      s3.addText("CORE OPERATIONS", { x: 0.6, y: 1.65, w: 6, h: 0.3, fontSize: 14, bold: true, color: NAVY });
-      const kpiCard = (x, y, title, target, big, sub) => {
-        s3.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 1.85, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 1 } });
-        s3.addShape(pptx.ShapeType.rect, { x, y, w: 2.85, h: 0.1, fill: { color: GREEN } });
-        s3.addText(title, { x: x + 0.12, y: y + 0.2, w: 1.9, h: 0.3, fontSize: 10.5, bold: true, color: SLATE });
-        s3.addText("ON TRACK", { x: x + 1.95, y: y + 0.2, w: 0.8, h: 0.25, fontSize: 8.5, bold: true, color: GREEN, align: "right" });
-        s3.addText(target, { x: x + 0.12, y: y + 0.58, w: 2.6, h: 0.25, fontSize: 9.5, color: "64748B" });
-        s3.addText(big, { x: x + 0.12, y: y + 0.88, w: 2.6, h: 0.45, fontSize: 20, bold: true, color: NAVY });
-        s3.addText(sub, { x: x + 0.12, y: y + 1.38, w: 2.6, h: 0.38, fontSize: 9.5, color: SLATE });
-      };
-      kpiCard(0.6, 2.05, "CONTAINER MOVEMENTS", "Target: Maximize Efficiency", `${m.movBox.toLocaleString()} Moves`, `(${m.movTeu.toLocaleString()} TEU)`);
-      kpiCard(3.68, 2.05, "CURRENT INVENTORY", "Target: Optimal Storage", `${m.stkTeu.toLocaleString()} TEU`, "On Yard");
-      kpiCard(6.76, 2.05, "YARD UTILIZATION", "Target: < 70%", `${m.utilPct.toFixed(2)}%`, "Efficiency Level");
-      kpiCard(9.84, 2.05, "MAINTENANCE", "Target: 100% Completion", `${cfg.repairs} Repairs`, `+${cfg.washing} Wash | +${m.photos} Container Photography | +${cfg.pti} PTI`);
-
-      s3.addText("QUALITY & COMPLIANCE", { x: 0.6, y: 4.18, w: 6, h: 0.3, fontSize: 14, bold: true, color: NAVY });
-      kpiCard(0.6, 4.55, "ON TIME SHIPMENT", "Target: ≥ 99%", `${cfg.onTime}%`, "");
-      kpiCard(3.68, 4.55, "LOCATION ACCURACY", "Target: ≥ 99%", `${cfg.locAcc}%`, "");
-      kpiCard(6.76, 4.55, "SOP DEVIATIONS", "Target: ≤ 5", `${cfg.sopDev}`, "");
-      kpiCard(9.84, 4.55, "CUSTOMER COMPLAINTS", "Target: 0", `${cfg.complaints}`, "");
-
-      // Slide 4: Primary Activities & Bar Chart
-      const s4 = pptx.addSlide();
-      addHeader(s4, "PRIMARY ACTIVITIES & OPERATIONAL UPDATES", "");
-      const acts = [
-        ["Container Movements", `${m.movBox.toLocaleString()} movements recorded, totaling ${m.movTeu.toLocaleString()} TEU.`, NAVY, 2.0],
-        ["Current Inventory", `${m.stkTeu.toLocaleString()} TEU currently on yard (${m.stkBox.toLocaleString()} BOX).`, GOLD, 3.1],
-        ["Yard Utilization", `${m.utilPct.toFixed(2)}% efficiency level achieved.`, NAVY, 4.15],
-        ["Maintenance", `${cfg.repairs} repairs, ${cfg.washing} washing, ${m.photos} Container Photography & ${cfg.pti} PTI completed.`, GOLD, 5.2]
-      ];
-      acts.forEach(([hd, bd, col, y]) => {
-        s4.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 0.08, h: 0.85, fill: { color: col } });
-        s4.addText(hd, { x: 0.82, y, w: 4.4, h: 0.3, fontSize: 14, bold: true, color: NAVY });
-        s4.addText(bd, { x: 0.82, y: y + 0.32, w: 4.4, h: 0.55, fontSize: 13.5, color: SLATE });
-      });
-      s4.addText("Key Operational Metrics", { x: 5.5, y: 1.55, w: 7.2, h: 0.4, fontSize: 20, bold: true, color: SLATE, align: "center" });
-      s4.addChart(pptx.ChartType.bar, [{
-        name: "Operational Metrics",
-        labels: ["Movements", "Inventory (TEU)", "Repairs", "Washes", "Photography", "PTI"],
-        values: [m.movBox, m.stkTeu, cfg.repairs, cfg.washing, m.photos, cfg.pti]
-      }], {
-        x: 5.45, y: 2.05, w: 7.25, h: 4.6,
-        chartColors: ["3B69C8"],
-        showValue: true,
-        showLegend: false,
-        showTitle: false
-      });
-
-      // Slides 5-9: Quality Line Charts
-      const monthsArr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const mkLineSlide = (title, sub, val, minV, maxV) => {
-        const sl = pptx.addSlide();
-        addHeader(sl, title, sub);
-        sl.addChart(pptx.ChartType.line, [{
-          name: title,
-          labels: monthsArr,
-          values: monthsArr.map(() => val)
-        }], {
-          x: 0.9, y: 1.9, w: 11.5, h: 4.7,
-          chartColors: [GREEN],
-          showLegend: false,
-          lineDataSymbol: "circle",
-          valAxisMinVal: minV,
-          valAxisMaxVal: maxV
-        });
-      };
-      mkLineSlide("ON TIME SHIPMENT", `On time shipment target ≥99% · current ${cfg.onTime}%`, cfg.onTime, 98, 101);
-      mkLineSlide("CORRECT ORDER DISPATCH", `Correct order dispatch target ≥99% · current ${cfg.correctOrder}%`, cfg.correctOrder, 98, 101);
-      mkLineSlide("SOP COMPLIANCE DEVIATIONS", `SOP compliance deviations target ≤5 · current ${cfg.sopDev}`, cfg.sopDev, 0, Math.max(6, Number(cfg.sopDev) + 1));
-      mkLineSlide("LOCATION ACCURACY", `Location accuracy target ≥99% · current ${cfg.locAcc}%`, cfg.locAcc, 98, 101);
-      mkLineSlide("CUSTOMER COMPLAINTS", `Customer complaints target 0 · current ${cfg.complaints}`, cfg.complaints, 0, Math.max(3, Number(cfg.complaints) + 1));
-
-      // Slide 10: IT Challenges
-      const s10 = pptx.addSlide();
-      addHeader(s10, "CHALLENGES & REQUIRED SUPPORT", "IT Systems");
-      s10.addText("OPERATIONAL CONSTRAINTS", { x: 0.6, y: 1.75, w: 5.5, h: 0.35, fontSize: 15, bold: true, color: ORANGE });
-      s10.addText("STRATEGIC IT REQUESTS", { x: 6.9, y: 1.75, w: 5.5, h: 0.35, fontSize: 15, bold: true, color: NAVY });
-      const box10 = (x, y, col, ttl, body) => {
-        s10.addShape(pptx.ShapeType.rect, { x, y, w: 5.8, h: 1.55, fill: { color: LIGHT } });
-        s10.addShape(pptx.ShapeType.rect, { x, y, w: 0.08, h: 1.55, fill: { color: col } });
-        s10.addText(ttl, { x: x + 0.25, y: y + 0.2, w: 5.3, h: 0.35, fontSize: 14, bold: true, color: NAVY });
-        s10.addText(body, { x: x + 0.25, y: y + 0.62, w: 5.3, h: 0.8, fontSize: 12.5, color: SLATE });
-      };
-      box10(0.6, 2.25, ORANGE, "System Selection", cfg.itConst1 || "-");
-      box10(0.6, 4.15, ORANGE, "Network Connectivity", cfg.itConst2 || "-");
-      box10(6.9, 2.25, NAVY, "Request 1", cfg.itReq1 || "-");
-      box10(6.9, 4.15, NAVY, "Request 2", cfg.itReq2 || "-");
-
-      // Slide 11: Equipment & Infrastructure Support (4 columns)
-      const s11 = pptx.addSlide();
-      addHeader(s11, "EQUIPMENT & INFRASTRUCTURE SUPPORT", "");
-      const sups = [
-        [1, cfg.sup1Title, cfg.sup1Body],
-        [2, cfg.sup2Title, cfg.sup2Body],
-        [3, cfg.sup3Title, cfg.sup3Body],
-        [4, cfg.sup4Title, cfg.sup4Body]
-      ];
-      sups.forEach(([num, ttl, bdy], i) => {
-        const x = 0.6 + i * 3.08;
-        s11.addShape(pptx.ShapeType.rect, { x, y: 1.75, w: 2.9, h: 5.05, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
-        s11.addShape(pptx.ShapeType.rect, { x, y: 1.75, w: 2.9, h: 0.95, fill: { color: NAVY } });
-        s11.addShape(pptx.ShapeType.rect, { x: x + 0.14, y: 1.98, w: 0.45, h: 0.45, fill: { color: GOLD } });
-        s11.addText(String(num), { x: x + 0.14, y: 1.98, w: 0.45, h: 0.45, fontSize: 13, bold: true, color: NAVY, align: "center", valign: "middle" });
-        s11.addText(ttl || "", { x: x + 0.68, y: 1.88, w: 2.1, h: 0.65, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
-        s11.addText(bdy || "", { x: x + 0.18, y: 2.9, w: 2.54, h: 3.6, fontSize: 12, color: SLATE, valign: "top" });
-      });
-
-      // Slide 12: HR Challenges
-      const s12 = pptx.addSlide();
-      addHeader(s12, "OPERATIONAL & HR CHALLENGES", "");
-      s12.addShape(pptx.ShapeType.rect, { x: 3.1, y: 2.0, w: 7.1, h: 3.6, fill: { color: LIGHT } });
-      s12.addShape(pptx.ShapeType.rect, { x: 3.1, y: 2.0, w: 0.1, h: 3.6, fill: { color: NAVY } });
-      s12.addText("HUMAN RESOURCES", { x: 3.5, y: 2.35, w: 6.3, h: 0.45, fontSize: 20, bold: true, color: NAVY, align: "center" });
-      s12.addText("HR Recruitment", { x: 3.5, y: 2.95, w: 6.3, h: 0.35, fontSize: 14, bold: true, color: SLATE, align: "center" });
-      s12.addText(cfg.hrBody || "-", { x: 3.7, y: 3.55, w: 5.9, h: 1.6, fontSize: 13.5, color: SLATE, align: "center" });
-
-      // Slide 13: HSE Update
-      const s13 = pptx.addSlide();
-      addHeader(s13, "HSE UPDATE: GEMBA WALK OBSERVATIONS", "");
-      s13.addText("KEY SAFETY OBSERVATIONS", { x: 0.6, y: 1.65, w: 6, h: 0.35, fontSize: 15, bold: true, color: NAVY });
-      [cfg.hseObs1, cfg.hseObs2].forEach((obs, i) => {
-        const y = 2.15 + i * 1.25;
-        s13.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 12.1, h: 1.05, fill: { color: LIGHT } });
-        s13.addShape(pptx.ShapeType.rect, { x: 0.6, y, w: 0.08, h: 1.05, fill: { color: GOLD } });
-        s13.addText(obs || "No additional safety observation reported.", { x: 0.9, y: y + 0.2, w: 11.5, h: 0.65, fontSize: 13.5, bold: i === 0, color: SLATE, valign: "middle" });
-      });
-      s13.addText("REQUIRED ACTIONS", { x: 0.6, y: 4.85, w: 6, h: 0.35, fontSize: 15, bold: true, color: NAVY });
-      s13.addShape(pptx.ShapeType.rect, { x: 0.6, y: 5.3, w: 12.1, h: 1.45, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
-      s13.addShape(pptx.ShapeType.rect, { x: 0.6, y: 5.3, w: 12.1, h: 0.1, fill: { color: GOLD } });
-      s13.addText(cfg.hseAct || "-", { x: 0.9, y: 5.55, w: 11.5, h: 0.95, fontSize: 13.5, bold: true, color: SLATE, valign: "middle" });
-
-      // Slide 14: Strategic Projects
-      const s14 = pptx.addSlide();
-      addHeader(s14, "STRATEGIC PROJECTS & CRITICAL ACTIONS", "");
-      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.75, w: 12.1, h: 1.6, fill: { color: LIGHT } });
-      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.75, w: 0.08, h: 1.6, fill: { color: "64748B" } });
-      s14.addText("CURRENT STATUS", { x: 0.95, y: 1.95, w: 5, h: 0.3, fontSize: 13, bold: true, color: "64748B" });
-      s14.addText(cfg.projStatus || "-", { x: 0.95, y: 2.35, w: 11.4, h: 0.8, fontSize: 13.5, color: SLATE });
-      s14.addText("ACTION REQUIRED", { x: 0.6, y: 3.7, w: 5, h: 0.35, fontSize: 15, bold: true, color: NAVY });
-      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 12.1, h: 2.3, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 1.5 } });
-      s14.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 12.1, h: 0.1, fill: { color: GOLD } });
-      s14.addText(cfg.projActions || "-", { x: 0.95, y: 4.45, w: 11.4, h: 1.8, fontSize: 13.5, bold: true, color: SLATE, valign: "middle" });
-
-      // Slide 14b: Repair, Cleaning & Reefer PTI Overview (auto-linked from uploaded sheets)
-      try {
-        const sRcp = pptx.addSlide();
-        sRcp.background = { color: "FFFFFF" };
-        sRcp.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.333, h: 0.95, fill: { color: NAVY } });
-        sRcp.addShape(pptx.ShapeType.rect, { x: 0, y: 0.95, w: 13.333, h: 0.08, fill: { color: GOLD } });
-        sRcp.addText(`REPAIR, CLEANING & REEFER PTI — ${m.mode === "overall" ? "OVERALL" : m.ym}`, { x: 0.6, y: 0.2, w: 12.1, h: 0.55, fontSize: 20, bold: true, color: "FFFFFF", valign: "middle" });
-
-        const _pInScope = (d) => {
-          if (m.mode === "overall") return true;
-          const iso = (typeof _rpIsoDate === "function") ? _rpIsoDate(d) : "";
-          return Boolean(iso && iso.slice(0, 7) === m.ym);
+        let _slideNum = 0;
+        const addDarkBackdrop = (slide, withArcs = true) => {
+          slide.background = { color: NAVY };
+          try { slide.addImage({ data: DPW_TPL_DARK_BG, x: 0, y: 0, w: 13.333, h: 7.5 }); } catch (e) {}
+          if (withArcs) {
+            try { slide.addImage({ data: DPW_TPL_ARCS_DARK, x: 0, y: 0, w: 13.333, h: 7.5 }); } catch (e) {}
+          }
         };
-        const allRp = (typeof rpRows !== "undefined" ? rpRows : []);
-        const allCl = (typeof rpCleanRows !== "undefined" ? rpCleanRows : []);
-        const allRf = (typeof dpxRf !== "undefined" && dpxRf.stock ? dpxRf.stock : []);
 
-        const rpRepaired = allRp.filter(x => x.st === "r" && _pInScope(x.rp || x.gi));
-        const rpWait = allRp.filter(x => x.st === "w").length;
-        const rpAppr = allRp.filter(x => x.st === "a").length;
-        const clDone = allCl.filter(x => x.st === "d" && _pInScope(x.cd || x.gi)).length;
-        const rfPass = allRf.filter(x => x.pass === "PASS").length;
-        const rfFail = allRf.filter(x => x.pass === "FAIL").length;
+        const addFooter = (slide, dark = false, customLeftX = null) => {
+          _slideNum++;
+          const fx = customLeftX !== null ? customLeftX : (dark ? 0.65 : 0.62);
+          if (dark) {
+            slide.addShape(pptx.ShapeType.rect, { x: fx, y: 7.02, w: 12.68 - fx, h: 0.012, fill: { color: "3D3570" } });
+            slide.addText("Private & Confidential  |  DP World Sokhna Logistics Park", { x: fx, y: 7.08, w: 9.2, h: 0.28, fontSize: 8.5, color: "A8A3C7", fontFace: FONT_B });
+            slide.addText(String(_slideNum).padStart(2, "0"), { x: 12.15, y: 7.08, w: 0.6, h: 0.28, fontSize: 9, bold: true, color: MINT, align: "right", fontFace: FONT_H });
+          } else {
+            slide.addShape(pptx.ShapeType.rect, { x: fx, y: 7.04, w: 12.73 - fx, h: 0.012, fill: { color: BORDER } });
+            slide.addText("Private & Confidential  |  DP World Sokhna Logistics Park", { x: fx, y: 7.1, w: 9.0, h: 0.28, fontSize: 8.5, color: MUTED, fontFace: FONT_B });
+            slide.addText(String(_slideNum).padStart(2, "0"), { x: 12.15, y: 7.1, w: 0.6, h: 0.28, fontSize: 9, bold: true, color: NAVY, align: "right", fontFace: FONT_H });
+          }
+        };
 
-        const kpiCards = [
-          { lbl: "REPAIRED (PERIOD)", val: String(rpRepaired.length), col: "15803D" },
-          { lbl: "WAITING REPAIR", val: String(rpWait), col: "0070C0" },
-          { lbl: "APPROVED", val: String(rpAppr), col: "D97706" },
-          { lbl: "CLEANING DONE", val: String(clDone), col: "0284C7" },
-          { lbl: "REEFER STOCK", val: String(allRf.length), col: NAVY },
-          { lbl: "PTI PASS / FAIL", val: `${rfPass} / ${rfFail}`, col: rfFail > 0 ? "DC2626" : "15803D" }
+        const addTemplateHeader = (slide, title, subtitle, kicker = "", withArcs = true) => {
+          slide.background = { color: "FFFFFF" };
+          if (withArcs) {
+            try { slide.addImage({ data: DPW_TPL_ARCS_LIGHT, x: 0, y: 0, w: 13.333, h: 7.5 }); } catch (e) {}
+          }
+          // Exact company template left vertical gradient rail (image13.jpeg)
+          try { slide.addImage({ data: DPW_TPL_RAIL, x: 0, y: 0, w: 0.22, h: 7.5 }); } catch (e) {
+            slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.22, h: 7.5, fill: { color: NAVY } });
+          }
+          // Subtle top-right DP World logo
+          try { slide.addImage({ data: DPW_LOGO_DATA_URI, x: 11.35, y: 0.28, w: 1.42, h: 0.31 }); } catch (e) {}
+          if (kicker) {
+            slide.addText(kicker.toUpperCase(), { x: 0.62, y: 0.26, w: 9.5, h: 0.24, fontSize: 9.5, bold: true, color: PINK, charSpacing: 1.5, fontFace: FONT_H });
+          }
+          slide.addText(title, { x: 0.62, y: kicker ? 0.48 : 0.34, w: 10.5, h: 0.56, fontSize: 24, bold: true, color: NAVY, fontFace: FONT_H });
+          if (subtitle) {
+            slide.addText(subtitle, { x: 0.62, y: kicker ? 1.0 : 0.9, w: 10.6, h: 0.3, fontSize: 12, color: MUTED, fontFace: FONT_B });
+          }
+          const ruleY = subtitle ? (kicker ? 1.36 : 1.28) : (kicker ? 1.12 : 1.0);
+          slide.addShape(pptx.ShapeType.rect, { x: 0.62, y: ruleY, w: 1.2, h: 0.045, fill: { color: PINK } });
+          slide.addShape(pptx.ShapeType.rect, { x: 1.82, y: ruleY + 0.015, w: 10.91, h: 0.015, fill: { color: BORDER } });
+          addFooter(slide, false);
+        };
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 1: COVER (Matches Company Template Slide 6 / 8)
+        // ══════════════════════════════════════════════════════════════
+        const s1 = pptx.addSlide();
+        addDarkBackdrop(s1, true);
+        // Subtle glowing orbital ring accent behind emblem
+        s1.addShape(pptx.ShapeType.ellipse, { x: 4.17, y: 0.45, w: 5.0, h: 5.0, fill: { type: "none" }, line: { color: "322B6B", width: 1.0 } });
+        // Real transparent white DP World logo (NO white rectangle box!)
+        try {
+          s1.addImage({ data: DPW_TPL_LOGO_WHITE, x: 5.31, y: 1.05, w: 2.71, h: 1.67 });
+        } catch (e) {
+          try { s1.addImage({ data: DPW_LOGO_DATA_URI, x: 5.15, y: 1.5, w: 3.0, h: 0.66 }); } catch (e2) {}
+        }
+        s1.addText(reportKind, { x: 1.0, y: 3.05, w: 11.333, h: 0.36, fontSize: 13.5, bold: true, color: MINT, align: "center", charSpacing: 3, fontFace: FONT_H });
+        s1.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 3.52, w: 11.733, h: 0.95, fontSize: 40, bold: true, color: "FFFFFF", align: "center", fontFace: FONT_H });
+        s1.addShape(pptx.ShapeType.rect, { x: 5.87, y: 4.62, w: 1.6, h: 0.05, fill: { color: PINK } });
+        s1.addShape(pptx.ShapeType.roundRect, { x: 5.02, y: 4.92, w: 3.3, h: 0.5, rectRadius: 0.25, fill: { color: PINK } });
+        s1.addText(periodLbl, { x: 5.02, y: 4.92, w: 3.3, h: 0.5, fontSize: 13.5, bold: true, color: "FFFFFF", align: "center", valign: "middle", charSpacing: 1, fontFace: FONT_H });
+        s1.addText("Prepared by: Operations Department  |  Empty Container Yard", { x: 1.0, y: 5.72, w: 11.333, h: 0.35, fontSize: 12, color: "CBD5E1", align: "center", fontFace: FONT_B });
+        addFooter(s1, true);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 2: MEETING AGENDA (Matches Company Template Slide 2 + 19)
+        // Clean editorial 2-column hairline index — zero boxy cards!
+        // ══════════════════════════════════════════════════════════════
+        const s2 = pptx.addSlide();
+        addTemplateHeader(s2, "MEETING AGENDA", "Please select the section to review", "Contents", true);
+        s2.addText("CORE OPERATIONS", { x: 0.62, y: 1.68, w: 5.6, h: 0.3, fontSize: 11.5, bold: true, color: BLUE, charSpacing: 1.5, fontFace: FONT_H });
+        s2.addText("HIGHLIGHTS & GOVERNANCE", { x: 7.05, y: 1.68, w: 5.6, h: 0.3, fontSize: 11.5, bold: true, color: PINK, charSpacing: 1.5, fontFace: FONT_H });
+        // Vertical center hairline divider
+        s2.addShape(pptx.ShapeType.rect, { x: 6.66, y: 1.72, w: 0.015, h: 4.92, fill: { color: BORDER } });
+        const agLeft = [
+          ["01", "Primary Activities & Operational Updates", NAVY],
+          ["02", "Operational KPIs Overview", BLUE],
+          ["03", "On Time Shipment & Correct Order Dispatch", BLUE],
+          ["04", "Challenges & Required Support", PINK],
+          ["05", "HSE Update & Gemba Observations", MINT]
         ];
-        kpiCards.forEach((kc, idx) => {
-          const xPos = 0.5 + idx * 2.08;
-          sRcp.addShape(pptx.ShapeType.rect, { x: xPos, y: 1.3, w: 1.92, h: 1.25, fill: { color: "F8FAFC" }, line: { color: "CBD5E1", pt: 1 } });
-          sRcp.addShape(pptx.ShapeType.rect, { x: xPos, y: 1.3, w: 1.92, h: 0.08, fill: { color: kc.col } });
-          sRcp.addText(kc.val, { x: xPos, y: 1.52, w: 1.92, h: 0.58, fontSize: 24, bold: true, color: kc.col, align: "center", valign: "middle" });
-          sRcp.addText(kc.lbl, { x: xPos + 0.05, y: 2.12, w: 1.82, h: 0.34, fontSize: 8.5, bold: true, color: SLATE, align: "center", valign: "middle" });
+        agLeft.forEach(([num, label, col], idx) => {
+          const ry = 2.18 + idx * 0.9;
+          s2.addShape(pptx.ShapeType.ellipse, { x: 0.62, y: ry + 0.06, w: 0.56, h: 0.56, fill: { color: col } });
+          s2.addText(num, { x: 0.62, y: ry + 0.06, w: 0.56, h: 0.56, fontSize: 12.5, bold: true, color: col === MINT ? NAVY : "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+          s2.addText(label, { x: 1.38, y: ry + 0.04, w: 4.95, h: 0.6, fontSize: 14, bold: true, color: SLATE, valign: "middle", fontFace: FONT_B });
+          if (idx < agLeft.length - 1) {
+            s2.addShape(pptx.ShapeType.rect, { x: 0.62, y: ry + 0.78, w: 5.68, h: 0.012, fill: { color: BORDER } });
+          }
+        });
+        const agRight = [
+          ["06", "Strategic Projects & Critical Actions", PINK],
+          ["07", "Repair, Cleaning & Reefer PTI", GOLD],
+          ["08", "Individual Updates & Q&A", NAVY]
+        ];
+        agRight.forEach(([num, label, col], idx) => {
+          const ry = 2.18 + idx * 1.15;
+          s2.addShape(pptx.ShapeType.ellipse, { x: 7.05, y: ry + 0.1, w: 0.62, h: 0.62, fill: { color: col } });
+          s2.addText(num, { x: 7.05, y: ry + 0.1, w: 0.62, h: 0.62, fontSize: 13.5, bold: true, color: col === GOLD ? NAVY : "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+          s2.addText(label, { x: 7.88, y: ry + 0.06, w: 4.85, h: 0.7, fontSize: 15, bold: true, color: SLATE, valign: "middle", fontFace: FONT_B });
+          if (idx < agRight.length - 1) {
+            s2.addShape(pptx.ShapeType.rect, { x: 7.05, y: ry + 0.96, w: 5.68, h: 0.012, fill: { color: BORDER } });
+          }
         });
 
-        // Top Agencies Table (Repaired Containers in selected period)
-        const agMap = {};
-        rpRepaired.forEach(x => {
-          const k = x.ag || "-";
-          if (!agMap[k]) agMap[k] = { name: k, n20: 0, n40: 0, tot: 0, teu: 0 };
-          const o = agMap[k];
-          o.tot++;
-          const si = (typeof _dpwBuildSizeInfo === "function") ? _dpwBuildSizeInfo(x.iso) : { is20: /^2/.test(x.iso || ""), teu: /^2/.test(x.iso || "") ? 1 : 2 };
-          if (si.is20) o.n20++; else o.n40++;
-          o.teu += si.teu;
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 3: OPERATIONAL KPIs OVERVIEW (Matches Template Slide 15!)
+        // Dramatic dark orbital center emblem + 4 left KPIs + 4 right KPIs
+        // ══════════════════════════════════════════════════════════════
+        const s3 = pptx.addSlide();
+        addDarkBackdrop(s3, true);
+        // Subtle top kicker
+        s3.addText("PERFORMANCE SNAPSHOT  ·  CORE & QUALITY METRICS", { x: 0.65, y: 0.3, w: 12.0, h: 0.28, fontSize: 9.5, bold: true, color: MINT, align: "center", charSpacing: 2, fontFace: FONT_H });
+
+        // Concentric orbital rings in center
+        s3.addShape(pptx.ShapeType.ellipse, { x: 4.56, y: 1.56, w: 4.21, h: 4.21, fill: { type: "none" }, line: { color: "3A3478", width: 1.25 } });
+        s3.addShape(pptx.ShapeType.ellipse, { x: 4.88, y: 1.88, w: 3.57, h: 3.57, fill: { type: "none" }, line: { color: PINK, width: 2.0 } });
+        s3.addShape(pptx.ShapeType.ellipse, { x: 5.04, y: 2.04, w: 3.25, h: 3.25, fill: { color: NAVY }, line: { color: MINT, width: 1.25 } });
+        s3.addText(m.mode === "overall" ? "OVERALL\nOPERATIONAL\nKPIs" : "MONTHLY\nOPERATIONAL\nKPIs", { x: 5.14, y: 2.52, w: 3.05, h: 1.55, fontSize: 19, bold: true, color: "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H, lineSpacingMultiple: 1.1 });
+        s3.addShape(pptx.ShapeType.rect, { x: 6.17, y: 4.12, w: 1.0, h: 0.04, fill: { color: PINK } });
+        s3.addText(periodLbl, { x: 5.2, y: 4.26, w: 2.93, h: 0.34, fontSize: 12, bold: true, color: MINT, align: "center", charSpacing: 1, fontFace: FONT_H });
+
+        const leftKpis = [
+          ["CONTAINER MOVEMENTS", `${m.movBox.toLocaleString()}`, `${m.movTeu.toLocaleString()} TEU · Maximize Efficiency`, MINT],
+          ["CURRENT INVENTORY", `${m.stkTeu.toLocaleString()} TEU`, "On Yard · Optimal Storage", BLUE],
+          ["YARD UTILIZATION", `${m.utilPct.toFixed(2)}%`, "Target: < 70%", GOLD],
+          ["MAINTENANCE", `${cfg.repairs} Repairs`, `+${cfg.washing} Wash | +${m.photos} Photos | +${cfg.pti} PTI`, PINK]
+        ];
+        leftKpis.forEach(([lbl, val, sub, col], i) => {
+          const ky = 1.02 + i * 1.46;
+          s3.addShape(pptx.ShapeType.rect, { x: 4.24, y: ky + 0.14, w: 0.06, h: 0.88, fill: { color: col } });
+          s3.addText(lbl, { x: 0.55, y: ky + 0.02, w: 3.56, h: 0.24, fontSize: 9.2, bold: true, color: col, align: "right", charSpacing: 1, fontFace: FONT_H });
+          s3.addText(val, { x: 0.55, y: ky + 0.24, w: 3.56, h: 0.52, fontSize: 24, bold: true, color: "FFFFFF", align: "right", fontFace: FONT_H });
+          s3.addText(sub, { x: 0.55, y: ky + 0.78, w: 3.56, h: 0.26, fontSize: 9.2, color: "CBD5E1", align: "right", fontFace: FONT_B });
+          if (i < leftKpis.length - 1) {
+            s3.addShape(pptx.ShapeType.rect, { x: 0.85, y: ky + 1.24, w: 3.26, h: 0.012, fill: { color: DARK_LINE } });
+          }
         });
-        const topAg = Object.values(agMap).sort((a, b) => b.tot - a.tot).slice(0, 8);
-        if (topAg.length) {
-          const tRows = [
-            [{ text: "#", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } },
-             { text: "Agency (Repaired)", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } },
-             { text: "20'", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } },
-             { text: "40'", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } },
-             { text: "BOX", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } },
-             { text: "TEU", options: { bold: true, fill: "00B0F0", color: "FFFFFF" } }]
+
+        const rightKpis = [
+          ["ON TIME SHIPMENT", `${cfg.onTime}%`, "Target: ≥ 99% · ON TRACK", MINT],
+          ["LOCATION ACCURACY", `${cfg.locAcc}%`, "Target: ≥ 99% · ON TRACK", MINT],
+          ["SOP DEVIATIONS", `${cfg.sopDev}`, "Target: ≤ 5 · ON TRACK", BLUE],
+          ["CUSTOMER COMPLAINTS", `${cfg.complaints}`, "Target: 0 · ON TRACK", PINK]
+        ];
+        rightKpis.forEach(([lbl, val, sub, col], i) => {
+          const ky = 1.02 + i * 1.46;
+          s3.addShape(pptx.ShapeType.rect, { x: 9.03, y: ky + 0.14, w: 0.06, h: 0.88, fill: { color: col } });
+          s3.addText(lbl, { x: 9.22, y: ky + 0.02, w: 3.56, h: 0.24, fontSize: 9.2, bold: true, color: col, align: "left", charSpacing: 1, fontFace: FONT_H });
+          s3.addText(val, { x: 9.22, y: ky + 0.24, w: 3.56, h: 0.52, fontSize: 24, bold: true, color: "FFFFFF", align: "left", fontFace: FONT_H });
+          s3.addText(sub, { x: 9.22, y: ky + 0.78, w: 3.56, h: 0.26, fontSize: 9.2, color: "CBD5E1", align: "left", fontFace: FONT_B });
+          if (i < rightKpis.length - 1) {
+            s3.addShape(pptx.ShapeType.rect, { x: 9.22, y: ky + 1.24, w: 3.26, h: 0.012, fill: { color: DARK_LINE } });
+          }
+        });
+        addFooter(s3, true);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 4: PRIMARY ACTIVITIES & BAR CHART (Matches Template Slide 83!)
+        // Left full-height dark purple gradient panel + Right clean white chart canvas
+        // ══════════════════════════════════════════════════════════════
+        const s4 = pptx.addSlide();
+        s4.background = { color: "FFFFFF" };
+        try { s4.addImage({ data: DPW_TPL_PANEL_BG, x: 0, y: 0, w: 4.88, h: 7.5 }); } catch (e) {
+          s4.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 4.88, h: 7.5, fill: { color: NAVY } });
+        }
+        s4.addText("SECTION 01", { x: 0.52, y: 0.45, w: 3.8, h: 0.24, fontSize: 9.5, bold: true, color: MINT, charSpacing: 2, fontFace: FONT_H });
+        s4.addText("PRIMARY\nACTIVITIES", { x: 0.52, y: 0.72, w: 3.9, h: 0.96, fontSize: 25, bold: true, color: "FFFFFF", fontFace: FONT_H, lineSpacingMultiple: 1.05 });
+        s4.addShape(pptx.ShapeType.rect, { x: 0.52, y: 1.78, w: 1.0, h: 0.05, fill: { color: PINK } });
+        const acts = [
+          ["Container Movements", `${m.movBox.toLocaleString()} movements recorded, totaling ${m.movTeu.toLocaleString()} TEU.`, MINT],
+          ["Current Inventory", `${m.stkTeu.toLocaleString()} TEU currently on yard (${m.stkBox.toLocaleString()} BOX).`, BLUE],
+          ["Yard Utilization", `${m.utilPct.toFixed(2)}% efficiency level achieved.`, GOLD],
+          ["Maintenance", `${cfg.repairs} repairs, ${cfg.washing} washing, ${m.photos} Photography & ${cfg.pti} PTI completed.`, PINK]
+        ];
+        acts.forEach(([hd, bd, col], i) => {
+          const ay = 2.08 + i * 1.24;
+          s4.addShape(pptx.ShapeType.ellipse, { x: 0.52, y: ay + 0.08, w: 0.14, h: 0.14, fill: { color: col } });
+          s4.addText(hd, { x: 0.78, y: ay, w: 3.65, h: 0.3, fontSize: 13.5, bold: true, color: "FFFFFF", fontFace: FONT_H });
+          s4.addText(bd, { x: 0.78, y: ay + 0.32, w: 3.65, h: 0.68, fontSize: 10.8, color: "E2E8F0", fontFace: FONT_B });
+          if (i < acts.length - 1) {
+            s4.addShape(pptx.ShapeType.rect, { x: 0.52, y: ay + 1.08, w: 3.88, h: 0.012, fill: { color: "443D7E" } });
+          }
+        });
+        // Right side: crisp white canvas + DP World bar chart
+        try { s4.addImage({ data: DPW_LOGO_DATA_URI, x: 11.35, y: 0.28, w: 1.42, h: 0.31 }); } catch (e) {}
+        s4.addText("OPERATIONAL HIGHLIGHTS", { x: 5.38, y: 0.38, w: 5.5, h: 0.24, fontSize: 9.5, bold: true, color: PINK, charSpacing: 1.5, fontFace: FONT_H });
+        s4.addText("Key Operational Metrics", { x: 5.38, y: 0.62, w: 6.5, h: 0.48, fontSize: 22, bold: true, color: NAVY, fontFace: FONT_H });
+        s4.addText(`${periodLbl}  |  DPW Sokhna Logistics Park`, { x: 5.38, y: 1.1, w: 6.5, h: 0.28, fontSize: 11.5, color: MUTED, fontFace: FONT_B });
+        s4.addChart(pptx.ChartType.bar, [{
+          name: "Operational Metrics",
+          labels: ["Movements", "Inventory (TEU)", "Repairs", "Washes", "Photography", "PTI"],
+          values: [m.movBox, m.stkTeu, cfg.repairs, cfg.washing, m.photos, cfg.pti]
+        }], {
+          x: 5.32, y: 1.68, w: 7.42, h: 5.05,
+          chartColors: [NAVY, BLUE, PINK, GOLD, MINT, REDORANGE],
+          barGapWidthPct: 65,
+          showValue: true,
+          showLegend: false,
+          showTitle: false
+        });
+        addFooter(s4, false, 5.38);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDES 5-9: QUALITY TREND LINE CHARTS (Matches Template Slide 89)
+        // Frameless editorial chart + sleek accent pill badge
+        // ══════════════════════════════════════════════════════════════
+        const monthsArr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const mkLineSlide = (title, sub, val, minV, maxV, lineCol = BLUE) => {
+          const sl = pptx.addSlide();
+          addTemplateHeader(sl, title, sub, "Quality & Compliance", true);
+          sl.addShape(pptx.ShapeType.roundRect, { x: 10.62, y: 1.66, w: 2.1, h: 0.56, rectRadius: 0.28, fill: { color: lineCol } });
+          sl.addText(`Current: ${val}`, { x: 10.62, y: 1.66, w: 2.1, h: 0.56, fontSize: 12, bold: true, color: lineCol === MINT || lineCol === GOLD ? NAVY : "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+          sl.addChart(pptx.ChartType.line, [{
+            name: title,
+            labels: monthsArr,
+            values: monthsArr.map(() => val)
+          }], {
+            x: 0.68, y: 2.32, w: 12.0, h: 4.35,
+            chartColors: [lineCol],
+            showLegend: false,
+            lineSize: 3,
+            lineDataSymbol: "circle",
+            lineDataSymbolSize: 8,
+            valAxisMinVal: minV,
+            valAxisMaxVal: maxV
+          });
+        };
+        mkLineSlide("ON TIME SHIPMENT", `Target ≥99% · current ${cfg.onTime}%`, cfg.onTime, 98, 101, GREEN);
+        mkLineSlide("CORRECT ORDER DISPATCH", `Target ≥99% · current ${cfg.correctOrder}%`, cfg.correctOrder, 98, 101, BLUE);
+        mkLineSlide("SOP COMPLIANCE DEVIATIONS", `Target ≤5 · current ${cfg.sopDev}`, cfg.sopDev, 0, Math.max(6, Number(cfg.sopDev) + 1), PINK);
+        mkLineSlide("LOCATION ACCURACY", `Target ≥99% · current ${cfg.locAcc}%`, cfg.locAcc, 98, 101, NAVY);
+        mkLineSlide("CUSTOMER COMPLAINTS", `Target 0 · current ${cfg.complaints}`, cfg.complaints, 0, Math.max(3, Number(cfg.complaints) + 1), REDORANGE);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 10: IT CHALLENGES (Matches Company Template Slide 82!)
+        // Symmetric rounded pill comparison bars + central divider & nodes
+        // ══════════════════════════════════════════════════════════════
+        const s10 = pptx.addSlide();
+        addTemplateHeader(s10, "CHALLENGES & REQUIRED SUPPORT", "IT Systems & Infrastructure", "Section 04", true);
+        s10.addText("OPERATIONAL CONSTRAINTS", { x: 0.62, y: 1.72, w: 5.5, h: 0.3, fontSize: 12, bold: true, color: PINK, align: "right", charSpacing: 1.5, fontFace: FONT_H });
+        s10.addText("STRATEGIC IT REQUESTS", { x: 7.22, y: 1.72, w: 5.5, h: 0.3, fontSize: 12, bold: true, color: BLUE, align: "left", charSpacing: 1.5, fontFace: FONT_H });
+        // Central vertical spine
+        s10.addShape(pptx.ShapeType.rect, { x: 6.66, y: 1.78, w: 0.02, h: 4.82, fill: { color: BORDER } });
+        const pillRows = [
+          ["01", "System Selection", cfg.itConst1 || "-", "Request 1", cfg.itReq1 || "-", PINK, NAVY, 2.28],
+          ["02", "Network Connectivity", cfg.itConst2 || "-", "Request 2", cfg.itReq2 || "-", REDORANGE, BLUE, 4.46]
+        ];
+        pillRows.forEach(([num, lTtl, lBdy, rTtl, rBdy, lCol, rCol, py]) => {
+          // Left pill
+          s10.addShape(pptx.ShapeType.roundRect, { x: 0.62, y: py, w: 5.66, h: 1.72, rectRadius: 0.28, fill: { color: lCol } });
+          s10.addText(lTtl.toUpperCase(), { x: 0.94, y: py + 0.22, w: 5.0, h: 0.32, fontSize: 11.5, bold: true, color: "FFFFFF", align: "right", charSpacing: 1, fontFace: FONT_H });
+          s10.addText(lBdy, { x: 0.94, y: py + 0.56, w: 5.0, h: 0.96, fontSize: 12, color: "FFFFFF", align: "right", valign: "middle", fontFace: FONT_B });
+          // Right pill
+          s10.addShape(pptx.ShapeType.roundRect, { x: 7.06, y: py, w: 5.66, h: 1.72, rectRadius: 0.28, fill: { color: rCol } });
+          s10.addText(rTtl.toUpperCase(), { x: 7.38, y: py + 0.22, w: 5.0, h: 0.32, fontSize: 11.5, bold: true, color: MINT, align: "left", charSpacing: 1, fontFace: FONT_H });
+          s10.addText(rBdy, { x: 7.38, y: py + 0.56, w: 5.0, h: 0.96, fontSize: 12, color: "FFFFFF", align: "left", valign: "middle", fontFace: FONT_B });
+          // Center circular node badge
+          s10.addShape(pptx.ShapeType.ellipse, { x: 6.32, y: py + 0.51, w: 0.7, h: 0.7, fill: { color: "FFFFFF" }, line: { color: NAVY, width: 2.25 } });
+          s10.addText(num, { x: 6.32, y: py + 0.51, w: 0.7, h: 0.7, fontSize: 13.5, bold: true, color: NAVY, align: "center", valign: "middle", fontFace: FONT_H });
+        });
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 11: EQUIPMENT & INFRASTRUCTURE SUPPORT (Template Slide 99!)
+        // 4 bold full-bleed vertical DP World color-block pillars
+        // ══════════════════════════════════════════════════════════════
+        const s11 = pptx.addSlide();
+        addTemplateHeader(s11, "EQUIPMENT & INFRASTRUCTURE SUPPORT", "Key operational readiness requests", "Section 04", false);
+        const sups = [
+          ["01", cfg.sup1Title, cfg.sup1Body, BLUE],
+          ["02", cfg.sup2Title, cfg.sup2Body, PINK],
+          ["03", cfg.sup3Title, cfg.sup3Body, NAVY],
+          ["04", cfg.sup4Title, cfg.sup4Body, REDORANGE]
+        ];
+        sups.forEach(([num, ttl, bdy, col], i) => {
+          const px = 0.62 + i * 3.06;
+          s11.addShape(pptx.ShapeType.rect, { x: px, y: 1.68, w: 2.94, h: 5.1, fill: { color: col } });
+          s11.addText(num, { x: px + 0.24, y: 1.92, w: 2.46, h: 0.76, fontSize: 38, bold: true, color: "FFFFFF", transparency: 25, fontFace: FONT_H });
+          s11.addShape(pptx.ShapeType.rect, { x: px + 0.24, y: 2.78, w: 0.85, h: 0.045, fill: { color: col === PINK ? "FFFFFF" : MINT } });
+          s11.addText((ttl || "").toUpperCase(), { x: px + 0.24, y: 2.98, w: 2.46, h: 0.82, fontSize: 12.5, bold: true, color: "FFFFFF", valign: "top", fontFace: FONT_H });
+          s11.addText(bdy || "", { x: px + 0.24, y: 3.88, w: 2.46, h: 2.65, fontSize: 11.2, color: "F1F5F9", valign: "top", fontFace: FONT_B });
+        });
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 12: HR CHALLENGES (Matches Company Template Slide 123!)
+        // Dark executive statement / quote slide with oversized quote marks
+        // ══════════════════════════════════════════════════════════════
+        const s12 = pptx.addSlide();
+        addDarkBackdrop(s12, true);
+        s12.addShape(pptx.ShapeType.rect, { x: 0.65, y: 1.6, w: 0.1, h: 4.3, fill: { color: PINK } });
+        s12.addText("HUMAN RESOURCES  ·  STAFFING READINESS", { x: 1.05, y: 1.62, w: 10.5, h: 0.34, fontSize: 11.5, bold: true, color: MINT, charSpacing: 2.5, fontFace: FONT_H });
+        s12.addText("“", { x: 0.95, y: 2.02, w: 1.1, h: 1.1, fontSize: 82, bold: true, color: PINK, fontFace: "Georgia" });
+        s12.addText(cfg.hrBody || "No critical HR challenges reported for this period.", { x: 1.85, y: 2.65, w: 9.7, h: 2.45, fontSize: 22, bold: true, color: "FFFFFF", valign: "middle", lineSpacingMultiple: 1.25, fontFace: FONT_B });
+        s12.addText("”", { x: 11.35, y: 4.7, w: 1.1, h: 1.0, fontSize: 82, bold: true, color: MINT, align: "right", fontFace: "Georgia" });
+        s12.addText("OPERATIONAL & HR CHALLENGES  |  RECRUITMENT UPDATE", { x: 1.05, y: 5.55, w: 9.0, h: 0.34, fontSize: 10.5, color: "CBD5E1", charSpacing: 1.5, fontFace: FONT_H });
+        addFooter(s12, true);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 13: HSE UPDATE (Matches Company Template Slide 91!)
+        // Iconic concentric DP World rings on left + 3 hairline numbered rows on right
+        // ══════════════════════════════════════════════════════════════
+        const s13 = pptx.addSlide();
+        addTemplateHeader(s13, "HSE UPDATE: GEMBA WALK", "Safety observations & required actions", "Section 05", true);
+        // Concentric rings emblem on left
+        s13.addShape(pptx.ShapeType.ellipse, { x: 0.95, y: 2.02, w: 4.25, h: 4.25, fill: { color: MINT } });
+        s13.addShape(pptx.ShapeType.ellipse, { x: 1.38, y: 2.45, w: 3.39, h: 3.39, fill: { color: PINK } });
+        s13.addShape(pptx.ShapeType.ellipse, { x: 1.82, y: 2.89, w: 2.51, h: 2.51, fill: { color: BLUE } });
+        s13.addShape(pptx.ShapeType.ellipse, { x: 2.22, y: 3.29, w: 1.71, h: 1.71, fill: { color: NAVY } });
+        s13.addText("HSE\nGEMBA\nWALK", { x: 2.22, y: 3.29, w: 1.71, h: 1.71, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+        // 3 stacked numbered rows on right
+        const hseRows = [
+          ["01", "SAFETY OBSERVATION 1", cfg.hseObs1 || "No additional safety observation reported.", GOLD],
+          ["02", "SAFETY OBSERVATION 2", cfg.hseObs2 || "No additional safety observation reported.", PINK],
+          ["03", "REQUIRED ACTIONS", cfg.hseAct || "-", MINT]
+        ];
+        hseRows.forEach(([num, ttl, bdy, col], i) => {
+          const ry = 2.08 + i * 1.56;
+          s13.addShape(pptx.ShapeType.ellipse, { x: 5.85, y: ry + 0.08, w: 0.64, h: 0.64, fill: { color: col } });
+          s13.addText(num, { x: 5.85, y: ry + 0.08, w: 0.64, h: 0.64, fontSize: 13.5, bold: true, color: col === MINT || col === GOLD ? NAVY : "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+          s13.addText(ttl, { x: 6.72, y: ry, w: 6.0, h: 0.28, fontSize: 10.5, bold: true, color: col === MINT ? GREEN : (col === GOLD ? "B45309" : col), charSpacing: 1.2, fontFace: FONT_H });
+          s13.addText(bdy, { x: 6.72, y: ry + 0.3, w: 6.0, h: 0.96, fontSize: 12.5, bold: i === 2, color: SLATE, valign: "top", fontFace: FONT_B });
+          if (i < hseRows.length - 1) {
+            s13.addShape(pptx.ShapeType.rect, { x: 5.85, y: ry + 1.38, w: 6.88, h: 0.015, fill: { color: BORDER } });
+          }
+        });
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 14: STRATEGIC PROJECTS (Matches Company Template Slide 104!)
+        // Left connected circular nodes + dramatic full-height dark right panel
+        // ══════════════════════════════════════════════════════════════
+        const s14 = pptx.addSlide();
+        s14.background = { color: "FFFFFF" };
+        try { s14.addImage({ data: DPW_TPL_RAIL, x: 0, y: 0, w: 0.22, h: 7.5 }); } catch (e) {}
+        // Full-height dark right panel
+        try { s14.addImage({ data: DPW_TPL_DARK_BG, x: 5.75, y: 0, w: 7.583, h: 7.5 }); } catch (e) {
+          s14.addShape(pptx.ShapeType.rect, { x: 5.75, y: 0, w: 7.583, h: 7.5, fill: { color: NAVY } });
+        }
+        s14.addText("SECTION 06", { x: 0.62, y: 0.38, w: 4.5, h: 0.24, fontSize: 9.5, bold: true, color: PINK, charSpacing: 1.5, fontFace: FONT_H });
+        s14.addText("STRATEGIC\nPROJECTS &\nACTIONS", { x: 0.62, y: 0.68, w: 4.6, h: 1.55, fontSize: 27, bold: true, color: NAVY, fontFace: FONT_H, lineSpacingMultiple: 1.05 });
+        s14.addText("Critical initiatives tracking", { x: 0.62, y: 2.3, w: 4.5, h: 0.3, fontSize: 12, color: MUTED, fontFace: FONT_B });
+
+        // Node 01 connector
+        s14.addShape(pptx.ShapeType.rect, { x: 1.62, y: 3.38, w: 4.13, h: 0.025, fill: { color: BLUE } });
+        s14.addShape(pptx.ShapeType.ellipse, { x: 0.62, y: 2.9, w: 1.0, h: 1.0, fill: { color: BLUE } });
+        s14.addText("01", { x: 0.62, y: 2.9, w: 1.0, h: 1.0, fontSize: 20, bold: true, color: "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+        s14.addText("CURRENT STATUS", { x: 1.85, y: 3.04, w: 3.5, h: 0.28, fontSize: 12, bold: true, color: NAVY, charSpacing: 1, fontFace: FONT_H });
+        s14.addText("Live project progress", { x: 1.85, y: 3.44, w: 3.5, h: 0.26, fontSize: 10.5, color: MUTED, fontFace: FONT_B });
+
+        // Node 02 connector
+        s14.addShape(pptx.ShapeType.rect, { x: 1.62, y: 5.38, w: 4.13, h: 0.025, fill: { color: PINK } });
+        s14.addShape(pptx.ShapeType.ellipse, { x: 0.62, y: 4.9, w: 1.0, h: 1.0, fill: { color: PINK } });
+        s14.addText("02", { x: 0.62, y: 4.9, w: 1.0, h: 1.0, fontSize: 20, bold: true, color: "FFFFFF", align: "center", valign: "middle", fontFace: FONT_H });
+        s14.addText("ACTION REQUIRED", { x: 1.85, y: 5.04, w: 3.5, h: 0.28, fontSize: 12, bold: true, color: NAVY, charSpacing: 1, fontFace: FONT_H });
+        s14.addText("Priority next steps", { x: 1.85, y: 5.44, w: 3.5, h: 0.26, fontSize: 10.5, color: MUTED, fontFace: FONT_B });
+
+        // Content inside dark right panel
+        s14.addText("01  ·  CURRENT STATUS", { x: 6.32, y: 1.48, w: 6.3, h: 0.34, fontSize: 12, bold: true, color: MINT, charSpacing: 1.5, fontFace: FONT_H });
+        s14.addText(cfg.projStatus || "-", { x: 6.32, y: 1.94, w: 6.35, h: 1.55, fontSize: 14.5, color: "FFFFFF", valign: "top", fontFace: FONT_B, lineSpacingMultiple: 1.25 });
+        s14.addShape(pptx.ShapeType.rect, { x: 6.32, y: 3.74, w: 6.35, h: 0.015, fill: { color: "443D7E" } });
+        s14.addText("02  ·  ACTION REQUIRED", { x: 6.32, y: 4.08, w: 6.3, h: 0.34, fontSize: 12, bold: true, color: PINK, charSpacing: 1.5, fontFace: FONT_H });
+        s14.addText(cfg.projActions || "-", { x: 6.32, y: 4.54, w: 6.35, h: 1.95, fontSize: 14.5, bold: true, color: "FFFFFF", valign: "top", fontFace: FONT_B, lineSpacingMultiple: 1.25 });
+        addFooter(s14, true, 6.32);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 14b: REPAIR, CLEANING & REEFER PTI (Template Slide 64 + 105)
+        // Minimalist 6-KPI hairline matrix + sleek DP World data table
+        // ══════════════════════════════════════════════════════════════
+        try {
+          const sRcp = pptx.addSlide();
+          addTemplateHeader(sRcp, "REPAIR, CLEANING & REEFER PTI", `${m.mode === "overall" ? "OVERALL" : m.ym} | Live uploaded sheets summary`, "Section 07", false);
+
+          const _pInScope = (d) => {
+            if (m.mode === "overall") return true;
+            const iso = (typeof _rpIsoDate === "function") ? _rpIsoDate(d) : "";
+            return Boolean(iso && iso.slice(0, 7) === m.ym);
+          };
+          const allRp = (typeof rpRows !== "undefined" ? rpRows : []);
+          const allCl = (typeof rpCleanRows !== "undefined" ? rpCleanRows : []);
+          const allRf = (typeof dpxRf !== "undefined" && dpxRf.stock ? dpxRf.stock : []);
+
+          const rpRepaired = allRp.filter(x => x.st === "r" && _pInScope(x.rp || x.gi));
+          const rpWait = allRp.filter(x => x.st === "w").length;
+          const rpAppr = allRp.filter(x => x.st === "a").length;
+          const clDone = allCl.filter(x => x.st === "d" && _pInScope(x.cd || x.gi)).length;
+          const rfPass = allRf.filter(x => x.pass === "PASS").length;
+          const rfFail = allRf.filter(x => x.pass === "FAIL").length;
+
+          const kpiCards = [
+            { lbl: "REPAIRED (PERIOD)", val: String(rpRepaired.length), col: GREEN },
+            { lbl: "WAITING REPAIR", val: String(rpWait), col: BLUE },
+            { lbl: "APPROVED", val: String(rpAppr), col: GOLD },
+            { lbl: "CLEANING DONE", val: String(clDone), col: PINK },
+            { lbl: "REEFER STOCK", val: String(allRf.length), col: NAVY },
+            { lbl: "PTI PASS / FAIL", val: `${rfPass} / ${rfFail}`, col: rfFail > 0 ? REDORANGE : GREEN }
           ];
-          topAg.forEach((r, i) => tRows.push([String(i + 1), r.name, String(r.n20), String(r.n40), String(r.tot), String(r.teu)]));
-          sRcp.addText("Top Agencies — Repaired Containers", { x: 0.5, y: 2.8, w: 12.3, h: 0.35, fontSize: 13, bold: true, color: NAVY });
-          sRcp.addTable(tRows, { x: 0.5, y: 3.2, w: 12.3, fontSize: 11, align: "center", border: { pt: 0.75, color: "CBD5E1" }, rowH: 0.38 });
-        } else {
-          sRcp.addText("No Repaired container records found for this period. Upload Repair / Cleaning / Reefer sheets to populate automatically.", { x: 0.8, y: 3.8, w: 11.7, h: 0.8, fontSize: 13, color: "64748B", align: "center", valign: "middle" });
-        }
-      } catch (pptRcpErr) {
-        console.warn("[PPT Repair/Clean/PTI Slide]", pptRcpErr);
-      }
+          // Hairline horizontal matrix container
+          sRcp.addShape(pptx.ShapeType.rect, { x: 0.62, y: 1.62, w: 12.1, h: 0.015, fill: { color: BORDER } });
+          sRcp.addShape(pptx.ShapeType.rect, { x: 0.62, y: 2.78, w: 12.1, h: 0.015, fill: { color: BORDER } });
+          kpiCards.forEach((kc, idx) => {
+            const colW = 12.1 / 6;
+            const xPos = 0.62 + idx * colW;
+            sRcp.addShape(pptx.ShapeType.rect, { x: xPos + 0.12, y: 1.62, w: colW - 0.24, h: 0.06, fill: { color: kc.col } });
+            sRcp.addText(kc.val, { x: xPos, y: 1.78, w: colW, h: 0.56, fontSize: 25, bold: true, color: kc.col === GOLD ? "B45309" : kc.col, align: "center", valign: "middle", fontFace: FONT_H });
+            sRcp.addText(kc.lbl, { x: xPos + 0.04, y: 2.34, w: colW - 0.08, h: 0.34, fontSize: 8.2, bold: true, color: SLATE, align: "center", valign: "middle", charSpacing: 0.5, fontFace: FONT_H });
+            if (idx < kpiCards.length - 1) {
+              sRcp.addShape(pptx.ShapeType.rect, { x: xPos + colW, y: 1.82, w: 0.012, h: 0.78, fill: { color: BORDER } });
+            }
+          });
 
-      // Slide 15: Thank You
-      const s15 = pptx.addSlide();
-      s15.background = { color: NAVY };
-      s15.addShape(pptx.ShapeType.ellipse, { x: 10.2, y: -1.4, w: 4.5, h: 4.5, fill: { color: "283691" } });
-      s15.addShape(pptx.ShapeType.ellipse, { x: -1.2, y: 5.5, w: 3.5, h: 3.5, fill: { color: "2D3B8E" } });
-      s15.addShape(pptx.ShapeType.rect, { x: 0, y: 7.25, w: 13.333, h: 0.25, fill: { color: GOLD } });
-      s15.addText("THANK YOU", { x: 0.8, y: 2.8, w: 11.7, h: 0.9, fontSize: 44, bold: true, color: "FFFFFF", align: "center" });
-      s15.addShape(pptx.ShapeType.rect, { x: 5.95, y: 3.85, w: 1.43, h: 0.08, fill: { color: GOLD } });
-      s15.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 4.2, w: 11.7, h: 0.45, fontSize: 16, bold: true, color: GOLD, align: "center" });
-
-      const fname = `DPW_Sokhna_${m.mode === "overall" ? "Overall" : m.ym}_Report.pptx`;
-      try {
-        let blob = await pptx.write({ outputType: "blob" });
-        if (typeof stripZipDirs === "function") {
-          blob = await stripZipDirs(blob);
+          // Top Agencies Table (Repaired Containers in selected period)
+          const agMap = {};
+          rpRepaired.forEach(x => {
+            const k = x.ag || "-";
+            if (!agMap[k]) agMap[k] = { name: k, n20: 0, n40: 0, tot: 0, teu: 0 };
+            const o = agMap[k];
+            o.tot++;
+            const si = (typeof _dpwBuildSizeInfo === "function") ? _dpwBuildSizeInfo(x.iso) : { is20: /^2/.test(x.iso || ""), teu: /^2/.test(x.iso || "") ? 1 : 2 };
+            if (si.is20) o.n20++; else o.n40++;
+            o.teu += si.teu;
+          });
+          const topAg = Object.values(agMap).sort((a, b) => b.tot - a.tot).slice(0, 8);
+          if (topAg.length) {
+            const hdrOpts = { bold: true, fill: NAVY, color: "FFFFFF", fontFace: FONT_H, fontSize: 10.5 };
+            const tRows = [
+              [{ text: "#", options: hdrOpts },
+               { text: "Agency (Repaired)", options: { ...hdrOpts, align: "left" } },
+               { text: "20'", options: hdrOpts },
+               { text: "40'", options: hdrOpts },
+               { text: "BOX", options: hdrOpts },
+               { text: "TEU", options: hdrOpts }]
+            ];
+            topAg.forEach((r, i) => {
+              const bg = i % 2 === 1 ? LIGHT : "FFFFFF";
+              tRows.push([
+                { text: String(i + 1), options: { fill: bg, color: MUTED, bold: true } },
+                { text: r.name, options: { fill: bg, color: NAVY, bold: true, align: "left" } },
+                { text: String(r.n20), options: { fill: bg, color: SLATE } },
+                { text: String(r.n40), options: { fill: bg, color: SLATE } },
+                { text: String(r.tot), options: { fill: bg, color: NAVY, bold: true } },
+                { text: String(r.teu), options: { fill: bg, color: BLUE, bold: true } }
+              ]);
+            });
+            sRcp.addText("TOP AGENCIES — REPAIRED CONTAINERS", { x: 0.62, y: 3.04, w: 12.1, h: 0.3, fontSize: 10.5, bold: true, color: NAVY, charSpacing: 1, fontFace: FONT_H });
+            sRcp.addTable(tRows, {
+              x: 0.62, y: 3.4, w: 12.1,
+              fontSize: 10.8, align: "center", valign: "middle",
+              border: { type: "solid", pt: 0.5, color: BORDER },
+              rowH: 0.38, fontFace: FONT_B,
+              colW: [0.7, 5.4, 1.5, 1.5, 1.5, 1.5]
+            });
+          } else {
+            sRcp.addShape(pptx.ShapeType.rect, { x: 0.62, y: 3.36, w: 12.1, h: 1.45, fill: { color: LIGHT } });
+            sRcp.addShape(pptx.ShapeType.rect, { x: 0.62, y: 3.36, w: 0.08, h: 1.45, fill: { color: BLUE } });
+            sRcp.addText("No Repaired container records found for this period. Upload Repair / Cleaning / Reefer sheets to populate automatically.", { x: 0.95, y: 3.68, w: 11.4, h: 0.8, fontSize: 13, color: MUTED, align: "center", valign: "middle", fontFace: FONT_B });
+          }
+        } catch (pptRcpErr) {
+          console.warn("[PPT Repair/Clean/PTI Slide]", pptRcpErr);
         }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fname;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-      } catch (dlErr) {
-        await pptx.writeFile({ fileName: fname });
-      }
-      if (stMsg) { stMsg.style.color = "#15803d"; stMsg.textContent = "تم التحميل بنجاح ✓"; }
-      showToast(`تم توليد وتحميل ${fname} بنجاح`, "success", 4000);
-      setTimeout(() => closePptWizard(), 400);
+
+        // ══════════════════════════════════════════════════════════════
+        // SLIDE 15: THANK YOU (Exact Match to Company Template Slide 140!)
+        // ══════════════════════════════════════════════════════════════
+        const s15 = pptx.addSlide();
+        addDarkBackdrop(s15, true);
+        s15.addShape(pptx.ShapeType.ellipse, { x: 4.17, y: 0.78, w: 5.0, h: 5.0, fill: { type: "none" }, line: { color: "322B6B", width: 1.0 } });
+        try {
+          s15.addImage({ data: DPW_TPL_LOGO_WHITE, x: 5.31, y: 1.25, w: 2.71, h: 1.67 });
+        } catch (e) {
+          try { s15.addImage({ data: DPW_LOGO_DATA_URI, x: 5.15, y: 1.7, w: 3.0, h: 0.66 }); } catch (e2) {}
+        }
+        s15.addText("THANK YOU", { x: 0.8, y: 3.32, w: 11.733, h: 1.05, fontSize: 52, bold: true, color: "FFFFFF", align: "center", charSpacing: 3, fontFace: FONT_H });
+        s15.addShape(pptx.ShapeType.rect, { x: 5.67, y: 4.52, w: 2.0, h: 0.055, fill: { color: PINK } });
+        s15.addText("DPW SOKHNA LOGISTICS PARK", { x: 0.8, y: 4.78, w: 11.733, h: 0.42, fontSize: 14, bold: true, color: MINT, align: "center", charSpacing: 3, fontFace: FONT_H });
+        addFooter(s15, true);
+
+        const fname = `DPW_Sokhna_${m.mode === "overall" ? "Overall" : m.ym}_Report.pptx`;
+        try {
+          let blob = await pptx.write({ outputType: "blob" });
+          if (typeof stripZipDirs === "function") {
+            blob = await stripZipDirs(blob);
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        } catch (dlErr) {
+          await pptx.writeFile({ fileName: fname });
+        }
+        if (stMsg) { stMsg.style.color = "#15803d"; stMsg.textContent = "تم التحميل بنجاح ✓"; }
+        showToast(`تم توليد وتحميل ${fname} بنجاح`, "success", 4000);
+        setTimeout(() => closePptWizard(), 400);
       } catch (err) {
         console.error("PPTX generation error:", err);
-        const msg = "حصل خطأ أثناء توليد الملف: " + (err && err.message ? err.message : err);
+        const msg = "حدث خطأ أثناء توليد الملف: " + (err && err.message ? err.message : err);
         if (stMsg) { stMsg.style.color = "#b91c1c"; stMsg.textContent = msg; }
         showToast(msg, "error", 6000);
       } finally {
@@ -9013,6 +9285,10 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
           ".write": "auth != null"
         },
         movements_liftoff: {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        },
+        movements_yard_loc: {
           ".read": "auth != null",
           ".write": "auth != null"
         },
@@ -10094,8 +10370,33 @@ body.dark-mode table.dpw-ms-tbl tr.dpw-grand-row td { background: #0284c7 !impor
       const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const ld = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
       const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-      const cloudSoon = () => {};
-      const cloudClear = () => {};
+      const cloudSoon = (kind) => {
+        if (kind !== 'loc') return;
+        if (typeof db === 'undefined' || !db) return;
+        clearTimeout(window._dpwYardLocSyncTimer);
+        window._dpwYardLocSyncTimer = setTimeout(() => {
+          try {
+            const syncToken = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            window._dpwLastYardLocSyncToken = syncToken;
+            const payload = {
+              syncToken,
+              at: S.locAt || new Date().toLocaleString('en-GB'),
+              bad: Number(S.locBad) || 0,
+              rows: Array.isArray(S.loc) ? S.loc : [],
+              llog: Array.isArray(S.llog) ? S.llog.slice(-200) : []
+            };
+            db.ref('movements_yard_loc').set(payload).catch(err => console.warn('yard_loc sync write failed:', err));
+          } catch (e) { console.warn('yard_loc sync serialize failed:', e); }
+        }, 300);
+      };
+      const cloudClear = (kind) => {
+        if (kind !== 'loc') return;
+        clearTimeout(window._dpwYardLocSyncTimer);
+        window._dpwLastYardLocSyncToken = 'CLR_' + Date.now();
+        if (typeof db !== 'undefined' && db) {
+          try { db.ref('movements_yard_loc').remove().catch(err => console.warn('yard_loc sync clear failed:', err)); } catch (e) {}
+        }
+      };
       const pad = n => String(n).padStart(2, '0');
       const fd = d => d instanceof Date && !isNaN(d) ? d.toLocaleDateString('en-GB') : '-';
       const tm = d => fd(d) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -10306,7 +10607,7 @@ V.map0=()=>{const D=S.loc,lo=S.lo;
  <div class="fl mu">${leg.map(([c,t])=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};margin:0 4px"></i>${E(t)}</span>`).join('')}<span>• الرقم داخل الخانة = عدد الطبقات</span><span>• إطار برتقالي = برا التخطيط</span><span>• نقطة صفراء = موقع عليه علامة</span><span>• نقطة حمراء = تير مكرر / تداخل بايات</span><span>• إطار أزرق متقطع = موقع متوقع ومعتمد</span><span>• <span class="mixl-legend-sw"></span>شريط بنفسجي متقطع = رصة فيها أكثر من لاين (✦)</span></div>
  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">${blocks}</div>`};
 ypListen('click',e=>{const a=e.target.closest('[data-a="loadloc"],[data-a="cell"],[data-a="clearloc"]');if(!a)return;
- if(a.dataset.a==='clearloc'){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية مسح بيانات المخطط','No permission to clear yard map data'));return}if(confirm('هل تريد مسح جميع بيانات المواقع المقم بتحميلة؟')){S.loc=[];S.locBad=0;S.msg2='';S.pasting=0;sv('dp_loc',{});cloudClear('loc');draw()}return}
+ if(a.dataset.a==='clearloc'){if(!canUploadLoc()){alert(uiT('ليس لديك صلاحية مسح بيانات المخطط','No permission to clear yard map data'));return}if(confirm('هل تريد مسح جميع بيانات المواقع المحمّلة؟')){S.loc=[];S.locBad=0;S.msg2='';S.pasting=0;sv('dp_loc',{});cloudClear('loc');draw()}return}
  if(a.dataset.a==='loadloc'){loadLoc(root.querySelector('#lt').value);return}
  const p1=a.dataset.k.indexOf('|'),bk=a.dataset.k.slice(0,p1),rest=a.dataset.k.slice(p1+1),subKeys=rest.split(',').filter(Boolean);
  const st=[];subKeys.forEach(sk=>{((S.mapB[bk]||{st:{}}).st[sk]||[]).forEach(c=>st.push(c))});
@@ -11676,7 +11977,21 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         getLocCount: () => S.loc.length,
         getLocList: () => S.loc,
         setLiftOffRows: rows => { S.rows = Array.isArray(rows) ? rows.map(x => Object.assign({}, x, { c: String(x.c || "").trim(), inD: x.inD !== undefined ? Boolean(x.inD) : !x.go })) : []; },
-        clearAllLoc: () => { S.loc = []; S.locBad = 0; S.llog = []; S.msg2 = ''; draw(); },
+        clearAllLoc: (skipCloud) => { S.loc = []; S.locBad = 0; S.llog = []; S.msg2 = ''; if (!skipCloud) cloudClear('loc'); draw(); },
+        applyRemoteLoc: (val) => {
+          if (!val || typeof val !== 'object') {
+            S.loc = []; S.locBad = 0; S.locAt = ''; S.llog = []; S.msg2 = '';
+            try { localStorage.removeItem('dp_loc'); localStorage.removeItem('dp_llog'); } catch (e) {}
+          } else {
+            S.loc = Array.isArray(val.rows) ? val.rows : [];
+            S.locAt = val.at || '';
+            S.locBad = typeof val.bad === 'number' ? val.bad : S.loc.filter(c => !c.blk && !c.dz).length;
+            if (Array.isArray(val.llog)) S.llog = val.llog;
+            sv('dp_loc', { at: S.locAt, rows: S.loc, bad: S.locBad });
+            if (Array.isArray(val.llog)) sv('dp_llog', S.llog);
+          }
+          if (root && root.classList.contains('active')) draw();
+        },
         setRepairData: (rp, cln) => { S.rp = Array.isArray(rp) ? rp : []; S.cln = Array.isArray(cln) ? cln : []; }
       };
     })();
@@ -12595,15 +12910,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         return ws;
       }
 
-      const show20 = grand20 > 0;
-      const show40 = grand40 > 0;
       const cNum = 1, cName = 2;
       const cSzStart = 3, cSzEnd = cSzStart + activeSizes.length - 1;
       const cBox = cSzEnd + 1;
-      let nextC = cBox + 1;
-      const c20 = show20 ? nextC++ : -1;
-      const c40 = show40 ? nextC++ : -1;
-      const cTeu = nextC;
+      const cTeu = cBox + 1;
       const totalCols = cTeu;
 
       // Row 1: White DP World Logo + Title Banner (matches Movements report)
@@ -12648,10 +12958,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         c.border = _ejBorder("000000", { t: true, b: true, l: true, r: true });
       });
 
-      const sumHeaders = [{ col: cBox, lbl: "BOX" }];
-      if (show20) sumHeaders.push({ col: c20, lbl: "20'" });
-      if (show40) sumHeaders.push({ col: c40, lbl: "40'" });
-      sumHeaders.push({ col: cTeu, lbl: "TEU" });
+      const sumHeaders = [
+        { col: cBox, lbl: "BOX" },
+        { col: cTeu, lbl: "TEU" }
+      ];
       sumHeaders.forEach(h => {
         const c = ws.getCell(3, h.col);
         c.value = h.lbl;
@@ -12691,10 +13001,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
           cell.border = _ejBorder("000000", { t: true, b: true, l: true, r: true });
         });
 
-        const sVals = [{ col: cBox, val: g.tot }];
-        if (show20) sVals.push({ col: c20, val: g.n20 });
-        if (show40) sVals.push({ col: c40, val: g.n40 });
-        sVals.push({ col: cTeu, val: g.teu });
+        const sVals = [
+          { col: cBox, val: g.tot },
+          { col: cTeu, val: g.teu }
+        ];
         sVals.forEach(sv => {
           const cell = ws.getCell(rIdx, sv.col);
           cell.value = sv.val > 0 ? sv.val : "";
@@ -12731,10 +13041,10 @@ ypListen('click',e=>{const a=e.target.closest('[data-a^="pr"]');if(!a||!S.pr.run
         cell.border = _ejBorder("000000", { t: true, b: true, l: true, r: true });
       });
 
-      const tVals = [{ col: cBox, val: grandBox }];
-      if (show20) tVals.push({ col: c20, val: grand20 });
-      if (show40) tVals.push({ col: c40, val: grand40 });
-      tVals.push({ col: cTeu, val: grandTeu });
+      const tVals = [
+        { col: cBox, val: grandBox },
+        { col: cTeu, val: grandTeu }
+      ];
       tVals.forEach(tv => {
         const cell = ws.getCell(rIdx, tv.col);
         cell.value = tv.val;
@@ -13100,15 +13410,18 @@ function loadLC(file){const rd=new FileReader();rd.onload=e=>{try{
       if (kind === "lo") {
         dpxLoRows = []; dpxLoInfo = null;
         try { localStorage.removeItem("dp_lo_rows"); } catch (e) {}
+        if (typeof db !== "undefined" && db) { try { db.ref("movements_liftoff").remove().catch(() => {}); } catch (e) {} }
         _dpxSyncYP();
       } else if (kind === "rf") {
         dpxRf = { stock: [], inn: [], out: [], box: [], mac: [] };
         try { localStorage.removeItem("dp_rf_data"); } catch (e) {}
+        if (typeof db !== "undefined" && db) { try { db.ref("movements_reefer").remove().catch(() => {}); } catch (e) {} }
       } else if (kind === "rp") {
         rpClearData();
       } else if (kind === "loc") {
         try { localStorage.removeItem("dp_loc"); localStorage.removeItem("dp_llog"); } catch (e) {}
         if (window.YP && typeof YP.clearAllLoc === "function") YP.clearAllLoc();
+        else if (typeof db !== "undefined" && db) { try { db.ref("movements_yard_loc").remove().catch(() => {}); } catch (e) {} }
       }
       renderAllDpxPages();
       showToast(lang === "en" ? "Data cleared" : "تم المسح", "info");
@@ -14692,7 +15005,7 @@ V.dmg3d=()=>{
        ${selIt.d?`<span class="d3-dimtag">📏 ${d3DimTxt(selIt)}</span>`:''}
        <button class="bt" style="margin-right:auto;padding:4px 10px;font-size:12px" data-d3add="${D3.sel}">+ إضافة لعرض السعر</button>
       </div>`:`<div style="font-weight:700;font-size:13.5px">${zInfo.ar} <span class="mu" style="font-weight:400">(${zInfo.en})</span></div>
-      <div class="mu" style="font-size:12px;margin-top:3px">${isView?`${zInfo.desc} — وضع معاينة الشيت فقط (بدون أي إضافات أو تداخل من المقايسة).`:`${zInfo.desc} — اضغط على أي جزء في المجسم 3D أو أي بند لرؤية ابعدم والمقاس عليه مباشرة.`}</div>`}
+      <div class="mu" style="font-size:12px;margin-top:3px">${isView?`${zInfo.desc} — وضع معاينة الشيت فقط (بدون أي إضافات أو تداخل من المقايسة).`:`${zInfo.desc} — اضغط على أي جزء في المجسم 3D أو أي بند لرؤية السهم والمقاس عليه مباشرة.`}</div>`}
      ${(!isView&&refChips)?`<div class="d3-ref">${refChips}</div>`:""}
     </div>
    </div>
@@ -14916,7 +15229,28 @@ V.dmg3d=()=>{
  draw=function(){_d3OrigDraw();if(S.view==='dmg3d')d3Start()};
 })();
 
-      return { render: () => draw() };
+      return {
+        render: () => draw(),
+        applyRemoteState: (val) => {
+          if (!val || typeof val !== "object") return;
+          try {
+            if (val.mode) D3.mode = val.mode;
+            if (val.tab) D3.tab = val.tab;
+            if (val.lang) D3.lang = val.lang;
+            if (val.showLbl !== undefined) D3.showLbl = !!val.showLbl;
+            if (val.sz) D3.sz = val.sz;
+            if (val.zone) D3.zone = val.zone;
+            if (val.ctr !== undefined) D3.ctr = val.ctr;
+            if (val.waSt) D3.waSt = val.waSt;
+            if (val.waQ !== undefined) D3.waQ = val.waQ;
+            if (val.carts && typeof val.carts === "object") D3.carts = val.carts;
+            if (Array.isArray(val.cart)) D3.cart = val.cart;
+            if (typeof d3SyncCart === "function") d3SyncCart();
+            const d3El = document.getElementById("dmg3d");
+            if (d3El && d3El.classList.contains("active")) draw();
+          } catch (e) { console.warn("DP3D applyRemoteState failed:", e); }
+        }
+      };
     })();
 
     function renderDmg3dPage() {
